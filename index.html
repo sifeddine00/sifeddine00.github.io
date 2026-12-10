@@ -1,20 +1,20 @@
 <!DOCTYPE html>
-<html lang="fr" dir="ltr">
+<html lang="fr" dir="ltr" class="intro">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Portfolio de Sif-Eddine Laidi, développeur full stack basé à Casablanca, Maroc. React, Spring Boot, Laravel, IA.">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Portfolio de Sif-Eddine Laidi, développeur full stack basé à Casablanca, Maroc. React, Spring Boot, Laravel.">
   <meta name="keywords" content="développeur full stack, React, Spring Boot, Laravel, portfolio, Casablanca, Maroc">
   <meta name="author" content="Sif-Eddine Laidi">
-  <meta name="theme-color" content="#0a0e1a">
+  <meta name="theme-color" content="#05060c">
   <meta name="ai-api" content="https://portfolio-chat.sifeddinelaidi.workers.dev">
   <title>Sif-Eddine Laidi — Développeur Full Stack</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&lt;/&gt;</text></svg>">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%2305060c'/><text x='50' y='68' font-family='Arial' font-weight='800' font-style='italic' font-size='52' text-anchor='middle' fill='%237c6cff'>SL</text></svg>">
 
   <!-- Open Graph -->
   <meta property="og:type" content="website">
   <meta property="og:title" content="Sif-Eddine Laidi — Développeur Full Stack">
-  <meta property="og:description" content="Portfolio de Sif-Eddine Laidi, développeur full stack basé à Casablanca, Maroc. React, Spring Boot, Laravel, IA.">
+  <meta property="og:description" content="Portfolio de Sif-Eddine Laidi, développeur full stack basé à Casablanca, Maroc. React, Spring Boot, Laravel.">
   <meta property="og:image" content="assets/img/sif.png">
   <meta property="og:url" content="https://sifeddine00.github.io/">
   <meta property="og:site_name" content="Sif-Eddine Laidi Portfolio">
@@ -28,13 +28,13 @@
   <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Inter+Tight:ital,wght@1,700;1,800&family=JetBrains+Mono:wght@500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js">
 
   <!-- Styles -->
-  <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/premium.css?v=3.5.0">
-  <link rel="stylesheet" href="css/chat.css?v=3.5.0">
+  <link rel="stylesheet" href="css/chat.css?v=4.2.0">
+  <link rel="stylesheet" href="css/site.css?v=4.4.0">
 
   <!-- JSON-LD -->
   <script type="application/ld+json">
@@ -57,436 +57,303 @@
   }
   </script>
 </head>
-<body>
-  <!-- Loading Screen -->
-  <div class="loading-screen" aria-hidden="true">
-    <div class="loading-logo">&lt;Sif <span class="accent">/&</span>&gt;</div>
-    <div class="loading-bar-track">
-      <div class="loading-bar-fill"></div>
+<body class="is-loading">
+  <div class="loader" aria-hidden="true">
+    <div class="loader__inner">
+      <div class="loader__mark">SL</div>
+      <div class="loader__bar"><span></span></div>
     </div>
   </div>
 
-  <!-- Scroll Progress -->
-  <div class="scroll-progress" aria-hidden="true"></div>
+  <canvas id="scene" class="scene" aria-hidden="true"></canvas>
+  <div class="scene-veil" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
 
-  <canvas id="particles" aria-hidden="true"></canvas>
+  <!-- ============ NAV ============ -->
+  <header class="nav" id="nav">
+    <div class="nav__inner">
+      <a href="#home" class="brand" aria-label="Sif-Eddine Laidi">
+        <span class="brand__mark">SL</span>
+        <span class="brand__name">Sifeddine Laidi</span>
+      </a>
 
-  <header class="navbar" id="navbar">
-    <div class="container nav-container">
-      <a href="#home" class="logo">&lt;Sif <span class="accent">/&</span>&gt;</a>
-      <div class="nav-right">
-        <button class="theme-toggle" id="themeToggle" aria-label="Changer de thème">
-          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
-          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-        </button>
-        <button class="nav-toggle" id="navToggle" aria-label="Ouvrir le menu" aria-expanded="false">
-          <span></span><span></span><span></span>
+      <nav class="nav__links" id="navMenu" aria-label="Navigation principale">
+        <a href="#home" class="nav__link is-active" data-i18n="nav.home">Accueil</a>
+        <a href="#about" class="nav__link" data-i18n="nav.about">À propos</a>
+        <a href="#skills" class="nav__link" data-i18n="nav.skills">Compétences</a>
+        <a href="#projects" class="nav__link" data-i18n="nav.projects">Projets</a>
+        <a href="#journey" class="nav__link" data-i18n="v4.nav.journey">Expériences</a>
+        <a href="#contact" class="nav__link" data-i18n="nav.contact">Contact</a>
+      </nav>
+
+      <div class="nav__actions">
+        <div class="lang-switch" role="group" aria-label="Langue / Language">
+          <button type="button" data-lang="fr">FR</button>
+          <button type="button" data-lang="en">EN</button>
+          <button type="button" data-lang="ar">AR</button>
+        </div>
+        <a href="assets/cv.pdf" class="btn btn--ghost btn--sm nav__cv" download>
+          <span data-i18n="v4.nav.cv">Télécharger CV</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>
+        </a>
+        <button class="nav__burger" id="navToggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="navMenu">
+          <span></span><span></span>
         </button>
       </div>
-      <nav class="nav-menu" id="navMenu" aria-label="Navigation principale">
-        <a href="#home" class="nav-link active" data-i18n="nav.home">Accueil</a>
-        <a href="#about" class="nav-link" data-i18n="nav.about">À propos</a>
-        <a href="#timeline" class="nav-link" data-i18n="nav.timeline">Parcours</a>
-        <a href="#skills" class="nav-link" data-i18n="nav.skills">Compétences</a>
-        <a href="#projects" class="nav-link" data-i18n="nav.projects">Projets</a>
-        <a href="#testimonials" class="nav-link" data-i18n="nav.testimonials">Témoignages</a>
-        <a href="#contact" class="nav-link" data-i18n="nav.contact">Contact</a>
-        <a href="assets/cv.pdf" class="btn btn-primary btn-small nav-cv" download data-i18n="nav.download_cv">CV</a>
-        <div class="lang-switcher">
-          <button class="lang-toggle" aria-label="Changer de langue" aria-expanded="false">🌐 <span class="lang-code">FR</span></button>
-          <div class="lang-dropdown">
-            <button class="lang-option active" data-lang="fr">Français</button>
-            <button class="lang-option" data-lang="en">English</button>
-            <button class="lang-option" data-lang="ar">العربية</button>
-          </div>
-        </div>
-      </nav>
     </div>
   </header>
 
   <main>
-    <!-- Hero -->
-<section id="home" class="hero">
-      <div class="container hero-layout">
-        <div class="hero-content">
-          <div class="hero-greeting-wrap">
-            <p class="hero-greeting" data-i18n="hero.greeting">Bonjour, je suis</p>
-            <span class="hero-wave" aria-hidden="true">👋</span>
-          </div>
-          <h1 class="hero-name">Sif-Eddine <span class="accent">Laidi</span></h1>
-          <h2 class="hero-title"><span data-i18n="hero.title_prefix">Développeur</span> <span class="accent-typed" id="typed"></span></h2>
-          <p class="hero-text" data-i18n="hero.text">
-            Full stack junior, passionné par le web, les bases de données et
-            l'intelligence artificielle. Je crée des solutions concrètes et innovantes.
-          </p>
-          <div class="hero-actions">
-            <a href="#projects" class="btn btn-primary" data-i18n="hero.see_projects">Voir mes projets</a>
-            <a href="#contact" class="btn btn-outline" data-i18n="hero.contact_me">Me contacter</a>
-            <a href="assets/cv.pdf" class="btn btn-ghost" download data-i18n="hero.download_cv">Télécharger mon CV</a>
-          </div>
-          <div class="hero-socials">
-            <a href="mailto:sifeddinelaidi@gmail.com" aria-label="Email" class="social-link">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+    <!-- ============ HERO ============ -->
+    <section id="home" class="hero">
+      <div class="container hero__inner">
+        <div class="hero__copy">
+          <p class="pill" data-intro="1"><span class="pill__dot"></span><span data-i18n="v4.hero.badge">Développeur Full Stack</span></p>
+
+          <h1 class="hero__title">
+            <span class="line"><span data-i18n="v4.hero.h1">Je construis des</span></span>
+            <span class="line"><span class="grad" data-i18n="v4.hero.h2">expériences digitales</span></span>
+            <span class="line"><span data-i18n="v4.hero.h3">modernes &amp; performantes</span></span>
+          </h1>
+
+          <p class="hero__lead" data-intro="2" data-i18n="v4.hero.lead">Je conçois et développe des applications web complètes, de l'interface au serveur, avec React, Spring Boot et Laravel. Basé à Casablanca.</p>
+
+          <div class="hero__cta" data-intro="3">
+            <a href="#projects" class="btn btn--primary">
+              <span data-i18n="v4.hero.cta">Découvrir mes projets</span>
+              <svg class="icon-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
             </a>
-            <a href="https://github.com/sifeddine00" target="_blank" rel="noopener" aria-label="GitHub" class="social-link">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
-            </a>
-            <a href="https://www.linkedin.com/in/sif-eddine-laidi-aa543a332" target="_blank" rel="noopener" aria-label="LinkedIn" class="social-link">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.065 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
-            </a>
+            <a href="#contact" class="link-dot"><span data-i18n="hero.contact_me">Me contacter</span><i></i></a>
           </div>
         </div>
-        <div class="hero-avatar">
-          <img src="assets/img/sif_avatar_sansbackgroud.png" alt="Avatar 3D de Sif-Eddine Laidi" class="avatar-img" loading="eager">
-          <!-- Bulle flottante avec main qui salue au survol -->
-          <div class="hero-greeting-tooltip" aria-hidden="true">
-            <span class="hero-greeting-hand">👋</span>
-            <span class="hero-greeting-msg" data-i18n="hero.hover_greeting">Bonjour !</span>
-          </div>
-        </div>
+
+
+        <ul class="stats" data-intro="4">
+          <li class="stat">
+            <span class="stat__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 6h3v1a4 4 0 0 1-3.5 4"/><path d="M7 6H4v1a4 4 0 0 0 3.5 4"/></svg></span>
+            <div>
+              <div class="stat__value">Top 5</div>
+              <span class="stat__label" data-i18n="v4.stats.hackathon">sur 85 · Hackathon Capgemini</span>
+            </div>
+          </li>
+          <li class="stat">
+            <span class="stat__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg></span>
+            <div>
+              <div class="stat__value"><span data-count="4">4</span></div>
+              <span class="stat__label" data-i18n="v4.stats.projects">projets réalisés</span>
+            </div>
+          </li>
+          <li class="stat">
+            <span class="stat__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 18l6-6-6-6"/><path d="M8 6l-6 6 6 6"/><path d="M14 4l-4 16"/></svg></span>
+            <div>
+              <div class="stat__value"><span data-count="15" data-suffix="+">15+</span></div>
+              <span class="stat__label" data-i18n="v4.stats.tech">technologies maîtrisées</span>
+            </div>
+          </li>
+          <li class="stat">
+            <span class="stat__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/></svg></span>
+            <div>
+              <div class="stat__value"><span data-count="2">2</span></div>
+              <span class="stat__label" data-i18n="v4.stats.internships">stages en entreprise</span>
+            </div>
+          </li>
+        </ul>
       </div>
-      <div class="hero-scroll-indicator" aria-hidden="true">
-        <span class="scroll-mouse">
-          <span class="scroll-dot"></span>
-        </span>
-      </div>
+      <span class="scroll-cue" aria-hidden="true"></span>
     </section>
 
-    <!-- About -->
+    <!-- ============ MARQUEE ============ -->
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee__track">
+        <div class="marquee__group">
+          <span class="marquee__item">React</span><span class="marquee__item">Spring Boot</span><span class="marquee__item">Laravel</span><span class="marquee__item">Node.js</span><span class="marquee__item">PostgreSQL</span><span class="marquee__item">MySQL</span><span class="marquee__item">MongoDB</span><span class="marquee__item">Keycloak</span><span class="marquee__item">Docker</span><span class="marquee__item">Python</span><span class="marquee__item">Git</span>
+        </div>
+        <div class="marquee__group">
+          <span class="marquee__item">React</span><span class="marquee__item">Spring Boot</span><span class="marquee__item">Laravel</span><span class="marquee__item">Node.js</span><span class="marquee__item">PostgreSQL</span><span class="marquee__item">MySQL</span><span class="marquee__item">MongoDB</span><span class="marquee__item">Keycloak</span><span class="marquee__item">Docker</span><span class="marquee__item">Python</span><span class="marquee__item">Git</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ ABOUT ============ -->
     <section id="about" class="section">
-      <div class="container">
-        <p class="section-tag" data-i18n="about.tag">À propos</p>
-        <h2 class="section-title" data-i18n="about.title">Qui suis-je ?</h2>
-        <div class="about-grid">
-          <div class="about-text">
-            <p data-i18n="about.p1">
-              Développeur full stack junior, formé aux technologies front-end et back-end
-              (React, Node.js, PHP/Laravel, Spring Boot) et à la gestion de bases de données
-              relationnelles et NoSQL.
-            </p>
-            <p data-i18n="about.p2">
-              Auteur de plusieurs projets concrets : une plateforme de gestion des ordonnances
-              médicales et une plateforme de gestion des surveillances d'examens.
-            </p>
-            <p data-i18n="about.p3">
-              Curieux, rigoureux et autonome, je recherche un poste de développeur full stack
-              pour mettre ces compétences au service de projets innovants.
-            </p>
+      <div class="container about">
+        <div class="about__visual" data-reveal>
+          <span class="about__frame" aria-hidden="true"></span>
+          <figure class="portrait">
+            <img src="assets/img/sif.webp" alt="Portrait de Sif-Eddine Laidi" loading="lazy" data-i18n-alt="about.photo_alt">
+            <span class="portrait__fallback">SL</span>
+            <figcaption class="portrait__tag">
+              <span><i class="pill__dot"></i><span data-i18n="v4.about.available">Disponible immédiatement</span></span>
+              <span>Casablanca, MA</span>
+            </figcaption>
+          </figure>
+        </div>
+
+        <div class="about__text">
+          <span class="eyebrow" data-reveal data-i18n="about.tag">À propos</span>
+          <h2 class="section__title" data-reveal style="--d:.08s" data-i18n="v4.about.title">Du code propre, pour des produits utiles.</h2>
+          <div data-reveal style="--d:.16s; margin-top: 1.8rem">
+            <p data-i18n="about.p1">Développeur full stack junior, formé aux technologies front-end et back-end (React, Node.js, PHP/Laravel, Spring Boot) et à la gestion de bases de données relationnelles et NoSQL.</p>
+            <p data-i18n="about.p2">Auteur de plusieurs projets concrets : une plateforme de gestion des ordonnances médicales et une plateforme de gestion des surveillances d'examens.</p>
+            <p data-i18n="about.p3">Curieux, rigoureux et autonome, je recherche un poste de développeur full stack pour mettre ces compétences au service de projets innovants.</p>
           </div>
-          <div class="about-card">
-            <div class="about-photo" id="aboutPhoto">
-              <img src="assets/img/sif.png" alt="Photo de Sif-Eddine Laidi" class="photo-img" loading="lazy">
-            </div>
-            <ul class="about-info">
-              <li><span data-i18n="about.info_name">Nom</span><strong>Sif-Eddine Laidi</strong></li>
-              <li><span data-i18n="about.info_location">Localisation</span><strong>Casablanca, Maroc</strong></li>
-              <li><span data-i18n="about.info_email">Email</span><strong>sifeddinelaidi@gmail.com</strong></li>
-              <li><span data-i18n="about.info_phone">Téléphone</span><strong>+212 6 06 66 33 39</strong></li>
-            </ul>
-            <a href="assets/cv.pdf" class="btn btn-primary btn-block" download data-i18n="about.download_cv">Télécharger mon CV</a>
+
+          <ul class="facts" data-reveal style="--d:.24s">
+            <li><span data-i18n="about.info_location">Localisation</span><strong>Casablanca, Maroc</strong></li>
+            <li><span data-i18n="about.info_email">Email</span><a href="mailto:sifeddinelaidi@gmail.com">sifeddinelaidi@gmail.com</a></li>
+            <li><span data-i18n="about.info_phone">Téléphone</span><a href="tel:+212606663339" dir="ltr">+212 6 06 66 33 39</a></li>
+            <li><span data-i18n="v4.about.langs_label">Langues</span><strong data-i18n="v4.about.langs">Arabe, Français, Anglais</strong></li>
+          </ul>
+
+          <div class="about__actions" data-reveal style="--d:.32s">
+            <a href="assets/cv.pdf" class="btn btn--primary" download>
+              <span data-i18n="hero.download_cv">Télécharger mon CV</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>
+            </a>
+            <a href="#contact" class="link-dot"><span data-i18n="hero.contact_me">Me contacter</span><i></i></a>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Timeline -->
-    <section id="timeline" class="section section-alt">
-      <div class="container">
-        <p class="section-tag" data-i18n="timeline.tag">Parcours</p>
-        <h2 class="section-title" data-i18n="timeline.title">Mon parcours</h2>
-        <div class="timeline">
-          <div class="timeline-item">
-            <div class="timeline-marker"></div>
-            <div class="timeline-content">
-              <span class="timeline-date" data-i18n="timeline.t1_date">2025 – 2026</span>
-              <h3 class="timeline-title" data-i18n="timeline.t1_title">Licence professionnelle en Développement informatique</h3>
-              <p class="timeline-place" data-i18n="timeline.t1_place">École Supemir</p>
-              <p class="timeline-desc" data-i18n="timeline.t1_desc">Formation spécialisée en développement logiciel et informatique.</p>
-              <div class="timeline-badge badge-education" data-i18n="timeline.badge_education">Diplôme</div>
-            </div>
-          </div>
-
-          <div class="timeline-item">
-            <div class="timeline-marker"></div>
-            <div class="timeline-content">
-              <span class="timeline-date" data-i18n="timeline.t2_date">15/05/2026 – 15/08/2026</span>
-              <h3 class="timeline-title" data-i18n="timeline.t2_title">Stage de fin d'études</h3>
-              <p class="timeline-place" data-i18n="timeline.t2_place">Faculté des Sciences Ben M'Sik</p>
-              <p class="timeline-desc" data-i18n="timeline.t2_desc">Développement d'une plateforme de gestion des surveillances d'examens avec React, Spring Boot et Keycloak.</p>
-              <div class="timeline-badge badge-internship" data-i18n="timeline.badge_internship">Stage</div>
-            </div>
-          </div>
-
-          <div class="timeline-item">
-            <div class="timeline-marker"></div>
-            <div class="timeline-content">
-              <span class="timeline-date" data-i18n="timeline.t3_date">Début 2026</span>
-              <h3 class="timeline-title" data-i18n="timeline.t3_title">Hackathon IA Générative et Agentique</h3>
-              <p class="timeline-place" data-i18n="timeline.t3_place">Capgemini Maroc — Équipe FiveLinks</p>
-              <p class="timeline-desc" data-i18n="timeline.t3_desc">Solution multi-agents (Intake, Classification, Extraction, Validation, Décision) pour l'automatisation du traitement documentaire, avec OCR et prompt engineering (CoStar). Finaliste Top 5/85.</p>
-              <div class="timeline-badge badge-hackathon" data-i18n="timeline.badge_distinction">Distinction</div>
-            </div>
-          </div>
-
-          <div class="timeline-item">
-            <div class="timeline-marker"></div>
-            <div class="timeline-content">
-              <span class="timeline-date" data-i18n="timeline.t4_date">2023 – 2025</span>
-              <h3 class="timeline-title" data-i18n="timeline.t4_title">Technicien spécialisé — Développement digital</h3>
-              <p class="timeline-place" data-i18n="timeline.t4_place">ISTAG, Sidi Moumen, Casablanca</p>
-              <p class="timeline-desc" data-i18n="timeline.t4_desc">Option web full stack : développement front-end et back-end, base de données et conception web.</p>
-              <div class="timeline-badge badge-education" data-i18n="timeline.badge_education">Diplôme</div>
-            </div>
-          </div>
-
-          <div class="timeline-item">
-            <div class="timeline-marker"></div>
-            <div class="timeline-content">
-              <span class="timeline-date" data-i18n="timeline.t5_date">01/03/2024 – 01/04/2024</span>
-              <h3 class="timeline-title" data-i18n="timeline.t5_title">Stage — Plateforme d'ordonnances médicales</h3>
-              <p class="timeline-place" data-i18n="timeline.t5_place">Casablanca</p>
-              <p class="timeline-desc" data-i18n="timeline.t5_desc">Développement d'une plateforme de gestion des ordonnances médicales avec React et Laravel, incluant la génération automatique de PDF.</p>
-              <div class="timeline-badge badge-internship" data-i18n="timeline.badge_internship">Stage</div>
-            </div>
-          </div>
-
-          <div class="timeline-item">
-            <div class="timeline-marker"></div>
-            <div class="timeline-content">
-              <span class="timeline-date" data-i18n="timeline.t6_date">2022 – 2023</span>
-              <h3 class="timeline-title" data-i18n="timeline.t6_title">Baccalauréat international</h3>
-              <p class="timeline-place" data-i18n="timeline.t6_place">Lycée Zineb Nefzawiya, Casablanca</p>
-              <p class="timeline-desc" data-i18n="timeline.t6_desc">Option Sciences physiques.</p>
-              <div class="timeline-badge badge-education" data-i18n="timeline.badge_education">Diplôme</div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Skills -->
+    <!-- ============ SKILLS ============ -->
     <section id="skills" class="section">
       <div class="container">
-        <p class="section-tag" data-i18n="skills.tag">Compétences</p>
-        <h2 class="section-title" data-i18n="skills.title">Mes compétences</h2>
-        <div class="skills-grid">
-          <article class="skill-card">
-            <div class="skill-icon">
-              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
-            </div>
-            <h3 class="skill-title" data-i18n="skills.frontend">Front-end</h3>
-            <p class="skill-techs" data-i18n="skills.frontend_techs">HTML, CSS, JavaScript, React, Bootstrap</p>
+        <div class="section__head">
+          <span class="eyebrow" data-reveal data-i18n="skills.tag">Compétences</span>
+          <h2 class="section__title" data-reveal style="--d:.08s" data-i18n="v4.skills.title">Ma stack technique</h2>
+          <p class="section__sub" data-reveal style="--d:.16s" data-i18n="v4.skills.sub">Les outils que j'utilise pour livrer, du premier écran jusqu'à la mise en production.</p>
+        </div>
+
+        <div class="skills">
+          <article class="card skill" data-reveal>
+            <div class="skill__top"><span class="skill__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 18l6-6-6-6"/><path d="M8 6l-6 6 6 6"/><path d="M14 4l-4 16"/></svg></span><span class="skill__num">01</span></div>
+            <h3 class="skill__title" data-i18n="skills.frontend">Front-end</h3>
+            <div class="chips"><span>React</span><span>JavaScript</span><span>HTML</span><span>CSS</span><span>Bootstrap</span></div>
           </article>
-          <article class="skill-card">
-            <div class="skill-icon">
-              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
-            </div>
-            <h3 class="skill-title" data-i18n="skills.backend">Back-end</h3>
-            <p class="skill-techs" data-i18n="skills.backend_techs">Node.js, PHP, Laravel, Spring Boot</p>
+          <article class="card skill" data-reveal style="--d:.08s">
+            <div class="skill__top"><span class="skill__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01"/><path d="M7 16.5h.01"/></svg></span><span class="skill__num">02</span></div>
+            <h3 class="skill__title" data-i18n="skills.backend">Back-end</h3>
+            <div class="chips"><span>Spring Boot</span><span>Laravel</span><span>Node.js</span><span>PHP</span><span>REST API</span></div>
           </article>
-          <article class="skill-card">
-            <div class="skill-icon">
-              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
-            </div>
-            <h3 class="skill-title" data-i18n="skills.database">Bases de données</h3>
-            <p class="skill-techs" data-i18n="skills.database_techs">MySQL, MongoDB, Oracle</p>
+          <article class="card skill" data-reveal style="--d:.16s">
+            <div class="skill__top"><span class="skill__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M20 12c0 1.66-3.58 3-8 3s-8-1.34-8-3"/><path d="M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/></svg></span><span class="skill__num">03</span></div>
+            <h3 class="skill__title" data-i18n="skills.database">Bases de données</h3>
+            <div class="chips"><span>PostgreSQL</span><span>MySQL</span><span>MongoDB</span><span>Oracle</span></div>
           </article>
-          <article class="skill-card">
-            <div class="skill-icon">
-              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
-            </div>
-            <h3 class="skill-title" data-i18n="skills.versioning">Versioning</h3>
-            <p class="skill-techs" data-i18n="skills.versioning_techs">Git, GitHub, GitLab</p>
+          <article class="card skill" data-reveal>
+            <div class="skill__top"><span class="skill__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span><span class="skill__num">04</span></div>
+            <h3 class="skill__title" data-i18n="v4.skills.devops">Outils &amp; DevOps</h3>
+            <div class="chips"><span>Git</span><span>GitHub</span><span>GitLab</span><span>Docker</span><span>CI/CD</span><span>Postman</span></div>
           </article>
-          <article class="skill-card">
-            <div class="skill-icon">
-              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
-            </div>
-            <h3 class="skill-title" data-i18n="skills.api">API</h3>
-            <p class="skill-techs" data-i18n="skills.api_techs">Création et intégration RESTful</p>
+          <article class="card skill" data-reveal style="--d:.08s">
+            <div class="skill__top"><span class="skill__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span><span class="skill__num">05</span></div>
+            <h3 class="skill__title" data-i18n="v4.skills.security">Sécurité &amp; déploiement</h3>
+            <div class="chips"><span>Keycloak</span><span>OAuth2 / JWT</span><span>Hostinger</span><span>GitHub Pages</span></div>
           </article>
-          <article class="skill-card">
-            <div class="skill-icon">
-              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
-            </div>
-            <h3 class="skill-title" data-i18n="skills.tools">Outils</h3>
-            <p class="skill-techs" data-i18n="skills.tools_techs">Docker, Postman, CI/CD, Keycloak, Hostinger</p>
-          </article>
-          <article class="skill-card skill-wide">
-            <div class="skill-icon">
-              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-            </div>
-            <h3 class="skill-title" data-i18n="skills.data">Data</h3>
-            <p class="skill-techs" data-i18n="skills.data_techs">Power BI, Web Mining</p>
-          </article>
-          <article class="skill-card skill-wide">
-            <div class="skill-icon">
-              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a4 4 0 0 0-4 4c0 1.95 1.4 3.57 3.25 3.92L12 22l.75-12.08C14.6 9.57 16 7.95 16 6a4 4 0 0 0-4-4z"/><circle cx="12" cy="6" r="2"/></svg>
-            </div>
-            <h3 class="skill-title" data-i18n="skills.ai">Intelligence Artificielle</h3>
-            <p class="skill-techs" data-i18n="skills.ai_techs">Systèmes multi-agents, Prompt Engineering (CoStar), OCR, Python</p>
+          <article class="card skill" data-reveal style="--d:.16s">
+            <div class="skill__top"><span class="skill__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M8 16v-4"/><path d="M13 16V8"/><path d="M18 16v-7"/></svg></span><span class="skill__num">06</span></div>
+            <h3 class="skill__title" data-i18n="v4.skills.data">Data &amp; automatisation</h3>
+            <div class="chips"><span>Python</span><span>Power BI</span><span>OCR</span><span>Web Mining</span><span>Multi-agents</span></div>
           </article>
         </div>
 
-        <h3 class="sub-title" data-i18n="skills.languages">Langues</h3>
-        <div class="langs">
-          <div class="lang">
-            <span class="lang-name" data-i18n="skills.arabic">Arabe</span>
-            <div class="lang-bar"><span class="lang-fill" data-level="100"></span></div>
-            <span class="lang-level" data-i18n="skills.native">Natif</span>
+        <div class="card languages" data-reveal>
+          <span class="languages__label" data-i18n="skills.languages">Langues</span>
+          <div class="language">
+            <div class="language__row"><span data-i18n="skills.arabic">Arabe</span><span data-i18n="skills.native">Natif</span></div>
+            <div class="language__bar"><i style="--lvl:100%"></i></div>
           </div>
-          <div class="lang">
-            <span class="lang-name" data-i18n="skills.french">Français</span>
-            <div class="lang-bar"><span class="lang-fill" data-level="85"></span></div>
-            <span class="lang-level" data-i18n="skills.fluent">Courant</span>
+          <div class="language">
+            <div class="language__row"><span data-i18n="skills.french">Français</span><span data-i18n="skills.fluent">Courant</span></div>
+            <div class="language__bar"><i style="--lvl:85%"></i></div>
           </div>
-          <div class="lang">
-            <span class="lang-name" data-i18n="skills.english">Anglais</span>
-            <div class="lang-bar"><span class="lang-fill" data-level="60"></span></div>
-            <span class="lang-level" data-i18n="skills.conversational">Conversationnel</span>
+          <div class="language">
+            <div class="language__row"><span data-i18n="skills.english">Anglais</span><span data-i18n="skills.conversational">Conversationnel</span></div>
+            <div class="language__bar"><i style="--lvl:60%"></i></div>
           </div>
-        </div>
-
-        <h3 class="sub-title" data-i18n="skills.interests">Centres d'intérêt</h3>
-        <div class="interests">
-          <span class="interest" data-i18n="skills.sport">Natation</span>
-          <span class="interest" data-i18n="skills.reading">Lecture</span>
-          <span class="interest" data-i18n="skills.football">Football</span>
         </div>
       </div>
     </section>
 
-    <!-- Projects -->
-    <section id="projects" class="section section-alt">
+    <!-- ============ PROJECTS ============ -->
+    <section id="projects" class="section">
       <div class="container">
-        <p class="section-tag" data-i18n="projects.tag">Projets</p>
-        <h2 class="section-title" data-i18n="projects.title">Mes projets</h2>
-        <div class="filters" id="filters">
-          <button class="filter active" data-filter="all" data-i18n="projects.filter_all">Tous</button>
-          <button class="filter" data-filter="stage" data-i18n="projects.filter_internship">Stage</button>
-          <button class="filter" data-filter="hackathon" data-i18n="projects.filter_hackathon">Hackathon</button>
-          <button class="filter" data-filter="academique" data-i18n="projects.filter_academic">Académique</button>
+        <div class="section__head section__head--center">
+          <span class="eyebrow" data-reveal data-i18n="v4.projects.tag">Mon travail</span>
+          <h2 class="section__title" data-reveal style="--d:.08s" data-i18n="v4.projects.title">Projets en vedette</h2>
+          <p class="section__sub" data-reveal style="--d:.16s" data-i18n="v4.projects.sub">Des projets réels, du stage au hackathon, qui reflètent ma façon de travailler.</p>
         </div>
-        <p class="projects-count" id="projectsCount" aria-live="polite"><span id="projectsCountNum">4</span> <span data-i18n="projects.count">projets</span></p>
 
-        <div class="projects-grid">
-          <article class="project-card" data-category="stage">
-            <div class="project-image">
-              <img src="assets/img/fin_etudes.png" alt="Aperçu de la plateforme de surveillance d'examens" loading="lazy">
-              <div class="project-image-overlay">
-                <a href="project1.html" data-i18n="projects.view_project">Voir le projet</a>
+        <div class="projects">
+          <article class="card project" data-reveal>
+            <a href="project1.html" class="project__media" tabindex="-1" aria-hidden="true">
+              <img src="assets/img/fin_etudes.webp" alt="" loading="lazy">
+            </a>
+            <div class="project__body">
+              <div class="project__meta">
+                <span class="tag tag--accent" data-i18n="projects.badge_internship_final">Stage de fin d'études</span>
+                <span class="project__date">2026</span>
               </div>
-            </div>
-            <div class="project-body">
-              <div class="project-badge" data-i18n="projects.badge_internship_final">Stage de fin d'études</div>
-              <h3 class="project-title" data-i18n="projects.p1_title">Plateforme de surveillance d'examens</h3>
-              <p class="project-desc" data-i18n="projects.p1_desc">
-                Planification automatisée, affectation des surveillants et suivi en temps réel.
-                Authentification et gestion des rôles avec Keycloak.
-              </p>
-              <div class="project-techs">
-                <span>React</span><span>Spring Boot</span><span>Keycloak</span><span>PostgreSQL</span>
-              </div>
-              <div class="project-metrics">
-                <div class="metric"><span class="metric-value">3</span><span class="metric-label" data-i18n="projects.metric_modules">modules</span></div>
-                <div class="metric"><span class="metric-value">+40</span><span class="metric-label" data-i18n="projects.metric_surveillants">surveillants</span></div>
-                <div class="metric"><span class="metric-value">Temps réel</span><span class="metric-label" data-i18n="projects.metric_suivi">suivi</span></div>
-              </div>
-              <p class="project-date" data-i18n="projects.p1_date">15/05/2026 – 15/08/2026 · Faculté des Sciences Ben M'Sik</p>
-              <div class="project-links">
-                <a href="project1.html" class="btn btn-outline btn-small" data-i18n="projects.case_study">Étude de cas</a>
-                <a href="https://github.com/sifeddine00" target="_blank" rel="noopener" class="btn btn-ghost btn-small">GitHub</a>
+              <h3 class="project__title"><a href="project1.html" data-i18n="projects.p1_title">Plateforme de surveillance d'examens</a></h3>
+              <p class="project__desc" data-i18n="projects.p1_desc">Planification automatisée, affectation des surveillants et suivi en temps réel. Authentification et gestion des rôles avec Keycloak.</p>
+              <div class="project__foot">
+                <div class="chips"><span>React</span><span>Spring Boot</span><span>Keycloak</span><span>PostgreSQL</span></div>
+                <a href="project1.html" class="arrow-link"><span data-i18n="projects.case_study">Étude de cas</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg></a>
               </div>
             </div>
           </article>
 
-          <article class="project-card" data-category="stage">
-            <div class="project-image">
-              <img src="assets/img/eordo.png" alt="Aperçu de la plateforme d'ordonnances médicales" loading="lazy">
-              <div class="project-image-overlay">
-                <a href="project2.html" data-i18n="projects.view_project">Voir le projet</a>
+          <article class="card project" data-reveal style="--d:.1s">
+            <a href="project3.html" class="project__media" tabindex="-1" aria-hidden="true">
+              <img src="assets/img/hackaton.webp" alt="" loading="lazy">
+            </a>
+            <div class="project__body">
+              <div class="project__meta">
+                <span class="tag tag--accent" data-i18n="v4.projects.badge_hackathon">Hackathon · Top 5/85</span>
+                <span class="project__date">2026</span>
               </div>
-            </div>
-            <div class="project-body">
-              <div class="project-badge" data-i18n="projects.badge_internship">Stage</div>
-              <h3 class="project-title" data-i18n="projects.p2_title">Plateforme d'ordonnances médicales</h3>
-              <p class="project-desc" data-i18n="projects.p2_desc">
-                Gestion des ordonnances médicales avec génération automatique de PDF.
-                Conception de l'interface utilisateur et intégration de l'API back-end.
-              </p>
-              <div class="project-techs">
-                <span>React</span><span>Laravel</span><span>MySQL</span><span>PDF</span>
-              </div>
-              <div class="project-metrics">
-                <div class="metric"><span class="metric-value">PDF auto</span><span class="metric-label" data-i18n="projects.metric_pdf">génération</span></div>
-                <div class="metric"><span class="metric-value">CRUD</span><span class="metric-label" data-i18n="projects.metric_crud">patients</span></div>
-                <div class="metric"><span class="metric-value">API</span><span class="metric-label" data-i18n="projects.metric_api">intégration</span></div>
-              </div>
-              <p class="project-date" data-i18n="projects.p2_date">01/03/2024 – 01/04/2024</p>
-              <div class="project-links">
-                <a href="project2.html" class="btn btn-outline btn-small" data-i18n="projects.case_study">Étude de cas</a>
-                <a href="https://github.com/sifeddine00" target="_blank" rel="noopener" class="btn btn-ghost btn-small">GitHub</a>
+              <h3 class="project__title"><a href="project3.html" data-i18n="projects.p3_title">Solution documentaire multi-agents</a></h3>
+              <p class="project__desc" data-i18n="projects.p3_desc">Automatisation du traitement documentaire avec raisonnement et prise de décision autonome (Intake, Classification, Extraction, Validation). Intégration OCR et prompt engineering (framework CoStar).</p>
+              <div class="project__foot">
+                <div class="chips"><span>Python</span><span>Django</span><span>OCR</span></div>
+                <a href="project3.html" class="arrow-link"><span data-i18n="projects.case_study">Étude de cas</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg></a>
               </div>
             </div>
           </article>
 
-          <article class="project-card" data-category="hackathon">
-            <div class="project-image">
-              <img src="assets/img/hackaton.png" alt="Aperçu de la solution documentaire multi-agents" loading="lazy">
-              <div class="project-image-overlay">
-                <a href="project3.html" data-i18n="projects.view_project">Voir le projet</a>
+          <article class="card project" data-reveal>
+            <a href="project2.html" class="project__media" tabindex="-1" aria-hidden="true">
+              <img src="assets/img/eordo.webp" alt="" loading="lazy">
+            </a>
+            <div class="project__body">
+              <div class="project__meta">
+                <span class="tag" data-i18n="projects.badge_internship">Stage</span>
+                <span class="project__date">2024</span>
               </div>
-            </div>
-            <div class="project-body">
-              <div class="project-badge badge-highlight" data-i18n="projects.badge_hackathon">Hackathon · Finaliste Top 5/85</div>
-              <h3 class="project-title" data-i18n="projects.p3_title">Solution documentaire multi-agents</h3>
-              <p class="project-desc" data-i18n="projects.p3_desc">
-                Automatisation du traitement documentaire avec raisonnement et prise de décision
-                autonome (Intake, Classification, Extraction, Validation). Intégration OCR et
-                prompt engineering (framework CoStar).
-              </p>
-              <div class="project-techs">
-                <span>Python</span><span>Django</span><span>OCR</span><span>Multi-agents</span>
-              </div>
-              <div class="project-metrics">
-                <div class="metric"><span class="metric-value">4</span><span class="metric-label" data-i18n="projects.metric_agents">agents</span></div>
-                <div class="metric"><span class="metric-value">OCR</span><span class="metric-label" data-i18n="projects.metric_ocr">traitement</span></div>
-                <div class="metric"><span class="metric-value">Top 5/85</span><span class="metric-label" data-i18n="projects.metric_rank">classement</span></div>
-              </div>
-              <p class="project-date" data-i18n="projects.p3_date">Début 2026 · Capgemini Maroc, Équipe FiveLinks</p>
-              <div class="project-links">
-                <a href="project3.html" class="btn btn-outline btn-small" data-i18n="projects.case_study">Étude de cas</a>
-                <a href="https://github.com/sifeddine00" target="_blank" rel="noopener" class="btn btn-ghost btn-small">GitHub</a>
+              <h3 class="project__title"><a href="project2.html" data-i18n="projects.p2_title">Plateforme d'ordonnances médicales</a></h3>
+              <p class="project__desc" data-i18n="projects.p2_desc">Gestion des ordonnances médicales avec génération automatique de PDF. Conception de l'interface utilisateur et intégration de l'API back-end.</p>
+              <div class="project__foot">
+                <div class="chips"><span>React</span><span>Laravel</span><span>MySQL</span></div>
+                <a href="project2.html" class="arrow-link"><span data-i18n="projects.case_study">Étude de cas</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg></a>
               </div>
             </div>
           </article>
 
-          <article class="project-card" data-category="academique">
-            <div class="project-image">
-              <img src="assets/img/prj_academique.png" alt="Aperçu de la plateforme d'apprentissage et d'évaluation" loading="lazy">
-              <div class="project-image-overlay">
-                <a href="project4.html" data-i18n="projects.view_project">Voir le projet</a>
+          <article class="card project" data-reveal style="--d:.1s">
+            <a href="project4.html" class="project__media" tabindex="-1" aria-hidden="true">
+              <img src="assets/img/prj_academique.webp" alt="" loading="lazy">
+            </a>
+            <div class="project__body">
+              <div class="project__meta">
+                <span class="tag" data-i18n="projects.badge_academic">Projet académique</span>
+                <span class="project__date">2024 – 2025</span>
               </div>
-            </div>
-            <div class="project-body">
-              <div class="project-badge" data-i18n="projects.badge_academic">Projet académique</div>
-              <h3 class="project-title" data-i18n="projects.p4_title">Plateforme d'apprentissage et d'évaluation</h3>
-              <p class="project-desc" data-i18n="projects.p4_desc">
-                Plateforme éducative numérique : gestion intégrée des cours, des exercices et des
-                statistiques de progression des apprenants.
-              </p>
-              <div class="project-techs">
-                <span>React</span><span>Spring Boot</span><span>Keycloak</span><span>MySQL</span>
-              </div>
-              <div class="project-metrics">
-                <div class="metric"><span class="metric-value">Cours+Quiz</span><span class="metric-label" data-i18n="projects.metric_cours">contenus</span></div>
-                <div class="metric"><span class="metric-value">Stats</span><span class="metric-label" data-i18n="projects.metric_stats">progression</span></div>
-                <div class="metric"><span class="metric-value">Rôles</span><span class="metric-label" data-i18n="projects.metric_roles">utilisateurs</span></div>
-              </div>
-              <p class="project-date" data-i18n="projects.p4_date">09/2024 – 09/2025</p>
-              <div class="project-links">
-                <a href="project4.html" class="btn btn-outline btn-small" data-i18n="projects.case_study">Étude de cas</a>
-                <a href="https://github.com/sifeddine00" target="_blank" rel="noopener" class="btn btn-ghost btn-small">GitHub</a>
+              <h3 class="project__title"><a href="project4.html" data-i18n="projects.p4_title">Plateforme d'apprentissage et d'évaluation</a></h3>
+              <p class="project__desc" data-i18n="projects.p4_desc">Plateforme éducative numérique : gestion intégrée des cours, des exercices et des statistiques de progression des apprenants.</p>
+              <div class="project__foot">
+                <div class="chips"><span>React</span><span>Spring Boot</span><span>MySQL</span></div>
+                <a href="project4.html" class="arrow-link"><span data-i18n="projects.case_study">Étude de cas</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg></a>
               </div>
             </div>
           </article>
@@ -494,174 +361,143 @@
       </div>
     </section>
 
-    <!-- Testimonials -->
-    <section id="testimonials" class="section">
+    <!-- ============ JOURNEY ============ -->
+    <section id="journey" class="section">
       <div class="container">
-        <p class="section-tag" data-i18n="testimonials.tag">Témoignages</p>
-        <h2 class="section-title" data-i18n="testimonials.title">Ce qu'ils disent de moi</h2>
-        <div class="testimonials-slider">
-          <div class="testimonials-track" id="testimonialsTrack">
-            <div class="testimonial-card">
-              <div class="testimonial-quote">
-                <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor" opacity="0.15"><path d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.983zm-14.017 0v-7.391c0-5.704 3.748-9.57 9-10.609l.996 2.151c-2.433.917-3.996 3.638-3.996 5.849h3.983v10h-9.983z"/></svg>
-              </div>
-              <p class="testimonial-text" data-i18n="testimonials.t1_text">Sif-Eddine est un développeur talentueux et rigoureux. Sa capacité à résoudre des problèmes complexes et à travailler en équipe est remarquable.</p>
-              <div class="testimonial-author">
-                <div class="testimonial-avatar">
-                  <span>PR</span>
-                </div>
-                <div>
-                  <strong class="testimonial-name" data-i18n="testimonials.t1_name">Prof. Responsable</strong>
-                  <span class="testimonial-role" data-i18n="testimonials.t1_role">Faculté des Sciences Ben M'Sik</span>
-                </div>
-              </div>
-            </div>
+        <div class="section__head">
+          <span class="eyebrow" data-reveal data-i18n="timeline.tag">Parcours</span>
+          <h2 class="section__title" data-reveal style="--d:.08s" data-i18n="v4.journey.title">Expériences &amp; formation</h2>
+        </div>
 
-            <div class="testimonial-card">
-              <div class="testimonial-quote">
-                <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor" opacity="0.15"><path d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.983zm-14.017 0v-7.391c0-5.704 3.748-9.57 9-10.609l.996 2.151c-2.433.917-3.996 3.638-3.996 5.849h3.983v10h-9.983z"/></svg>
-              </div>
-              <p class="testimonial-text" data-i18n="testimonials.t2_text">Un membre dévoué de notre équipe lors du hackathon Capgemini. Sa contribution technique et sa créativité ont été essentielles pour notre succès.</p>
-              <div class="testimonial-author">
-                <div class="testimonial-avatar">
-                  <span>FL</span>
-                </div>
-                <div>
-                  <strong class="testimonial-name" data-i18n="testimonials.t2_name">Équipe FiveLinks</strong>
-                  <span class="testimonial-role" data-i18n="testimonials.t2_role">Hackathon Capgemini 2026</span>
-                </div>
-              </div>
+        <div class="journey">
+          <div class="journey__row" data-reveal>
+            <span class="journey__date" data-i18n="timeline.t2_date">15/05/2026 – 15/08/2026</span>
+            <div>
+              <h3 class="journey__title" data-i18n="timeline.t2_title">Stage de fin d'études</h3>
+              <p class="journey__place" data-i18n="timeline.t2_place">Faculté des Sciences Ben M'Sik</p>
+              <p class="journey__desc" data-i18n="timeline.t2_desc">Développement d'une plateforme de gestion des surveillances d'examens avec React, Spring Boot et Keycloak.</p>
             </div>
-
-            <div class="testimonial-card">
-              <div class="testimonial-quote">
-                <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor" opacity="0.15"><path d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.983zm-14.017 0v-7.391c0-5.704 3.748-9.57 9-10.609l.996 2.151c-2.433.917-3.996 3.638-3.996 5.849h3.983v10h-9.983z"/></svg>
-              </div>
-              <p class="testimonial-text" data-i18n="testimonials.t3_text">Excellent travail sur le projet d'ordonnances médicales. Sif-Eddine a su concevoir une interface intuitive et intégrer efficacement l'API back-end.</p>
-              <div class="testimonial-author">
-                <div class="testimonial-avatar">
-                  <span>CD</span>
-                </div>
-                <div>
-                  <strong class="testimonial-name" data-i18n="testimonials.t3_name">Chef de département</strong>
-                  <span class="testimonial-role" data-i18n="testimonials.t3_role">Entreprise de stage</span>
-                </div>
-              </div>
-            </div>
+            <span class="tag" data-i18n="timeline.badge_internship">Stage</span>
           </div>
-          <div class="testimonials-controls">
-            <button class="testimonial-btn" id="prevBtn" aria-label="Précédent">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
-            </button>
-            <div class="testimonials-dots" id="testimonialsDots"></div>
-            <button class="testimonial-btn" id="nextBtn" aria-label="Suivant">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
-            </button>
+          <div class="journey__row" data-reveal>
+            <span class="journey__date" data-i18n="timeline.t3_date">Début 2026</span>
+            <div>
+              <h3 class="journey__title" data-i18n="timeline.t3_title">Hackathon IA Générative et Agentique</h3>
+              <p class="journey__place" data-i18n="timeline.t3_place">Capgemini Maroc — Équipe FiveLinks</p>
+              <p class="journey__desc" data-i18n="timeline.t3_desc">Solution multi-agents pour l'automatisation du traitement documentaire, avec OCR. Finaliste Top 5/85.</p>
+            </div>
+            <span class="tag tag--accent" data-i18n="timeline.badge_distinction">Distinction</span>
+          </div>
+          <div class="journey__row" data-reveal>
+            <span class="journey__date" data-i18n="timeline.t1_date">2025 – 2026</span>
+            <div>
+              <h3 class="journey__title" data-i18n="timeline.t1_title">Licence professionnelle en Développement informatique</h3>
+              <p class="journey__place" data-i18n="timeline.t1_place">École Supemir</p>
+              <p class="journey__desc" data-i18n="timeline.t1_desc">Formation spécialisée en développement logiciel et informatique.</p>
+            </div>
+            <span class="tag" data-i18n="timeline.badge_education">Diplôme</span>
+          </div>
+          <div class="journey__row" data-reveal>
+            <span class="journey__date" data-i18n="timeline.t5_date">01/03/2024 – 01/04/2024</span>
+            <div>
+              <h3 class="journey__title" data-i18n="timeline.t5_title">Stage — Plateforme d'ordonnances médicales</h3>
+              <p class="journey__place" data-i18n="timeline.t5_place">Casablanca</p>
+              <p class="journey__desc" data-i18n="timeline.t5_desc">Développement d'une plateforme de gestion des ordonnances médicales avec React et Laravel, incluant la génération automatique de PDF.</p>
+            </div>
+            <span class="tag" data-i18n="timeline.badge_internship">Stage</span>
+          </div>
+          <div class="journey__row" data-reveal>
+            <span class="journey__date" data-i18n="timeline.t4_date">2023 – 2025</span>
+            <div>
+              <h3 class="journey__title" data-i18n="timeline.t4_title">Technicien spécialisé — Développement digital</h3>
+              <p class="journey__place" data-i18n="timeline.t4_place">ISTAG, Sidi Moumen, Casablanca</p>
+              <p class="journey__desc" data-i18n="timeline.t4_desc">Option web full stack : développement front-end et back-end, base de données et conception web.</p>
+            </div>
+            <span class="tag" data-i18n="timeline.badge_education">Diplôme</span>
+          </div>
+          <div class="journey__row" data-reveal>
+            <span class="journey__date" data-i18n="timeline.t6_date">2022 – 2023</span>
+            <div>
+              <h3 class="journey__title" data-i18n="timeline.t6_title">Baccalauréat international</h3>
+              <p class="journey__place" data-i18n="timeline.t6_place">Lycée Zineb Nefzawiya, Casablanca</p>
+              <p class="journey__desc" data-i18n="timeline.t6_desc">Option Sciences physiques.</p>
+            </div>
+            <span class="tag" data-i18n="timeline.badge_education">Diplôme</span>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Contact -->
-    <section id="contact" class="section section-alt">
-      <div class="container">
-        <p class="section-tag" data-i18n="contact.tag">Contact</p>
-        <h2 class="section-title" data-i18n="contact.title">Travaillons ensemble</h2>
-        <p class="contact-intro" data-i18n="contact.intro">
-          Une question, un projet, une opportunité ? N'hésitez pas à me contacter.
-        </p>
-        <div class="contact-grid">
-          <a href="mailto:sifeddinelaidi@gmail.com" class="contact-card">
-            <span class="contact-icon">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-            </span>
-            <span class="contact-label" data-i18n="contact.email">Email</span>
-            <span class="contact-value">sifeddinelaidi@gmail.com</span>
+    <!-- ============ CONTACT ============ -->
+    <section id="contact" class="section">
+      <div class="container contact">
+        <div>
+          <span class="eyebrow" data-reveal data-i18n="contact.tag">Contact</span>
+          <h2 class="contact__title" data-reveal style="--d:.08s">
+            <span data-i18n="v4.contact.t1">Construisons</span><br>
+            <em data-i18n="v4.contact.t2">quelque chose ensemble.</em>
+          </h2>
+          <p class="contact__intro" data-reveal style="--d:.16s" data-i18n="contact.intro">Une question, un projet, une opportunité ? N'hésitez pas à me contacter.</p>
+
+          <a href="mailto:sifeddinelaidi@gmail.com" class="contact__mail" data-reveal style="--d:.24s">
+            sifeddinelaidi@gmail.com <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg>
           </a>
-          <a href="tel:+212606663339" class="contact-card">
-            <span class="contact-icon">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-            </span>
-            <span class="contact-label" data-i18n="contact.phone">Téléphone</span>
-            <span class="contact-value">+212 6 06 66 33 39</span>
-          </a>
-          <a href="https://github.com/sifeddine00" target="_blank" rel="noopener" class="contact-card">
-            <span class="contact-icon">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
-            </span>
-            <span class="contact-label" data-i18n="contact.github">GitHub</span>
-            <span class="contact-value">sifeddine00</span>
-          </a>
-          <a href="https://www.linkedin.com/in/sif-eddine-laidi-aa543a332" target="_blank" rel="noopener" class="contact-card">
-            <span class="contact-icon">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
-            </span>
-            <span class="contact-label" data-i18n="contact.linkedin">LinkedIn</span>
-            <span class="contact-value">Sif-Eddine Laidi</span>
-          </a>
+
+          <div class="contact__links" data-reveal style="--d:.32s">
+            <a href="https://www.linkedin.com/in/sif-eddine-laidi-aa543a332" target="_blank" rel="noopener"><span>LinkedIn</span><span>Sif-Eddine Laidi</span></a>
+            <a href="https://github.com/sifeddine00" target="_blank" rel="noopener"><span>GitHub</span><span>sifeddine00</span></a>
+            <a href="tel:+212606663339"><span data-i18n="contact.phone">Téléphone</span><span dir="ltr">+212 6 06 66 33 39</span></a>
+          </div>
         </div>
 
-        <div class="contact-form-wrapper">
-          <h3 class="contact-form-title" data-i18n="contact.form_title">Envoyez-moi un message</h3>
-          <form class="contact-form" id="contactForm" action="https://formspree.io/f/mdekobge" method="POST">
+        <div class="card form" data-reveal style="--d:.12s">
+          <h3 class="form__title" data-i18n="contact.form_title">Envoyez-moi un message</h3>
+          <form id="contactForm" action="https://formspree.io/f/mdekobge" method="POST" novalidate>
             <input type="text" name="_gotcha" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true">
-            <div class="form-group">
-              <label for="formName" data-i18n="contact.form_name">Nom</label>
-              <input type="text" id="formName" name="name" required data-i18n-placeholder="contact.form_name_placeholder" placeholder="Votre nom">
+            <div class="form__grid">
+              <div class="field">
+                <label for="formName" data-i18n="contact.form_name">Nom</label>
+                <input type="text" id="formName" name="name" required autocomplete="name" data-i18n-placeholder="contact.form_name_placeholder" placeholder="Votre nom">
+              </div>
+              <div class="field">
+                <label for="formEmail" data-i18n="contact.form_email">Email</label>
+                <input type="email" id="formEmail" name="email" required autocomplete="email" data-i18n-placeholder="contact.form_email_placeholder" placeholder="votre@email.com">
+              </div>
+              <div class="field field--full">
+                <label for="formSubject" data-i18n="contact.form_subject">Sujet</label>
+                <input type="text" id="formSubject" name="subject" required data-i18n-placeholder="contact.form_subject_placeholder" placeholder="Sujet du message">
+              </div>
+              <div class="field field--full">
+                <label for="formMessage" data-i18n="contact.form_message">Message</label>
+                <textarea id="formMessage" name="message" rows="5" required data-i18n-placeholder="contact.form_message_placeholder" placeholder="Votre message..."></textarea>
+              </div>
             </div>
-            <div class="form-group">
-              <label for="formEmail" data-i18n="contact.form_email">Email</label>
-              <input type="email" id="formEmail" name="email" required data-i18n-placeholder="contact.form_email_placeholder" placeholder="votre@email.com">
-            </div>
-            <div class="form-group form-group-full">
-              <label for="formSubject" data-i18n="contact.form_subject">Sujet</label>
-              <input type="text" id="formSubject" name="subject" required data-i18n-placeholder="contact.form_subject_placeholder" placeholder="Sujet du message">
-            </div>
-            <div class="form-group form-group-full">
-              <label for="formMessage" data-i18n="contact.form_message">Message</label>
-              <textarea id="formMessage" name="message" rows="5" required data-i18n-placeholder="contact.form_message_placeholder" placeholder="Votre message..."></textarea>
-            </div>
-            <div class="form-status" id="formStatus"></div>
-            <button type="submit" class="btn btn-primary btn-submit" data-i18n="contact.form_submit">
+            <div class="form-status" id="formStatus" role="status" aria-live="polite"></div>
+            <button type="submit" class="btn btn--primary btn--block btn-submit">
               <span class="btn-text" data-i18n="contact.form_submit">Envoyer le message</span>
               <span class="btn-loading" data-i18n="contact.form_sending">Envoi en cours...</span>
             </button>
           </form>
-        </div>
-
-        <div class="contact-cta">
-          <a href="assets/cv.pdf" class="btn btn-outline" download data-i18n="contact.download_cv">Télécharger mon CV (PDF)</a>
         </div>
       </div>
     </section>
   </main>
 
   <footer class="footer">
-    <div class="container footer-content">
+    <div class="container footer__inner">
+      <a href="#home" class="brand" aria-label="Sif-Eddine Laidi"><span class="brand__mark">SL</span></a>
       <p>&copy; <span id="year"></span> Sif-Eddine Laidi — <span data-i18n="footer.rights">Développeur Full Stack.</span></p>
-      <div class="footer-socials">
-        <a href="https://github.com/sifeddine00" target="_blank" rel="noopener" aria-label="GitHub">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
-        </a>
-        <a href="https://www.linkedin.com/in/sif-eddine-laidi-aa543a332" target="_blank" rel="noopener" aria-label="LinkedIn">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
-        </a>
-        <a href="mailto:sifeddinelaidi@gmail.com" aria-label="Email">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-        </a>
+      <div class="footer__socials">
+        <a href="https://github.com/sifeddine00" target="_blank" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg></a>
+        <a href="https://www.linkedin.com/in/sif-eddine-laidi-aa543a332" target="_blank" rel="noopener" aria-label="LinkedIn"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg></a>
+        <a href="mailto:sifeddinelaidi@gmail.com" aria-label="Email"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 6l-10 7L2 6"/></svg></a>
       </div>
-      <a href="#home" class="footer-top" aria-label="Retour en haut" data-i18n="footer.back_to_top">↑ Retour en haut</a>
     </div>
   </footer>
 
-  <!-- Back to Top -->
-  <button class="back-to-top" aria-label="Retour en haut">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
-  </button>
-
-  <script src="js/i18n.js?v=3.5.0"></script>
-  <script src="js/main.js"></script>
-  <script src="js/premium.js?v=3.5.0"></script>
-  <script src="js/chat.js?v=3.5.0"></script>
+  <script src="js/i18n.js?v=4.4.0"></script>
+  <script src="js/site.js?v=4.4.0"></script>
+  <script src="js/chat.js?v=4.2.0"></script>
+  <script src="js/scene.js?v=4.3.0" defer></script>
 </body>
 </html>

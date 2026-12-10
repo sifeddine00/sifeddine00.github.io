@@ -3,17 +3,17 @@
    ================================================ */
 
 :root {
-  --bg: #0a0e1a;
-  --bg-alt: #0f1424;
-  --surface: #151b2e;
-  --surface-2: #1c2540;
-  --border: #243049;
+  --bg: #05060c;
+  --bg-alt: #080914;
+  --surface: #0d0e1b;
+  --surface-2: #14152a;
+  --border: #22233a;
   --text: #e8edf5;
-  --text-muted: #8892a8;
-  --accent: #22d3ee;
-  --accent-strong: #06b6d4;
-  --accent-glow: rgba(34, 211, 238, 0.12);
-  --accent-glow-strong: rgba(34, 211, 238, 0.25);
+  --text-muted: #8f8ea8;
+  --accent: #7c6cff;
+  --accent-strong: #5f4ff2;
+  --accent-glow: rgba(124, 108, 255, 0.12);
+  --accent-glow-strong: rgba(124, 108, 255, 0.25);
   --danger: #f87171;
   --success: #34d399;
   --radius: 16px;
@@ -34,10 +34,10 @@
   --border: #d4dbe8;
   --text: #1a1f2e;
   --text-muted: #5a6478;
-  --accent: #0891b2;
-  --accent-strong: #0e7490;
-  --accent-glow: rgba(8, 145, 178, 0.08);
-  --accent-glow-strong: rgba(8, 145, 178, 0.15);
+  --accent: #4a3cc8;
+  --accent-strong: #3b2f9e;
+  --accent-glow: rgba(74, 60, 200, 0.08);
+  --accent-glow-strong: rgba(74, 60, 200, 0.15);
   --shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
   --shadow-lg: 0 8px 40px rgba(0, 0, 0, 0.1);
 }
@@ -708,7 +708,7 @@ img {
 }
 
 .badge-current {
-  background: rgba(34, 211, 238, 0.15);
+  background: rgba(124, 108, 255, 0.15);
   color: var(--accent);
   border: 1px solid var(--accent);
 }
@@ -1050,7 +1050,7 @@ img {
   align-self: flex-start;
   background: var(--accent-glow);
   color: var(--accent);
-  border: 1px solid rgba(34, 211, 238, 0.25);
+  border: 1px solid rgba(124, 108, 255, 0.25);
   border-radius: 999px;
   padding: 0.2rem 0.8rem;
   font-size: 0.72rem;
@@ -1150,7 +1150,7 @@ img {
   height: 48px;
   border-radius: 12px;
   background: var(--accent-glow);
-  border: 1px solid rgba(34, 211, 238, 0.25);
+  border: 1px solid rgba(124, 108, 255, 0.25);
   display: flex;
   align-items: center;
   justify-content: center;

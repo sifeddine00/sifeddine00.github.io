@@ -196,7 +196,7 @@
   // Construction du DOM
   // ---------------------------------------------------------------------
 
-  const BOT_AVATAR_SRC = "assets/img/sif_avatar_sansbackgroud.png";
+  const BOT_AVATAR_SRC = "assets/img/sif_avatar_sansbackgroud.webp";
 
   let fab, panel, messagesEl, typingEl, suggestionsEl, inputEl, sendBtn;
   let statusEl, titleEl, badge, fallbackEl, liveRegion, noticeEl, userNameInput;
@@ -269,12 +269,12 @@
     const arm = el("div", "chat-robot__arm");
     arm.innerHTML = `
       <svg viewBox="0 0 28 34" class="chat-robot__arm-svg" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <circle cx="8" cy="8" r="4" fill="#0891b2" stroke="#22d3ee" stroke-width="1.5"/>
-        <path d="M9 10 C14 14 18 16 22 12" stroke="#22d3ee" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="8" cy="8" r="4" fill="#4a3cc8" stroke="#7c6cff" stroke-width="1.5"/>
+        <path d="M9 10 C14 14 18 16 22 12" stroke="#7c6cff" stroke-width="2.5" stroke-linecap="round"/>
         <g class="chat-robot__hand">
-          <ellipse cx="23" cy="11" rx="4" ry="5" fill="#0e7490" stroke="#67e8f9" stroke-width="1.5" transform="rotate(-15 23 11)"/>
-          <path d="M21 7 L24 5 M24 7 L27 6 M24 9 L28 9" stroke="#67e8f9" stroke-width="1.2" stroke-linecap="round"/>
-          <circle cx="23" cy="11" r="1.5" fill="#a5f3fc"/>
+          <ellipse cx="23" cy="11" rx="4" ry="5" fill="#3b2f9e" stroke="#a99fff" stroke-width="1.5" transform="rotate(-15 23 11)"/>
+          <path d="M21 7 L24 5 M24 7 L27 6 M24 9 L28 9" stroke="#a99fff" stroke-width="1.2" stroke-linecap="round"/>
+          <circle cx="23" cy="11" r="1.5" fill="#cdc6ff"/>
         </g>
       </svg>
     `;

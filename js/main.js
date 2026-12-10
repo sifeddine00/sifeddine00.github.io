@@ -78,7 +78,7 @@
             ctx.beginPath();
             ctx.moveTo(p.x, p.y);
             ctx.lineTo(q.x, q.y);
-            ctx.strokeStyle = `rgba(34, 211, 238, ${(1 - dist / 100) * 0.18})`;
+            ctx.strokeStyle = `rgba(124, 108, 255, ${(1 - dist / 100) * 0.18})`;
             ctx.lineWidth = 0.8;
             ctx.stroke();
           }
@@ -86,7 +86,7 @@
 
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(34, 211, 238, ${p.base})`;
+        ctx.fillStyle = `rgba(124, 108, 255, ${p.base})`;
         ctx.fill();
       }
 
@@ -137,13 +137,16 @@
     navToggle.setAttribute("aria-expanded", String(open));
   };
 
-  navToggle.addEventListener("click", () => {
-    toggleMenu(!navMenu.classList.contains("open"));
-  });
+  // project pages have no mobile menu: guard so the rest (i18n init) still runs
+  if (navToggle && navMenu) {
+    navToggle.addEventListener("click", () => {
+      toggleMenu(!navMenu.classList.contains("open"));
+    });
 
-  document.querySelectorAll(".nav-link").forEach((link) => {
-    link.addEventListener("click", () => toggleMenu(false));
-  });
+    document.querySelectorAll(".nav-link").forEach((link) => {
+      link.addEventListener("click", () => toggleMenu(false));
+    });
+  }
 
   window.addEventListener("scroll", () => {
     navbar.classList.toggle("scrolled", window.scrollY > 10);

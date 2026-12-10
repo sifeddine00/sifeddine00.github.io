@@ -131,7 +131,7 @@
           const shadowY = Math.max(8, -normY * 14 + 18);
 
           avatarImg.style.transform = `perspective(1000px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) translateZ(${transZ}px) scale3d(1.05, 1.05, 1.05)`;
-          avatarImg.style.filter = `drop-shadow(${shadowX.toFixed(1)}px ${shadowY.toFixed(1)}px 30px rgba(0, 0, 0, 0.65)) drop-shadow(0 0 24px rgba(34, 211, 238, 0.3))`;
+          avatarImg.style.filter = `drop-shadow(${shadowX.toFixed(1)}px ${shadowY.toFixed(1)}px 30px rgba(0, 0, 0, 0.65)) drop-shadow(0 0 24px rgba(124, 108, 255, 0.3))`;
           heroAvatar.classList.add("glow-boost");
           raf = null;
         });

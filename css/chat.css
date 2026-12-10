@@ -54,7 +54,7 @@
   bottom: -6px;
   width: 44px;
   height: 9px;
-  background: radial-gradient(ellipse at center, rgba(34, 211, 238, 0.35) 0%, rgba(0, 0, 0, 0.45) 45%, transparent 75%);
+  background: radial-gradient(ellipse at center, rgba(124, 108, 255, 0.35) 0%, rgba(0, 0, 0, 0.45) 45%, transparent 75%);
   border-radius: 50%;
   animation: robotShadow 3.5s ease-in-out infinite;
   pointer-events: none;
@@ -95,15 +95,15 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background-color: #22d3ee;
-  box-shadow: 0 0 10px #22d3ee, 0 0 18px #06b6d4;
+  background-color: #7c6cff;
+  box-shadow: 0 0 10px #7c6cff, 0 0 18px #5f4ff2;
   animation: antennaPulse 2s ease-in-out infinite;
 }
 
 .chat-robot__antenna-rod {
   width: 2.5px;
   height: 8px;
-  background: linear-gradient(to bottom, #67e8f9, #0891b2);
+  background: linear-gradient(to bottom, #a99fff, #4a3cc8);
   border-radius: 1px;
 }
 
@@ -113,12 +113,12 @@
   top: 50%;
   width: 7px;
   height: 16px;
-  background: linear-gradient(135deg, #0e7490, #155e75);
-  border: 1.5px solid #22d3ee;
+  background: linear-gradient(135deg, #3b2f9e, #2a2170);
+  border: 1.5px solid #7c6cff;
   border-radius: 4px;
   transform: translateY(-50%);
   z-index: 1;
-  box-shadow: 0 0 8px rgba(34, 211, 238, 0.35);
+  box-shadow: 0 0 8px rgba(124, 108, 255, 0.35);
 }
 
 .chat-robot__ear--left {
@@ -136,11 +136,11 @@
   height: 54px;
   border-radius: 50%;
   background: radial-gradient(circle at 35% 30%, #1e293b 0%, #0a0e17 100%);
-  border: 2px solid #22d3ee;
+  border: 2px solid #7c6cff;
   box-shadow: 
-    0 0 0 2px rgba(34, 211, 238, 0.2),
-    0 0 18px rgba(34, 211, 238, 0.45),
-    inset 0 0 12px rgba(34, 211, 238, 0.25);
+    0 0 0 2px rgba(124, 108, 255, 0.2),
+    0 0 18px rgba(124, 108, 255, 0.45),
+    inset 0 0 12px rgba(124, 108, 255, 0.25);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -177,9 +177,9 @@
   width: 9px;
   height: 15px;
   border-radius: 5px;
-  background: linear-gradient(180deg, #e0f2fe 0%, #38bdf8 45%, #0284c7 100%);
+  background: linear-gradient(180deg, #ece9ff 0%, #8b7dff 45%, #4636c4 100%);
   box-shadow: 
-    0 0 8px #38bdf8,
+    0 0 8px #8b7dff,
     0 0 16px rgba(56, 189, 248, 0.8),
     inset 0 1px 2px #ffffff;
   animation: robotEyeBlink 3.8s ease-in-out infinite;
@@ -192,10 +192,10 @@
   height: 10px;
   border-radius: 10px 10px 2px 2px;
   transform: translateY(-2px) scale(1.15);
-  background: linear-gradient(180deg, #ffffff 0%, #67e8f9 50%, #06b6d4 100%);
+  background: linear-gradient(180deg, #ffffff 0%, #a99fff 50%, #5f4ff2 100%);
   box-shadow: 
-    0 0 12px #67e8f9,
-    0 0 24px rgba(34, 211, 238, 0.9);
+    0 0 12px #a99fff,
+    0 0 24px rgba(124, 108, 255, 0.9);
 }
 
 .chat-robot__scanline {
@@ -204,7 +204,7 @@
   left: 0;
   right: 0;
   height: 14px;
-  background: linear-gradient(to bottom, transparent, rgba(34, 211, 238, 0.75), transparent);
+  background: linear-gradient(to bottom, transparent, rgba(124, 108, 255, 0.75), transparent);
   animation: visorScan 4s ease-in-out infinite;
   pointer-events: none;
   z-index: 3;
@@ -243,7 +243,7 @@
   width: 22px;
   height: 7px;
   border-radius: 50%;
-  background: radial-gradient(ellipse at center, #67e8f9 0%, #0891b2 50%, transparent 80%);
+  background: radial-gradient(ellipse at center, #a99fff 0%, #4a3cc8 50%, transparent 80%);
   filter: blur(2px);
   opacity: 0.85;
   animation: thrusterPulse 1.8s ease-in-out infinite alternate;
@@ -291,7 +291,7 @@
 
 .chat-robot__bubble:hover {
   background: var(--surface-2);
-  border-color: #67e8f9;
+  border-color: #a99fff;
   transform: translateY(-2px);
 }
 
@@ -342,7 +342,7 @@
 
 .chat-fab.is-open .chat-fab__close-icon:hover {
   background: var(--surface-2);
-  border-color: #67e8f9;
+  border-color: #a99fff;
   transform: rotate(90deg) scale(1.08);
 }
 
@@ -409,12 +409,12 @@
 
 @keyframes antennaPulse {
   0%, 100% {
-    background-color: #22d3ee;
-    box-shadow: 0 0 8px #22d3ee, 0 0 16px #06b6d4;
+    background-color: #7c6cff;
+    box-shadow: 0 0 8px #7c6cff, 0 0 16px #5f4ff2;
   }
   50% {
-    background-color: #a5f3fc;
-    box-shadow: 0 0 14px #67e8f9, 0 0 24px #22d3ee;
+    background-color: #cdc6ff;
+    box-shadow: 0 0 14px #a99fff, 0 0 24px #7c6cff;
   }
 }
 
@@ -757,7 +757,7 @@
   height: 26px;
   border-radius: 50%;
   background-color: var(--surface-2);
-  background-image: url("../assets/img/sif_avatar_sansbackgroud.png");
+  background-image: url("../assets/img/sif_avatar_sansbackgroud.webp");
   background-size: cover;
   background-position: top center;
   border: 1.5px solid var(--accent);
@@ -818,7 +818,7 @@
   height: 26px;
   border-radius: 50%;
   background-color: var(--surface-2);
-  background-image: url("../assets/img/sif_avatar_sansbackgroud.png");
+  background-image: url("../assets/img/sif_avatar_sansbackgroud.webp");
   background-size: cover;
   background-position: top center;
   border: 1.5px solid var(--accent);

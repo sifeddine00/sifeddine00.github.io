@@ -1,0 +1,226 @@
+(() => {
+  "use strict";
+
+  const root = document.documentElement;
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const isTouch = window.matchMedia("(pointer: coarse)").matches;
+
+  /* ========== I18N ========== */
+  const langButtons = document.querySelectorAll(".lang-switch button");
+  const syncLang = () => {
+    const lang = window.i18n ? window.i18n.getLang() : "fr";
+    langButtons.forEach((b) => {
+      const on = b.dataset.lang === lang;
+      b.classList.toggle("is-active", on);
+      b.setAttribute("aria-pressed", String(on));
+    });
+  };
+
+  if (window.i18n) window.i18n.init();
+  syncLang();
+  langButtons.forEach((b) => b.addEventListener("click", () => window.i18n && window.i18n.setLanguage(b.dataset.lang)));
+  window.addEventListener("langchange", syncLang);
+
+  /* ========== LOADER + INTRO ========== */
+  const loader = document.querySelector(".loader");
+  const loaderBar = document.querySelector(".loader__bar span");
+  let sceneReady = false;
+  let finished = false;
+
+  if (loaderBar) requestAnimationFrame(() => (loaderBar.style.width = "35%"));
+
+  const finish = () => {
+    if (finished) return;
+    finished = true;
+    if (loaderBar) loaderBar.style.width = "100%";
+    setTimeout(() => {
+      if (loader) loader.classList.add("is-done");
+      document.body.classList.remove("is-loading");
+      root.classList.add("is-ready");
+      window.dispatchEvent(new Event("intro:start"));
+      setTimeout(() => loader && loader.remove(), 1000);
+    }, reducedMotion ? 0 : 250);
+  };
+
+  // Open as soon as the 3D scene is up. Never wait for below-the-fold images,
+  // and never wait long for the scene: if it is late, it fades in behind the
+  // page and plays its intro then.
+  const sceneOrTimeout = new Promise((r) => {
+    window.addEventListener("scene:ready", r, { once: true });
+    setTimeout(r, 1200);
+  });
+  sceneOrTimeout.then(() => {
+    if (loaderBar) loaderBar.style.width = "75%";
+    finish();
+  });
+  setTimeout(finish, 3000); // hard cap, whatever happens
+
+  window.addEventListener("scene:ready", (e) => {
+    sceneReady = true;
+    // a late-loading scene still takes over from the CSS fallback
+    if (e.detail && e.detail.ok) root.classList.remove("no-webgl");
+    else root.classList.add("no-webgl");
+  });
+  // WebGL never came (blocked CDN, no GPU...): show the CSS background instead
+  setTimeout(() => { if (!sceneReady) root.classList.add("no-webgl"); }, 6000);
+
+  /* ========== NAV ========== */
+  const nav = document.getElementById("nav");
+  const burger = document.getElementById("navToggle");
+
+  const setMenu = (open) => {
+    nav.classList.toggle("is-open", open);
+    burger.setAttribute("aria-expanded", String(open));
+    document.body.style.overflow = open ? "hidden" : "";
+  };
+
+  burger.addEventListener("click", () => setMenu(!nav.classList.contains("is-open")));
+  document.querySelectorAll(".nav__link").forEach((l) => l.addEventListener("click", () => setMenu(false)));
+  window.addEventListener("keydown", (e) => { if (e.key === "Escape") setMenu(false); });
+
+  let teaserShown = false;
+  const onScroll = () => {
+    nav.classList.toggle("is-scrolled", window.scrollY > 20);
+    // the chat teaser bubble shows once, briefly, after the visitor leaves the hero
+    if (!teaserShown && window.scrollY > window.innerHeight * 0.6) {
+      teaserShown = true;
+      document.body.classList.add("chat-teaser");
+      setTimeout(() => document.body.classList.remove("chat-teaser"), 7000);
+    }
+  };
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+
+  // active section
+  const links = [...document.querySelectorAll(".nav__link")];
+  const sections = links
+    .map((l) => document.querySelector(l.getAttribute("href")))
+    .filter(Boolean);
+
+  const setActive = () => {
+    const y = window.scrollY + window.innerHeight * 0.35;
+    let current = sections[0];
+    sections.forEach((s) => { if (s.offsetTop <= y) current = s; });
+    links.forEach((l) => l.classList.toggle("is-active", l.getAttribute("href") === "#" + current.id));
+  };
+  window.addEventListener("scroll", setActive, { passive: true });
+  setActive();
+
+  /* ========== REVEAL ========== */
+  const revealEls = document.querySelectorAll("[data-reveal]");
+  if (reducedMotion || !("IntersectionObserver" in window)) {
+    revealEls.forEach((el) => el.classList.add("is-in"));
+  } else {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-in");
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: "0px 0px -6% 0px" });
+    revealEls.forEach((el) => io.observe(el));
+  }
+
+  /* ========== COUNT-UP ========== */
+  const counters = document.querySelectorAll("[data-count]");
+  const runCount = (el) => {
+    const end = parseFloat(el.dataset.count);
+    const suffix = el.dataset.suffix || "";
+    if (reducedMotion) { el.textContent = end + suffix; return; }
+    const dur = 1600;
+    const t0 = performance.now();
+    const step = (now) => {
+      const p = Math.min(Math.max((now - t0) / dur, 0), 1);
+      const v = Math.round(end * (1 - Math.pow(1 - p, 3)));
+      el.textContent = v + suffix;
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  };
+  window.addEventListener("intro:start", () => setTimeout(() => counters.forEach(runCount), 1100), { once: true });
+
+  /* ========== CARD SPOTLIGHT ========== */
+  if (!isTouch) {
+    document.querySelectorAll(".card").forEach((card) => {
+      card.addEventListener("pointermove", (e) => {
+        const r = card.getBoundingClientRect();
+        card.style.setProperty("--mx", `${e.clientX - r.left}px`);
+        card.style.setProperty("--my", `${e.clientY - r.top}px`);
+      });
+    });
+  }
+
+  /* ========== PORTRAIT FALLBACK ========== */
+  const portrait = document.querySelector(".portrait");
+  if (portrait) {
+    const img = portrait.querySelector("img");
+    const fail = () => portrait.classList.add("no-photo");
+    img.addEventListener("error", fail);
+    if (img.complete && img.naturalWidth === 0) fail();
+  }
+
+  /* ========== YEAR ========== */
+  const yearEl = document.getElementById("year");
+  if (yearEl) yearEl.textContent = new Date().getFullYear();
+
+  /* ========== CONTACT FORM (Formspree) ========== */
+  const form = document.getElementById("contactForm");
+  const status = document.getElementById("formStatus");
+  const tr = (key, fallback) => {
+    if (!window.i18n) return fallback;
+    const v = window.i18n.t(key);
+    return v === key ? fallback : v;
+  };
+
+  if (form) {
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const val = (n) => form.querySelector(`[name="${n}"]`).value.trim();
+      const name = val("name"), email = val("email"), subject = val("subject"), message = val("message");
+
+      if (!name || !email || !subject || !message) {
+        status.textContent = tr("contact.form_error", "Veuillez remplir tous les champs.");
+        status.className = "form-status error";
+        return;
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        status.textContent = tr("contact.form_email_error", "Adresse email invalide.");
+        status.className = "form-status error";
+        return;
+      }
+
+      const btn = form.querySelector(".btn-submit");
+      btn.classList.add("loading");
+      status.textContent = "";
+      status.className = "form-status";
+
+      try {
+        const res = await fetch(form.action, {
+          method: "POST",
+          body: new FormData(form),
+          headers: { Accept: "application/json" },
+        });
+        if (res.ok) {
+          status.textContent = tr("contact.form_success", "Message envoyé avec succès !");
+          status.className = "form-status success";
+          form.reset();
+        } else {
+          status.textContent = tr("contact.form_status_" + res.status,
+            "Erreur " + res.status + ". " + tr("contact.form_submit_error", "Une erreur est survenue. Veuillez réessayer."));
+          status.className = "form-status error";
+        }
+      } catch {
+        const host = window.location.hostname;
+        const local = window.location.protocol === "file:" || host === "localhost" || host === "127.0.0.1";
+        status.textContent = local
+          ? tr("contact.form_local_error", "Le formulaire de contact ne fonctionne que sur le site en ligne.")
+          : tr("contact.form_submit_error", "Une erreur est survenue. Veuillez réessayer.");
+        status.className = "form-status error";
+      } finally {
+        btn.classList.remove("loading");
+        setTimeout(() => { status.textContent = ""; status.className = "form-status"; }, 6000);
+      }
+    });
+  }
+})();
