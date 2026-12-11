@@ -58,6 +58,15 @@
 
   const SVG_NS = "http://www.w3.org/2000/svg";
 
+  const LINKS = {
+    email: "sifeddinelaidi@gmail.com",
+    cv: "assets/cv.pdf",
+    github: "https://github.com/sifeddine00",
+    linkedin: "https://www.linkedin.com/in/sif-eddine-laidi-aa543a332",
+  };
+  // Meme formulaire Formspree que la section contact du site
+  const LEAD_ENDPOINT = "https://formspree.io/f/mdekobge";
+
   // ---------------------------------------------------------------------
   // Utilitaires
   // ---------------------------------------------------------------------
@@ -199,7 +208,7 @@
   const BOT_AVATAR_SRC = "assets/img/sif_avatar_sansbackgroud.webp";
 
   let fab, panel, messagesEl, typingEl, suggestionsEl, inputEl, sendBtn;
-  let statusEl, titleEl, badge, fallbackEl, liveRegion, noticeEl, userNameInput;
+  let statusEl, titleEl, badge, fallbackEl, liveRegion, noticeEl, userNameInput, leadBtn;
   let isOpen = false;
   let streaming = false;
   let userStopped = false;
@@ -322,6 +331,12 @@
     text.appendChild(titleEl);
     text.appendChild(statusEl);
     header.appendChild(text);
+
+    leadBtn = el("button", "chat-header__btn chat-header__btn--lead");
+    leadBtn.type = "button";
+    leadBtn.appendChild(icon(["M4 6h16v12H4z", "M4 7l8 6 8-6"]));
+    leadBtn.addEventListener("click", () => openLeadForm());
+    header.appendChild(leadBtn);
 
     const resetBtn = el("button", "chat-header__btn");
     resetBtn.type = "button";
@@ -449,6 +464,8 @@
     const bubbleTextEl = fab.querySelector(".chat-robot__bubble-text");
     if (bubbleTextEl) bubbleTextEl.textContent = t("chat.bubble");
     titleEl.textContent = t("chat.title");
+    leadBtn.setAttribute("aria-label", t("chat.lead_button"));
+    leadBtn.setAttribute("title", t("chat.lead_button"));
     if (userNameInput) {
       userNameInput.setAttribute("placeholder", t("chat.name_placeholder"));
       userNameInput.setAttribute("aria-label", t("chat.name_placeholder"));
@@ -517,20 +534,25 @@
 
     const actions = el("div", "chat-fallback__actions");
 
-    const mail = el("a", "chat-fallback__link chat-fallback__link--primary", t("chat.fallback_email"));
+    const lead = el("button", "chat-fallback__link chat-fallback__link--primary", t("chat.action_message"));
+    lead.type = "button";
+    lead.addEventListener("click", () => openLeadForm());
+    actions.appendChild(lead);
+
+    const mail = el("a", "chat-fallback__link", t("chat.fallback_email"));
     mail.href =
-      "mailto:sifeddinelaidi@gmail.com?subject=" +
+      "mailto:" + LINKS.email + "?subject=" +
       encodeURIComponent(t("chat.fallback_mail_subject"));
     actions.appendChild(mail);
 
     const gh = el("a", "chat-fallback__link", t("chat.fallback_github"));
-    gh.href = "https://github.com/sifeddine00";
+    gh.href = LINKS.github;
     gh.target = "_blank";
     gh.rel = "noopener noreferrer";
     actions.appendChild(gh);
 
     const li = el("a", "chat-fallback__link", t("chat.fallback_linkedin"));
-    li.href = "https://www.linkedin.com/in/sif-eddine-laidi-aa543a332";
+    li.href = LINKS.linkedin;
     li.target = "_blank";
     li.rel = "noopener noreferrer";
     actions.appendChild(li);
@@ -986,8 +1008,196 @@
     history.push({ role: "bot", text: answer });
     saveHistory();
     renderMessage(botNode, answer);
+    renderActions(botNode, text, answer);
     scrollToBottom();
     announce(answer);
+  }
+
+  // ---------------------------------------------------------------------
+  // Boutons d'action sous les reponses (CV, projets, contact...)
+  // ---------------------------------------------------------------------
+
+  // minuscules + sans accents, pour des regles simples en fr/en/ar
+  const fold = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+  const PROJECT_RULES = [
+    { re: /surveillan|supervision|examen|exam\b|exams|keycloak|امتحان|مراقبة/, href: "project1.html", key: "projects.p1_title" },
+    { re: /ordonnance|prescription|eordo|medic|medical|وصفات|طبي/, href: "project2.html", key: "projects.p2_title" },
+    { re: /hackathon|hackaton|multi-?agent|capgemini|genai|ocr|documentaire|هاكاثون/, href: "project3.html", key: "projects.p3_title" },
+    { re: /apprentissage|learning|evaluation|e-?learning|تعلم|تقييم/, href: "project4.html", key: "projects.p4_title" },
+  ];
+
+  function suggestActions(question, answer) {
+    const q = fold(question);
+    const all = q + " \n " + fold(answer);
+    const out = [];
+    const add = (a) => { if (out.length < 3 && !out.some((o) => o.id === a.id)) out.push(a); };
+
+    if (/\bcv\b|curriculum|resume|سيرة/.test(all)) {
+      add({ id: "cv", label: t("chat.action_cv"), href: LINKS.cv, download: true });
+    }
+    // projets : d'abord ceux cites dans la question, puis dans la reponse
+    [q, all].forEach((txt) =>
+      PROJECT_RULES.forEach((r) => {
+        if (r.re.test(txt)) add({ id: r.href, label: t("chat.action_project", { name: t(r.key) }), href: r.href });
+      })
+    );
+    // contact : intention large dans la question, mots explicites dans la reponse
+    if (/contact|recrut|embauch|hire|hiring|recruit|\bcdi\b|offre|offer|poste|job|disponib|available|e-?mail|joindre|reach|entretien|interview|توظيف|تواصل|اتصال|متاح|وظيفة/.test(q) ||
+        /contact|e-?mail|joindre|reach out|تواصل/.test(fold(answer))) {
+      add({ id: "lead", label: t("chat.action_message"), lead: true });
+      add({ id: "linkedin", label: t("chat.action_linkedin"), href: LINKS.linkedin, external: true });
+    }
+    if (/github|code source|source code|repo|depot|كود/.test(all)) {
+      add({ id: "github", label: t("chat.action_github"), href: LINKS.github, external: true });
+    }
+    return out;
+  }
+
+  function renderActions(botNode, question, answer) {
+    const actions = suggestActions(question, answer);
+    if (!actions.length) return;
+    const row = el("div", "chat-actions");
+    actions.forEach((a) => {
+      let node;
+      if (a.lead) {
+        node = el("button", "chat-action chat-action--primary", a.label);
+        node.type = "button";
+        node.addEventListener("click", () => openLeadForm());
+      } else {
+        node = el("a", "chat-action", a.label);
+        node.href = a.href;
+        if (a.download) node.setAttribute("download", "");
+        if (a.external) {
+          node.target = "_blank";
+          node.rel = "noopener noreferrer";
+        }
+      }
+      row.appendChild(node);
+    });
+    botNode.after(row);
+  }
+
+  // ---------------------------------------------------------------------
+  // "Laisser un message" : formulaire dans le chat, envoye via Formspree
+  // ---------------------------------------------------------------------
+
+  const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+  function openLeadForm() {
+    if (!isOpen) toggle(true);
+    const existing = messagesEl.querySelector(".chat-lead");
+    if (existing) {
+      existing.scrollIntoView({ block: "nearest" });
+      const first = existing.querySelector("input:not([type=hidden]), textarea");
+      if (first) first.focus();
+      return;
+    }
+
+    const form = el("form", "chat-lead");
+    form.noValidate = true;
+    form.appendChild(el("p", "chat-lead__title", t("chat.lead_title")));
+
+    const field = (tag, name, labelKey, type) => {
+      const wrap = el("label", "chat-lead__field");
+      wrap.appendChild(el("span", null, t(labelKey)));
+      const input = el(tag, "chat-lead__input");
+      input.name = name;
+      if (type) input.type = type;
+      if (tag === "textarea") input.rows = 3;
+      input.maxLength = tag === "textarea" ? 1500 : 120;
+      wrap.appendChild(input);
+      form.appendChild(wrap);
+      return input;
+    };
+    const nameIn = field("input", "name", "chat.lead_name", "text");
+    const emailIn = field("input", "email", "chat.lead_email", "email");
+    const msgIn = field("textarea", "message", "chat.lead_message");
+    nameIn.value = getUserName() || (userNameInput ? userNameInput.value.trim() : "");
+    nameIn.autocomplete = "name";
+    emailIn.autocomplete = "email";
+
+    // Pot de miel anti-spam (champ invisible)
+    const trap = el("input");
+    trap.type = "text";
+    trap.name = "_gotcha";
+    trap.tabIndex = -1;
+    trap.autocomplete = "off";
+    trap.className = "chat-lead__trap";
+    trap.setAttribute("aria-hidden", "true");
+    form.appendChild(trap);
+
+    const status = el("p", "chat-lead__status");
+    status.setAttribute("role", "status");
+    form.appendChild(status);
+
+    const actions = el("div", "chat-lead__actions");
+    const cancel = el("button", "chat-lead__btn", t("chat.lead_cancel"));
+    cancel.type = "button";
+    cancel.addEventListener("click", () => form.remove());
+    const send = el("button", "chat-lead__btn chat-lead__btn--primary", t("chat.lead_send"));
+    send.type = "submit";
+    actions.appendChild(cancel);
+    actions.appendChild(send);
+    form.appendChild(actions);
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = nameIn.value.trim();
+      const email = emailIn.value.trim();
+      const message = msgIn.value.trim();
+      status.className = "chat-lead__status";
+      if (!name || !EMAIL_RE.test(email) || message.length < 2) {
+        status.textContent = t("chat.lead_invalid");
+        status.classList.add("is-error");
+        (!name ? nameIn : !EMAIL_RE.test(email) ? emailIn : msgIn).focus();
+        return;
+      }
+      if (trap.value) { form.remove(); return; }
+
+      saveUserName(name);
+      if (userNameInput && !userNameInput.value) userNameInput.value = name;
+
+      const data = new FormData();
+      data.append("name", name);
+      data.append("email", email);
+      data.append("message", message);
+      data.append("_subject", "Message via l'assistant du portfolio — " + name);
+      data.append("source", "chatbot");
+      data.append("page", location.href);
+      data.append("lang", lang());
+      const asked = history.filter((m) => m.role === "user").slice(-4).map((m) => "- " + m.text).join("\n");
+      if (asked) data.append("questions_posees", asked);
+
+      send.disabled = true;
+      cancel.disabled = true;
+      status.textContent = t("chat.lead_sending");
+      try {
+        const res = await fetch(LEAD_ENDPOINT, {
+          method: "POST",
+          body: data,
+          headers: { Accept: "application/json" },
+        });
+        if (!res.ok) throw new Error("http_" + res.status);
+        form.remove();
+        const ok = t("chat.lead_ok", { name });
+        addMessage("bot", ok);
+        announce(ok);
+      } catch {
+        send.disabled = false;
+        cancel.disabled = false;
+        status.textContent = "";
+        status.classList.add("is-error");
+        status.appendChild(document.createTextNode(t("chat.lead_error") + " "));
+        const a = el("a", null, LINKS.email);
+        a.href = "mailto:" + LINKS.email;
+        status.appendChild(a);
+      }
+    });
+
+    messagesEl.appendChild(form);
+    scrollToBottom();
+    (nameIn.value ? (emailIn.value ? msgIn : emailIn) : nameIn).focus();
   }
 
   // Un 429 a trois origines distinctes, et une seule depend du Worker.

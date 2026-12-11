@@ -22,6 +22,8 @@ const HF_ENDPOINT = "https://router.huggingface.co/v1/chat/completions";
 const DEFAULTS = {
   // Origines autorisees. Remplace par ton domaine de production.
   allowedOrigins: [
+    "https://sifeddine-laidi.cv",
+    "https://www.sifeddine-laidi.cv",
     "https://sifeddine00.github.io",
     "http://localhost:8000",
     "http://localhost:5500",
