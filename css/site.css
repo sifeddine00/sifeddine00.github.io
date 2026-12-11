@@ -433,9 +433,9 @@ html[lang="ar"] .eyebrow { letter-spacing: 0; font-size: 0.9rem; }
 /* reveal */
 [data-reveal] {
   opacity: 0;
-  transform: translateY(28px);
-  transition: opacity 1s var(--ease), transform 1s var(--ease);
-  transition-delay: var(--d, 0s);
+  transform: translateY(20px);
+  transition: opacity 0.7s var(--ease), transform 0.7s var(--ease);
+  transition-delay: calc(var(--d, 0s) * 0.6);
 }
 
 [data-reveal].is-in { opacity: 1; transform: none; }
@@ -513,17 +513,17 @@ html[lang="ar"] .pill { letter-spacing: 0; font-size: 0.85rem; }
 .hero__cta { margin-top: 2.6rem; display: flex; flex-wrap: wrap; align-items: center; gap: 1.6rem; }
 
 /* intro choreography */
-.intro .hero__title .line > span { transform: translateY(105%); transition: transform 1.3s var(--ease); }
-.intro .hero [data-intro] { opacity: 0; transform: translateY(20px); transition: opacity 1.2s var(--ease), transform 1.2s var(--ease); }
+.intro .hero__title .line > span { transform: translateY(105%); transition: transform 0.9s var(--ease); }
+.intro .hero [data-intro] { opacity: 0; transform: translateY(16px); transition: opacity 0.8s var(--ease), transform 0.8s var(--ease); }
 .intro.is-ready .hero__title .line > span { transform: none; }
 .intro.is-ready .hero [data-intro] { opacity: 1; transform: none; }
-.intro.is-ready .hero__title .line:nth-child(1) > span { transition-delay: 0.35s; }
-.intro.is-ready .hero__title .line:nth-child(2) > span { transition-delay: 0.47s; }
-.intro.is-ready .hero__title .line:nth-child(3) > span { transition-delay: 0.59s; }
-.intro.is-ready .hero [data-intro="1"] { transition-delay: 0.2s; }
-.intro.is-ready .hero [data-intro="2"] { transition-delay: 0.8s; }
-.intro.is-ready .hero [data-intro="3"] { transition-delay: 0.95s; }
-.intro.is-ready .hero [data-intro="4"] { transition-delay: 1.15s; }
+.intro.is-ready .hero__title .line:nth-child(1) > span { transition-delay: 0.1s; }
+.intro.is-ready .hero__title .line:nth-child(2) > span { transition-delay: 0.18s; }
+.intro.is-ready .hero__title .line:nth-child(3) > span { transition-delay: 0.26s; }
+.intro.is-ready .hero [data-intro="1"] { transition-delay: 0.05s; }
+.intro.is-ready .hero [data-intro="2"] { transition-delay: 0.35s; }
+.intro.is-ready .hero [data-intro="3"] { transition-delay: 0.45s; }
+.intro.is-ready .hero [data-intro="4"] { transition-delay: 0.55s; }
 
 /* stats strip */
 .stats {
@@ -604,14 +604,16 @@ html[lang="ar"] .stat__label { letter-spacing: 0; font-size: 0.82rem; }
   content: "";
   position: absolute;
   left: 0;
-  top: -40%;
+  top: 0;
   width: 1px;
   height: 40%;
   background: var(--accent-soft);
+  transform: translateY(-100%);
   animation: cue 2.2s var(--ease) infinite;
 }
 
-@keyframes cue { to { top: 110%; } }
+/* transform only: animating "top" re-ran layout on every frame */
+@keyframes cue { to { transform: translateY(275%); } }
 
 /* ---------- Marquee ---------- */
 
@@ -1201,6 +1203,94 @@ body:not(.chat-teaser) .chat-fab .chat-robot__bubble {
   opacity: 0;
   transform: translateY(6px) scale(0.95);
   pointer-events: none;
+}
+
+/* ---------- 3D anchors: invisible boxes marking the empty areas the
+   WebGL scene (js/scene.js) fills with a 3D object ---------- */
+.section > .container, .journey { position: relative; }
+
+.scene-anchor {
+  position: absolute;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.scene-anchor--about {
+  top: calc(100% + 1.5rem);
+  inset-inline-start: 12%;
+  width: clamp(8rem, 15vw, 13rem);
+  height: clamp(8rem, 15vw, 13rem);
+}
+
+.scene-anchor--skills {
+  top: -3.5rem;
+  inset-inline-end: 2%;
+  width: min(32%, 400px);
+  height: 16rem;
+}
+
+.scene-anchor--journey {
+  top: 3rem;
+  bottom: 3rem;
+  inset-inline-end: 10.5%;
+  width: 15%;
+}
+
+.scene-anchor--contact {
+  top: -11.5rem;
+  inset-inline-end: 1.5rem;
+  width: 14rem;
+  height: 14rem;
+}
+
+@media (max-width: 1180px) {
+  .scene-anchor--journey { display: none; }
+}
+
+@media (max-width: 900px) {
+  .scene-anchor--about { display: none; }
+  .scene-anchor--skills { top: -5.5rem; inset-inline-end: -0.5rem; width: 8.5rem; height: 8.5rem; }
+  .scene-anchor--contact { top: -6.5rem; inset-inline-end: -1rem; width: 10rem; height: 10rem; }
+}
+
+/* ---------- Polish ---------- */
+
+/* section titles: thin gradient rule drawn in on reveal */
+.section__head .section__title { position: relative; padding-bottom: 1.1rem; }
+.section__head .section__title::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  bottom: 0;
+  width: 72px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--accent), rgba(124, 108, 255, 0));
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 1.1s var(--ease) 0.35s;
+}
+html[dir="rtl"] .section__head .section__title::after { transform-origin: right; background: linear-gradient(270deg, var(--accent), rgba(124, 108, 255, 0)); }
+.section__head--center .section__title::after { inset-inline-start: calc(50% - 36px); transform-origin: center; background: linear-gradient(90deg, rgba(124, 108, 255, 0), var(--accent), rgba(124, 108, 255, 0)); }
+.section__head .section__title.is-in::after { transform: scaleX(1); }
+
+/* project cards: 3D tilt toward the pointer (js/site.js sets --rx/--ry) */
+.projects { perspective: 1400px; }
+.project {
+  transition: opacity 0.7s var(--ease), transform 0.7s var(--ease), border-color var(--transition), box-shadow 0.6s var(--ease);
+  transition-delay: calc(var(--d, 0s) * 0.6);
+}
+.project[data-reveal].is-in { transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
+.project.is-tilting { transition: transform 0.12s linear, border-color var(--transition), box-shadow 0.6s var(--ease); transition-delay: 0s; }
+.project:hover {
+  box-shadow: 0 30px 80px -30px rgba(124, 108, 255, 0.45), 0 0 0 1px rgba(124, 108, 255, 0.25);
+}
+
+/* journey rows: glass panel on hover with a violet top line */
+.journey__row { border-radius: 14px; }
+.journey__row:hover {
+  background: linear-gradient(180deg, rgba(16, 16, 34, 0.55), rgba(9, 9, 20, 0.35));
+  box-shadow: inset 0 1px 0 rgba(167, 155, 255, 0.28);
 }
 
 /* ---------- Responsive ---------- */

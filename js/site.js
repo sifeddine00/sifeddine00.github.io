@@ -39,7 +39,7 @@
       root.classList.add("is-ready");
       window.dispatchEvent(new Event("intro:start"));
       setTimeout(() => loader && loader.remove(), 1000);
-    }, reducedMotion ? 0 : 250);
+    }, reducedMotion ? 0 : 120);
   };
 
   // Open as soon as the 3D scene is up. Never wait for below-the-fold images,
@@ -47,7 +47,7 @@
   // page and plays its intro then.
   const sceneOrTimeout = new Promise((r) => {
     window.addEventListener("scene:ready", r, { once: true });
-    setTimeout(r, 1200);
+    setTimeout(r, 800);
   });
   sceneOrTimeout.then(() => {
     if (loaderBar) loaderBar.style.width = "75%";
@@ -118,7 +118,7 @@
           io.unobserve(entry.target);
         }
       });
-    }, { threshold: 0.12, rootMargin: "0px 0px -6% 0px" });
+    }, { threshold: 0, rootMargin: "0px 0px -8% 0px" });
     revealEls.forEach((el) => io.observe(el));
   }
 
@@ -138,7 +138,7 @@
     };
     requestAnimationFrame(step);
   };
-  window.addEventListener("intro:start", () => setTimeout(() => counters.forEach(runCount), 1100), { once: true });
+  window.addEventListener("intro:start", () => setTimeout(() => counters.forEach(runCount), 500), { once: true });
 
   /* ========== CARD SPOTLIGHT ========== */
   if (!isTouch) {
@@ -147,6 +147,30 @@
         const r = card.getBoundingClientRect();
         card.style.setProperty("--mx", `${e.clientX - r.left}px`);
         card.style.setProperty("--my", `${e.clientY - r.top}px`);
+      });
+    });
+  }
+
+  /* ========== PROJECT CARD TILT ========== */
+  if (!isTouch && !reducedMotion) {
+    document.querySelectorAll(".project").forEach((card) => {
+      let frame = 0;
+      card.addEventListener("pointermove", (e) => {
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(() => {
+          const r = card.getBoundingClientRect();
+          const px = (e.clientX - r.left) / r.width - 0.5;
+          const py = (e.clientY - r.top) / r.height - 0.5;
+          card.classList.add("is-tilting");
+          card.style.setProperty("--ry", `${(px * 6).toFixed(2)}deg`);
+          card.style.setProperty("--rx", `${(-py * 5).toFixed(2)}deg`);
+        });
+      });
+      card.addEventListener("pointerleave", () => {
+        cancelAnimationFrame(frame);
+        card.classList.remove("is-tilting");
+        card.style.setProperty("--rx", "0deg");
+        card.style.setProperty("--ry", "0deg");
       });
     });
   }

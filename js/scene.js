@@ -111,18 +111,22 @@ function glyphTexture() {
 function start() {
   let renderer;
   try {
-    renderer = new THREE.WebGLRenderer({ canvas, antialias: !lowPower, powerPreference: "high-performance" });
+    // MSAA is the single biggest cost here; dense screens don't need it
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: !lowPower && (window.devicePixelRatio || 1) < 1.5, powerPreference: "high-performance" });
   } catch (e) {
     document.documentElement.classList.add("no-webgl");
     window.dispatchEvent(new CustomEvent("scene:ready", { detail: { ok: false } }));
     return;
   }
 
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, lowPower ? 1.25 : 1.75));
+  const maxPR = Math.min(window.devicePixelRatio || 1, lowPower ? 1 : 1.5);
+  let pixelRatio = maxPR;
+  renderer.setPixelRatio(pixelRatio);
   renderer.setClearColor(BG, 1);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.1;
+  renderer.autoClear = false;
 
   const scene = new THREE.Scene();
   scene.fog = new THREE.FogExp2(BG, 0.042);
@@ -151,7 +155,7 @@ function start() {
   const sphereMat = new THREE.ShaderMaterial({
     transparent: true,
     depthWrite: true,
-    uniforms: { uColor: { value: ACCENT }, uTime: { value: 0 } },
+    uniforms: { uColor: { value: ACCENT }, uTime: { value: 0 }, uOpacity: { value: 1 } },
     vertexShader: /* glsl */ `
       varying vec3 vN; varying vec3 vV;
       void main() {
@@ -161,7 +165,7 @@ function start() {
         gl_Position = projectionMatrix * mv;
       }`,
     fragmentShader: /* glsl */ `
-      uniform vec3 uColor; uniform float uTime;
+      uniform vec3 uColor; uniform float uTime; uniform float uOpacity;
       varying vec3 vN; varying vec3 vV;
       void main() {
         vec3 n = normalize(vN); vec3 v = normalize(vV);
@@ -183,7 +187,7 @@ function start() {
         col += vec3(1.0) * pow(nh, 260.0) * 1.4;
         col += vec3(0.55, 0.55, 0.8) * pow(nh, 18.0) * 0.06;
         float a = clamp(0.93 + fr * 0.2, 0.0, 1.0);
-        gl_FragColor = vec4(col, a);
+        gl_FragColor = vec4(col * uOpacity, a * uOpacity);
       }`,
   });
   const sphere = new THREE.Mesh(new THREE.SphereGeometry(sphereR, 96, 64), sphereMat);
@@ -305,8 +309,8 @@ function start() {
   });
 
   /* ----- terrain ----- */
-  const segX = lowPower ? 110 : 180;
-  const segZ = lowPower ? 60 : 96;
+  const segX = lowPower ? 80 : 120;
+  const segZ = lowPower ? 44 : 64;
   const terrainGeo = new THREE.PlaneGeometry(90, 50, segX, segZ);
   terrainGeo.rotateX(-Math.PI / 2);
   const tp = terrainGeo.attributes.position;
@@ -391,6 +395,357 @@ function start() {
   const stars = new THREE.Points(starGeo, starMat);
   scene.add(stars);
 
+  /* =====================================================================
+     Section stations: 3D pieces that fill the empty areas of the lower
+     sections. Each follows an invisible .scene-anchor box in the page
+     (positioned in css/site.css), so it sits in the free space at any
+     screen size and in RTL. They hang off the camera: scrolling the page
+     moves them with their section, whatever the camera does.
+     They live in their own scene, drawn after the main one with a fresh
+     depth buffer, so the terrain never hides them.
+     ===================================================================== */
+  const overlay = new THREE.Scene();
+  const rig = new THREE.Object3D(); // follows the camera every frame
+  overlay.add(rig);
+  const ST_DEPTH = 10;
+  const tanHalf = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+  const view = { w: 1, h: 1, px: 0.01 }; // px = world units per CSS pixel at ST_DEPTH
+
+  const dotTex = radialTexture("rgba(232,228,255,1)", "rgba(124,108,255,0)", 64);
+  const haloTex = radialTexture("rgba(124,108,255,0.5)");
+  const noFog = (m) => { m.fog = false; m.toneMapped = false; return m; };
+  const lineMat = (opacity) => new THREE.LineBasicMaterial({
+    color: 0xa79bff, transparent: true, opacity, blending: THREE.AdditiveBlending,
+    depthWrite: false, fog: false, toneMapped: false,
+  });
+  const spriteMat = (map, opacity = 1) => new THREE.SpriteMaterial({
+    map, transparent: true, opacity, blending: THREE.AdditiveBlending,
+    depthWrite: false, fog: false, toneMapped: false,
+  });
+  const pointsMat = (size, opacity = 1) => new THREE.PointsMaterial({
+    map: dotTex, size, transparent: true, opacity, blending: THREE.AdditiveBlending,
+    depthWrite: false, fog: false, toneMapped: false, sizeAttenuation: true,
+  });
+  const glassMat = () => sphereMat.clone();
+  const uniqueVerts = (geo) => {
+    const seen = new Map();
+    const a = geo.attributes.position;
+    for (let i = 0; i < a.count; i++) {
+      const k = `${a.getX(i).toFixed(3)},${a.getY(i).toFixed(3)},${a.getZ(i).toFixed(3)}`;
+      if (!seen.has(k)) seen.set(k, new THREE.Vector3(a.getX(i), a.getY(i), a.getZ(i)));
+    }
+    return new THREE.BufferGeometry().setFromPoints([...seen.values()]);
+  };
+  const circle = (r, n = 128) => {
+    const pts = [];
+    for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2; pts.push(new THREE.Vector3(Math.cos(a) * r, Math.sin(a) * r, 0)); }
+    return new THREE.BufferGeometry().setFromPoints(pts);
+  };
+
+  const stations = [];
+  function station(name, build) {
+    const el = document.querySelector(`.scene-anchor[data-scene="${name}"]`);
+    if (!el) return;
+    const group = new THREE.Group();
+    rig.add(group);
+    const fades = [];
+    // register a material whose opacity follows the station's presence
+    const fade = (m, base = 1) => { fades.push([m, base]); return m; };
+    const st = { el, group, fades, p: 0, box: null };
+    if (name === "journey") st.rows = [...document.querySelectorAll(".journey__row")];
+    st.tick = build(group, fade);
+    for (const [m] of fades) { if (m.uniforms) m.uniforms.uOpacity.value = 0; else m.opacity = 0; }
+    stations.push(st);
+  }
+
+  /* About: a small glass moon with its own orbit */
+  station("about", (g, fade) => {
+    const body = new THREE.Group();
+    g.add(body);
+    const moon = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 32), fade(glassMat()));
+    moon.renderOrder = 1;
+    body.add(moon);
+    const halo = new THREE.Sprite(fade(spriteMat(haloTex), 0.75));
+    halo.scale.setScalar(4.4);
+    body.add(halo);
+    const tilt = new THREE.Group();
+    tilt.rotation.set(Math.PI / 2 - 0.45, 0.1, 0.35);
+    body.add(tilt);
+    tilt.add(new THREE.Mesh(new THREE.TorusGeometry(1.75, 0.014, 6, 160), fade(noFog(ringMat(0.7)), 0.7)));
+    const sat = new THREE.Sprite(fade(spriteMat(dotTex)));
+    sat.scale.setScalar(0.38);
+    tilt.add(sat);
+    return (size, r, e, t) => {
+      body.scale.setScalar((size / 4.2) * (0.7 + 0.3 * e));
+      body.position.y = Math.sin(t * 0.9) * 0.05 * size;
+      body.rotation.set(pointer.y * 0.2, pointer.x * 0.3, 0);
+      moon.material.uniforms.uTime.value = t;
+      const a = t * 0.8;
+      sat.position.set(Math.cos(a) * 1.75, Math.sin(a) * 1.75, 0);
+    };
+  });
+
+  /* Skills: a network constellation around a glass core */
+  station("skills", (g, fade) => {
+    const body = new THREE.Group();
+    g.add(body);
+    const icoGeo = new THREE.IcosahedronGeometry(1, 1);
+    const core = new THREE.Group();
+    core.add(new THREE.LineSegments(new THREE.EdgesGeometry(icoGeo), fade(lineMat(0.5), 0.5)));
+    core.add(new THREE.Points(uniqueVerts(icoGeo), fade(pointsMat(0.2), 0.95)));
+    body.add(core);
+    const shellGeo = new THREE.IcosahedronGeometry(1.75, 0);
+    const shell = new THREE.Group();
+    shell.add(new THREE.LineSegments(new THREE.EdgesGeometry(shellGeo), fade(lineMat(0.15), 0.15)));
+    shell.add(new THREE.Points(uniqueVerts(shellGeo), fade(pointsMat(0.3), 0.85)));
+    body.add(shell);
+    const heart = new THREE.Mesh(new THREE.SphereGeometry(0.45, 40, 28), fade(glassMat()));
+    heart.renderOrder = 1;
+    body.add(heart);
+    const halo = new THREE.Sprite(fade(spriteMat(haloTex), 0.45));
+    halo.scale.setScalar(4.2);
+    body.add(halo);
+    const orbits = [0, 1, 2].map((k) => {
+      const tilt = new THREE.Group();
+      tilt.rotation.set(1.1 + k * 0.55, k * 0.9, k * 0.4);
+      const r = 2.15 + k * 0.28;
+      tilt.add(new THREE.LineLoop(circle(r), fade(lineMat(0.12), 0.12)));
+      const sat = new THREE.Sprite(fade(spriteMat(dotTex)));
+      sat.scale.setScalar(0.26);
+      tilt.add(sat);
+      body.add(tilt);
+      return { sat, r, speed: 0.5 - k * 0.12, phase: k * 2.1 };
+    });
+    return (size, r, e, t) => {
+      body.scale.setScalar((size / 5.4) * (0.75 + 0.25 * e));
+      body.rotation.set(pointer.y * 0.25, pointer.x * 0.35, 0);
+      core.rotation.set(t * 0.11, t * 0.17, 0);
+      shell.rotation.set(-t * 0.05, -t * 0.08, t * 0.03);
+      heart.material.uniforms.uTime.value = t;
+      for (const o of orbits) {
+        const a = t * o.speed + o.phase;
+        o.sat.position.set(Math.cos(a) * o.r, Math.sin(a) * o.r, 0);
+      }
+    };
+  });
+
+  /* Journey: a glowing double helix, one node per timeline row and a
+     light that follows the reading position */
+  station("journey", (g, fade) => {
+    const rows = [...document.querySelectorAll(".journey__row")];
+    const self = stations.length; // index this station will get
+    const helix = new THREE.Group();
+    g.add(helix);
+    const N = 360, TURNS = 7;
+    const strand = (off) => {
+      const pts = [];
+      for (let i = 0; i <= N; i++) {
+        const y = i / N - 0.5;
+        const a = y * TURNS * Math.PI * 2 + off;
+        pts.push(new THREE.Vector3(Math.cos(a), y, Math.sin(a)));
+      }
+      return pts;
+    };
+    const s1 = strand(0), s2 = strand(Math.PI);
+    const strandMat = fade(lineMat(0.5), 0.5);
+    helix.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(s1), strandMat));
+    helix.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(s2), strandMat));
+    const rungs = [], beads = [];
+    for (let i = 0; i <= N; i += 6) rungs.push(s1[i], s2[i]);
+    for (let i = 0; i <= N; i += 3) beads.push(s1[i], s2[i]);
+    helix.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(rungs), fade(lineMat(0.12), 0.12)));
+    helix.add(new THREE.Points(new THREE.BufferGeometry().setFromPoints(beads), fade(pointsMat(0.09), 0.7)));
+
+    const nodeTex = radialTexture("rgba(200,192,255,1)", "rgba(124,108,255,0)", 128);
+    const nodes = rows.map(() => {
+      const sp = new THREE.Sprite(spriteMat(nodeTex, 0));
+      g.add(sp);
+      return sp;
+    });
+    const traveler = new THREE.Sprite(spriteMat(dotTex, 0));
+    g.add(traveler);
+    const trailGeo = new THREE.BufferGeometry();
+    trailGeo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(6), 3));
+    const trail = new THREE.Line(trailGeo, fade(lineMat(0.7), 0.7));
+    trail.frustumCulled = false;
+    g.add(trail);
+
+    return (size, r, e, t, p) => {
+      const rad = Math.min(r.width * view.px * 0.3, 0.9);
+      const H = r.height * view.px;
+      helix.scale.set(rad * (0.6 + 0.4 * e), H, rad * (0.6 + 0.4 * e));
+      helix.rotation.y = t * 0.35 + pointer.x * 0.4;
+      const cy = r.top + r.height / 2;
+      const toY = (py) => -(py - cy) * view.px;
+      const st = stations[self];
+      rows.forEach((row, i) => {
+        const rr = toScreen(st.rowBoxes[i], st.scrollY);
+        const yc = rr.top + Math.min(rr.height * 0.3, 40);
+        const focus = 1 - Math.min(1, Math.abs(yc - view.h * 0.5) / (view.h * 0.45));
+        nodes[i].position.set(0, toY(yc), 0.2);
+        nodes[i].scale.setScalar(rad * (0.55 + 0.6 * focus) * (1 + 0.08 * Math.sin(t * 2 + i)));
+        nodes[i].material.opacity = (0.3 + 0.5 * focus) * p;
+      });
+      const yv = Math.min(Math.max(view.h * 0.5, r.top), r.bottom);
+      traveler.position.set(0, toY(yv), 0.3);
+      traveler.scale.setScalar(rad * 0.9 * (1 + 0.15 * Math.sin(t * 3)));
+      traveler.material.opacity = p;
+      const a = trailGeo.attributes.position;
+      a.setXYZ(0, 0, toY(r.top), 0.25);
+      a.setXYZ(1, 0, toY(yv), 0.25);
+      a.needsUpdate = true;
+    };
+  });
+
+  /* Contact: a wireframe glass planet with rings, half behind the form */
+  station("contact", (g, fade) => {
+    const body = new THREE.Group();
+    g.add(body);
+    const globe = new THREE.Mesh(new THREE.SphereGeometry(1, 64, 48), fade(glassMat()));
+    globe.renderOrder = 1;
+    body.add(globe);
+    const pts = [];
+    const P = (phi, th) => new THREE.Vector3(Math.sin(phi) * Math.cos(th), Math.cos(phi), Math.sin(phi) * Math.sin(th)).multiplyScalar(1.004);
+    for (let k = 1; k < 9; k++) {
+      const phi = (k / 9) * Math.PI;
+      for (let j = 0; j < 72; j++) pts.push(P(phi, (j / 72) * Math.PI * 2), P(phi, ((j + 1) / 72) * Math.PI * 2));
+    }
+    for (let m = 0; m < 12; m++) {
+      const th = (m / 12) * Math.PI * 2;
+      for (let j = 0; j < 36; j++) pts.push(P((j / 36) * Math.PI, th), P(((j + 1) / 36) * Math.PI, th));
+    }
+    const grid = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts), fade(lineMat(0.3), 0.3));
+    grid.renderOrder = 2;
+    body.add(grid);
+    const halo = new THREE.Sprite(fade(spriteMat(haloTex), 0.6));
+    halo.scale.setScalar(5);
+    body.add(halo);
+    const tilt = new THREE.Group();
+    tilt.rotation.set(Math.PI / 2 - 0.32, 0.05, -0.28);
+    body.add(tilt);
+    tilt.add(new THREE.Mesh(new THREE.TorusGeometry(1.6, 0.01, 6, 200), fade(noFog(ringMat(0.6)), 0.6)));
+    tilt.add(new THREE.Mesh(new THREE.TorusGeometry(2.05, 0.005, 6, 200), fade(noFog(ringMat(0.22)), 0.22)));
+    const sat = new THREE.Sprite(fade(spriteMat(dotTex)));
+    sat.scale.setScalar(0.3);
+    tilt.add(sat);
+    const moonlet = new THREE.Mesh(new THREE.SphereGeometry(0.14, 24, 16), fade(glassMat()));
+    tilt.add(moonlet);
+    return (size, r, e, t) => {
+      body.scale.setScalar((size / 4.6) * (0.7 + 0.3 * e));
+      body.rotation.set(pointer.y * 0.15, pointer.x * 0.25, 0);
+      globe.rotation.y = grid.rotation.y = t * 0.08;
+      globe.material.uniforms.uTime.value = t;
+      moonlet.material.uniforms.uTime.value = t;
+      const a = t * 0.6;
+      sat.position.set(Math.cos(a) * 1.6, Math.sin(a) * 1.6, 0);
+      const b = -t * 0.35 + 2;
+      moonlet.position.set(Math.cos(b) * 2.05, Math.sin(b) * 2.05, 0);
+    };
+  });
+
+  // page positions are cached (no layout reads per frame); the screen
+  // rect is then just the cached box shifted by the scroll
+  // offsets, not getBoundingClientRect: they ignore the reveal transforms
+  const pageBox = (el) => {
+    let top = 0, left = 0;
+    for (let e = el; e; e = e.offsetParent) { top += e.offsetTop; left += e.offsetLeft; }
+    return { left, top, width: el.offsetWidth, height: el.offsetHeight };
+  };
+  const toScreen = (b, sy) => ({
+    left: b.left, width: b.width, height: b.height,
+    top: b.top - sy, bottom: b.top - sy + b.height,
+  });
+  function measure() {
+    for (const st of stations) {
+      st.box = pageBox(st.el);
+      if (st.rows) st.rowBoxes = st.rows.map(pageBox);
+    }
+  }
+  window.addEventListener("load", measure);
+  window.addEventListener("langchange", () => requestAnimationFrame(measure));
+  // debounced: while the page loads the body resizes many times
+  let measureT = 0;
+  const remeasure = () => { clearTimeout(measureT); measureT = setTimeout(measure, 150); };
+  if ("ResizeObserver" in window) new ResizeObserver(remeasure).observe(document.body);
+
+  function updateStations(dt, t) {
+    const k = Math.min(1, dt * 5);
+    const sy = window.scrollY;
+    for (const st of stations) {
+      if (!st.box) measure();
+      const r = toScreen(st.box, sy);
+      st.rect = r;
+      st.scrollY = sy;
+      let target = 0;
+      if (r.width > 0) {
+        const overlap = Math.min(r.bottom, view.h) - Math.max(r.top, 0);
+        target = smooth(0, Math.min(r.height * 0.25, 300), overlap);
+      }
+      st.p += (target - st.p) * (reducedMotion ? 1 : k);
+      if (target === 0 && st.p < 0.004) { st.p = 0; st.group.visible = false; continue; }
+      st.group.visible = true;
+      const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      st.group.position.set(
+        (cx / view.w * 2 - 1) * tanHalf * ST_DEPTH * camera.aspect,
+        -(cy / view.h * 2 - 1) * tanHalf * ST_DEPTH,
+        -ST_DEPTH
+      );
+      for (const [m, base] of st.fades) {
+        if (m.uniforms) m.uniforms.uOpacity.value = base * st.p;
+        else m.opacity = base * st.p;
+      }
+      st.tick(Math.min(r.width, r.height) * view.px, r, easeOut(st.p), t, st.p);
+    }
+  }
+
+  /* drifting dust for depth in every section (hidden in the hero) */
+  const dustCount = lowPower ? 140 : 260;
+  const dPos = new Float32Array(dustCount * 3);
+  const dSize = new Float32Array(dustCount);
+  for (let i = 0; i < dustCount; i++) {
+    dPos[i * 3] = rand() * 2 - 1;
+    dPos[i * 3 + 1] = rand() * 2 - 1;
+    dPos[i * 3 + 2] = 4 + rand() * 16; // depth
+    dSize[i] = 0.6 + rand() * (rand() < 0.1 ? 3 : 1.4);
+  }
+  const dustGeo = new THREE.BufferGeometry();
+  dustGeo.setAttribute("position", new THREE.BufferAttribute(dPos, 3));
+  dustGeo.setAttribute("aSize", new THREE.BufferAttribute(dSize, 1));
+  const dustMat = new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    uniforms: {
+      uScroll: { value: 0 }, uH: { value: 1 }, uTan: { value: tanHalf }, uAspect: { value: 1 },
+      uFade: { value: 0 }, uTime: { value: 0 }, uPR: { value: renderer.getPixelRatio() },
+    },
+    vertexShader: /* glsl */ `
+      attribute float aSize;
+      uniform float uScroll, uH, uTan, uAspect, uTime, uPR;
+      varying float vA;
+      void main() {
+        float d = position.z;
+        float hh = uTan * d * 1.1;
+        // same world offset for every depth: perspective turns it into parallax
+        float y = mod(position.y * hh + uScroll * 4.8 * uTan / uH + uTime * 0.04 + hh, 2.0 * hh) - hh;
+        float x = position.x * hh * uAspect + sin(uTime * 0.2 + aSize * 9.0) * 0.15;
+        vec4 mv = modelViewMatrix * vec4(x, y, -d, 1.0);
+        gl_Position = projectionMatrix * mv;
+        gl_PointSize = aSize * uPR * (36.0 / d);
+        vA = (0.35 + 0.4 * sin(uTime * 0.8 + aSize * 20.0)) * smoothstep(21.0, 9.0, d);
+      }`,
+    fragmentShader: /* glsl */ `
+      uniform float uFade;
+      varying float vA;
+      void main() {
+        float c = smoothstep(0.5, 0.0, length(gl_PointCoord - 0.5));
+        gl_FragColor = vec4(vec3(0.72, 0.68, 1.0), pow(c, 1.8) * vA * uFade);
+      }`,
+  });
+  const dust = new THREE.Points(dustGeo, dustMat);
+  dust.frustumCulled = false;
+  rig.add(dust);
+
   /* ---------- layout ---------- */
   const heroBase = new THREE.Vector3();
   let heroScale = 1;
@@ -414,6 +769,11 @@ function start() {
       heroScale = 1;
     }
     floorGlow.position.set(heroBase.x, terrain.position.y + 0.25, heroBase.z - 1);
+    view.w = w;
+    view.h = h;
+    view.px = (2 * tanHalf * ST_DEPTH) / h;
+    dustMat.uniforms.uH.value = h;
+    dustMat.uniforms.uAspect.value = camera.aspect;
   }
   layout();
   window.addEventListener("resize", layout);
@@ -431,14 +791,14 @@ function start() {
   let scrollP = 0;
   const readScroll = () => {
     scrollP = Math.min(window.scrollY / window.innerHeight, 2);
-    if (veil) veil.style.opacity = (Math.min(scrollP, 1) * 0.5).toFixed(3);
+    if (veil) veil.style.opacity = (Math.min(scrollP, 1) * 0.3).toFixed(3);
   };
   window.addEventListener("scroll", readScroll, { passive: true });
   readScroll();
 
   /* ---------- intro ---------- */
   let introStart = reducedMotion ? -1e9 : null;
-  const INTRO = 3.2;
+  const INTRO = 2.2;
   const beginIntro = () => { if (introStart === null) introStart = performance.now(); };
   window.addEventListener("intro:start", beginIntro);
   // the page may already be revealed if this module loaded late (slow network)
@@ -453,7 +813,7 @@ function start() {
 
   document.addEventListener("visibilitychange", () => {
     running = !document.hidden;
-    if (running) { clock.getDelta(); requestAnimationFrame(tick); }
+    if (running) { clock.getDelta(); fStart = 0; slowRuns = 0; requestAnimationFrame(tick); }
   });
 
   function tick() {
@@ -510,9 +870,57 @@ function start() {
     starMat.uniforms.uTime.value = time;
     floorGlow.material.opacity = 0.32 * (0.9 + 0.1 * Math.sin(time * 1.3));
 
+    // the hero set is off screen and behind the veil: don't pay for it
+    const heroOn = s < 1.3;
+    if (hero.visible !== heroOn) {
+      hero.visible = terrain.visible = floorGlow.visible = heroOn;
+      for (const r of rocks) r.visible = heroOn;
+    }
+
+    // lower sections
+    updateStations(dt, time);
+    dustMat.uniforms.uScroll.value = window.scrollY;
+    dustMat.uniforms.uTime.value = time;
+    dustMat.uniforms.uFade.value = smooth(0.35, 1.1, window.scrollY / view.h);
+
+    rig.position.copy(camera.position);
+    rig.quaternion.copy(camera.quaternion);
+    renderer.clear();
     renderer.render(scene, camera);
+    renderer.clearDepth();
+    renderer.render(overlay, camera);
+    adapt(performance.now() / 1000);
     if (!shown) { shown = true; canvas.classList.add("is-on"); }
     requestAnimationFrame(tick);
+  }
+
+  // automatic quality: keep frames under ~22 ms by trading resolution
+  let fFrames = 0, fStart = 0, fastRuns = 0, slowRuns = 0, adaptFrom = 0;
+  function adapt(now) {
+    // the first seconds (shader warm-up, intro) are not representative
+    if (!adaptFrom) adaptFrom = now + 3.5;
+    if (now < adaptFrom) return;
+    if (!fStart) { fStart = now; fFrames = 0; return; }
+    fFrames++;
+    const span = now - fStart;
+    if (span < 1) return;
+    const ms = (span * 1000) / fFrames;
+    fStart = now; fFrames = 0;
+    let next = pixelRatio;
+    if (ms > 22 && pixelRatio > 0.75) {
+      fastRuns = 0;
+      if (++slowRuns >= 2) { next = Math.max(0.75, pixelRatio * 0.85); slowRuns = 0; }
+    } else if (ms < 12 && pixelRatio < maxPR) {
+      slowRuns = 0;
+      if (++fastRuns >= 3) { next = Math.min(maxPR, pixelRatio / 0.85); fastRuns = 0; }
+    } else { fastRuns = 0; slowRuns = 0; }
+    if (Math.abs(next - pixelRatio) > 0.01) {
+      pixelRatio = next;
+      renderer.setPixelRatio(pixelRatio);
+      starMat.uniforms.uPR.value = pixelRatio;
+      dustMat.uniforms.uPR.value = pixelRatio;
+      layout();
+    }
   }
 
   let shown = false;
@@ -526,7 +934,7 @@ function start() {
   let went = false;
   const goOnce = () => { if (!went) { went = true; go(); } };
   if (renderer.compileAsync) {
-    renderer.compileAsync(scene, camera).catch(() => {}).then(goOnce);
+    Promise.all([renderer.compileAsync(scene, camera), renderer.compileAsync(overlay, camera)]).catch(() => {}).then(goOnce);
     setTimeout(goOnce, 1500);
   } else {
     goOnce();
