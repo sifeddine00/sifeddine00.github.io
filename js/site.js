@@ -49,6 +49,38 @@
   document.querySelectorAll(".nav__link").forEach((l) => l.addEventListener("click", () => setMenu(false)));
   window.addEventListener("keydown", (e) => { if (e.key === "Escape") setMenu(false); });
 
+  /* ========== TERMINAL ==========
+     Ctrl/Cmd+K, the ` key or a [data-terminal] button opens a developer
+     terminal. Its files load on first use only, so the page pays nothing. */
+  const TERM_V = "4.9.0";
+  let termLoad = null;
+  const loadTerminal = () => termLoad || (termLoad = new Promise((resolve, reject) => {
+    const css = document.createElement("link");
+    css.rel = "stylesheet";
+    css.href = `css/terminal.css?v=${TERM_V}`;
+    document.head.appendChild(css);
+    const js = document.createElement("script");
+    js.src = `js/terminal.js?v=${TERM_V}`;
+    js.onload = () => (window.portfolioTerminal ? resolve(window.portfolioTerminal) : reject());
+    js.onerror = () => { termLoad = null; reject(); };
+    document.head.appendChild(js);
+  }));
+  const openTerminal = (opener) => {
+    setMenu(false);
+    loadTerminal().then((t) => t.toggle(opener)).catch(() => {});
+  };
+  document.querySelectorAll("[data-terminal]").forEach((b) => b.addEventListener("click", () => openTerminal(b)));
+  window.addEventListener("keydown", (e) => {
+    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable;
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === "k") {
+      e.preventDefault();
+      openTerminal(document.activeElement);
+    } else if (e.key === "`" && !typing && !e.ctrlKey && !e.metaKey) {
+      e.preventDefault();
+      openTerminal(document.activeElement);
+    }
+  });
+
   let teaserShown = false;
   const onScroll = () => {
     nav.classList.toggle("is-scrolled", window.scrollY > 20);

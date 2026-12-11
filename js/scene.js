@@ -378,16 +378,16 @@ async function start() {
     transparent: true,
     depthWrite: false,
     blending: THREE.AdditiveBlending,
-    uniforms: { uTime: { value: 0 }, uPR: { value: renderer.getPixelRatio() } },
+    uniforms: { uTime: { value: 0 }, uPR: { value: renderer.getPixelRatio() }, uWarp: { value: 0 } },
     vertexShader: /* glsl */ `
       attribute float aSize; attribute float aPhase;
-      uniform float uTime; uniform float uPR;
+      uniform float uTime; uniform float uPR; uniform float uWarp;
       varying float vA; varying float vBig;
       void main() {
         vec4 mv = modelViewMatrix * vec4(position, 1.0);
         gl_Position = projectionMatrix * mv;
-        gl_PointSize = aSize * uPR * (60.0 / -mv.z) * 1.6;
-        vA = 0.45 + 0.55 * sin(uTime * (0.6 + fract(aPhase) * 1.4) + aPhase);
+        gl_PointSize = aSize * uPR * (60.0 / -mv.z) * 1.6 * (1.0 + uWarp * 1.2);
+        vA = (0.45 + 0.55 * sin(uTime * (0.6 + fract(aPhase) * 1.4) + aPhase)) * (1.0 + uWarp * 0.8);
         vBig = step(2.5, aSize);
       }`,
     fragmentShader: /* glsl */ `
@@ -727,7 +727,7 @@ async function start() {
     blending: THREE.AdditiveBlending,
     uniforms: {
       uScroll: { value: 0 }, uH: { value: 1 }, uTan: { value: tanHalf }, uAspect: { value: 1 },
-      uFade: { value: 0 }, uTime: { value: 0 }, uPR: { value: renderer.getPixelRatio() },
+      uFade: { value: 0 }, uTime: { value: 0 }, uPR: { value: renderer.getPixelRatio() }, uWarp: { value: 0 },
     },
     vertexShader: /* glsl */ `
       attribute float aSize;
@@ -745,16 +745,69 @@ async function start() {
         vA = (0.35 + 0.4 * sin(uTime * 0.8 + aSize * 20.0)) * smoothstep(21.0, 9.0, d);
       }`,
     fragmentShader: /* glsl */ `
-      uniform float uFade;
+      uniform float uFade; uniform float uWarp;
       varying float vA;
       void main() {
         float c = smoothstep(0.5, 0.0, length(gl_PointCoord - 0.5));
-        gl_FragColor = vec4(vec3(0.72, 0.68, 1.0), pow(c, 1.8) * vA * uFade);
+        gl_FragColor = vec4(vec3(0.72, 0.68, 1.0), pow(c, 1.8) * vA * uFade * (1.0 + uWarp * 1.5));
       }`,
   });
   const dust = new THREE.Points(dustGeo, dustMat);
   dust.frustumCulled = false;
   rig.add(dust);
+
+  /* warp: light streaks that rush past the camera when the page is scrolled
+     fast (a flick, a nav jump). Invisible, and skipped, the rest of the time. */
+  const warpCount = lowPower ? 140 : 260;
+  const wPos = new Float32Array(warpCount * 6);
+  const wSeed = new Float32Array(warpCount * 2);
+  for (let i = 0; i < warpCount; i++) {
+    const a = rand() * Math.PI * 2;
+    const r = 2.5 + Math.pow(rand(), 0.7) * 6.5;
+    const sd = rand();
+    for (let k = 0; k < 2; k++) {
+      wPos[i * 6 + k * 3] = Math.cos(a) * r;
+      wPos[i * 6 + k * 3 + 1] = Math.sin(a) * r;
+      wPos[i * 6 + k * 3 + 2] = k; // 0 = tail, 1 = head
+      wSeed[i * 2 + k] = sd;
+    }
+  }
+  const warpGeo = new THREE.BufferGeometry();
+  warpGeo.setAttribute("position", new THREE.BufferAttribute(wPos, 3));
+  warpGeo.setAttribute("aSeed", new THREE.BufferAttribute(wSeed, 1));
+  const warpMat = new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    depthTest: false,
+    blending: THREE.AdditiveBlending,
+    uniforms: { uTravel: { value: 0 }, uWarp: { value: 0 }, uDir: { value: 1 } },
+    vertexShader: /* glsl */ `
+      attribute float aSeed;
+      uniform float uTravel, uWarp, uDir;
+      varying float vA; varying float vEnd;
+      void main() {
+        float end = position.z;
+        float z = -62.0 + fract(aSeed * 13.7 + uTravel * (0.6 + fract(aSeed * 7.3) * 0.8)) * 60.0;
+        float len = (1.5 + 22.0 * uWarp) * (0.4 + fract(aSeed * 3.1) * 0.6);
+        z -= (1.0 - end) * len * uDir;
+        vec4 mv = modelViewMatrix * vec4(position.xy, z, 1.0);
+        gl_Position = projectionMatrix * mv;
+        vEnd = uDir > 0.0 ? end : 1.0 - end;
+        vA = uWarp * smoothstep(-62.0, -42.0, z) * smoothstep(-1.0, -7.0, z);
+      }`,
+    fragmentShader: /* glsl */ `
+      varying float vA; varying float vEnd;
+      void main() {
+        vec3 c = mix(vec3(0.49, 0.42, 1.0), vec3(1.0), vEnd);
+        gl_FragColor = vec4(c, min(1.0, vA * 1.4 * (0.15 + 0.85 * vEnd)));
+      }`,
+  });
+  const warpLines = new THREE.LineSegments(warpGeo, warpMat);
+  warpLines.frustumCulled = false;
+  warpLines.visible = false;
+  warpLines.renderOrder = -1;
+  rig.add(warpLines);
+  const warpVignette = document.querySelector(".warp-vignette");
 
   await yieldTask();
 
@@ -822,10 +875,12 @@ async function start() {
   let time = 0;
   const lookTarget = new THREE.Vector3();
   let running = true;
+  const FOV = camera.fov;
+  let warp = 0, warpDir = 1, warpTravel = 0, lastScrollY = window.scrollY, lastVignette = "";
 
   document.addEventListener("visibilitychange", () => {
     running = !document.hidden;
-    if (running) { clock.getDelta(); fStart = 0; slowRuns = 0; requestAnimationFrame(tick); }
+    if (running) { clock.getDelta(); fStart = 0; slowRuns = 0; lastScrollY = window.scrollY; requestAnimationFrame(tick); }
   });
 
   function tick() {
@@ -837,6 +892,19 @@ async function start() {
     if (introStart === null) intro = 0;
     else intro = easeOut(Math.min((performance.now() - introStart) / 1000 / INTRO, 1));
 
+    // warp: how fast the page is moving, in screen heights per second
+    const sy = window.scrollY;
+    if (dt > 0 && !reducedMotion) {
+      const dy = sy - lastScrollY;
+      const v = Math.abs(dy) / view.h / dt;
+      const target = smooth(1.2, 5, v);
+      warp += (target - warp) * Math.min(1, dt * (target > warp ? 10 : 2.6));
+      if (Math.abs(dy) > 1) warpDir += ((dy > 0 ? 1 : -1) - warpDir) * Math.min(1, dt * 6);
+      warpTravel += dt * (0.02 + warp * 1.4) * Math.sign(warpDir || 1);
+    }
+    lastScrollY = sy;
+    if (warp < 0.003) warp = 0;
+
     pointer.x += (pointer.tx - pointer.x) * 0.045;
     pointer.y += (pointer.ty - pointer.y) * 0.045;
 
@@ -845,7 +913,7 @@ async function start() {
     camera.position.set(
       camBase.x + pointer.x * 0.55,
       camBase.y - pointer.y * 0.3 + s * 1.6 + (1 - intro) * 1.2,
-      camBase.z + (1 - intro) * 7 - s * 1.2
+      camBase.z + (1 - intro) * 7 - s * 1.2 - warp * 0.6
     );
     lookTarget.set(pointer.x * 0.15, -s * 1.4 - (1 - intro) * 0.6, 0);
     camera.lookAt(lookTarget);
@@ -897,8 +965,24 @@ async function start() {
 
     rig.position.copy(camera.position);
     rig.quaternion.copy(camera.quaternion);
+    warpMat.uniforms.uWarp.value = warp;
+    warpMat.uniforms.uTravel.value = warpTravel;
+    warpMat.uniforms.uDir.value = warpDir >= 0 ? 1 : -1;
+    warpLines.visible = warp > 0.01;
+    starMat.uniforms.uWarp.value = warp;
+    dustMat.uniforms.uWarp.value = warp;
+    if (warpVignette) {
+      const o = (warp * 0.55).toFixed(2);
+      if (o !== lastVignette) { warpVignette.style.opacity = o; lastVignette = o; }
+    }
+
     renderer.clear();
+    // the field of view punches out with the warp for the world only: the
+    // stations stay locked to their page anchors
+    const fov = FOV + warp * 14;
+    if (Math.abs(camera.fov - fov) > 0.05) { camera.fov = fov; camera.updateProjectionMatrix(); }
     renderer.render(scene, camera);
+    if (camera.fov !== FOV) { camera.fov = FOV; camera.updateProjectionMatrix(); }
     renderer.clearDepth();
     renderer.render(overlay, camera);
     adapt(performance.now() / 1000);

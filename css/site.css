@@ -99,6 +99,16 @@ ul { list-style: none; }
   opacity: 0;
 }
 
+/* warp: edges darken while the page is scrolled fast (opacity set by scene.js) */
+.warp-vignette {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(ellipse 75% 70% at 50% 50%, transparent 45%, rgba(5, 4, 14, 0.9) 100%);
+}
+
 /* space gradient: shown until the 3D fades in (it starts after load on
    desktop, on the first touch/scroll on phones) and when WebGL is missing */
 .no-webgl .scene { display: none; }
@@ -323,6 +333,58 @@ html[lang="ar"] .nav__link { letter-spacing: 0; font-size: 0.9rem; }
 
 .lang-switch button:hover { color: var(--text); }
 .lang-switch button.is-active { color: var(--accent-soft); }
+
+/* terminal launcher (the terminal itself loads on first use: css/terminal.css) */
+.nav__term {
+  display: inline-grid;
+  place-items: center;
+  min-width: 2.4rem;
+  height: 2rem;
+  padding: 0 0.5rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--accent-soft);
+  background: rgba(124, 108, 255, 0.06);
+  transition: border-color var(--transition), box-shadow var(--transition), color var(--transition);
+}
+.nav__term:hover,
+.nav__term:focus-visible {
+  color: #fff;
+  border-color: var(--accent);
+  box-shadow: 0 0 18px var(--accent-glow-strong);
+}
+.nav__term span { animation: termBlink 1.2s steps(1) infinite; }
+@keyframes termBlink { 50% { opacity: 0.55; } }
+
+.term-hint {
+  position: absolute;
+  inset-inline-start: 2rem;
+  bottom: 1.4rem;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  opacity: 0.85;
+  transition: color var(--transition), opacity var(--transition);
+}
+.term-hint:hover { color: #fff; opacity: 1; }
+.term-hint kbd {
+  padding: 0.15rem 0.4rem;
+  border: 1px solid var(--line-strong);
+  border-bottom-width: 2px;
+  border-radius: 0.3rem;
+  font: inherit;
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.03);
+}
+.term-hint span { margin-inline-start: 0.3rem; }
+@media (hover: none), (max-width: 900px) { .term-hint { display: none; } }
 
 .nav__burger {
   display: none;
