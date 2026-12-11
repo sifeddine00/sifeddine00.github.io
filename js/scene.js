@@ -108,7 +108,10 @@ function glyphTexture() {
 
 /* ---------- build ---------- */
 
-function start() {
+// give the browser a turn between heavy build steps (short tasks, not one long one)
+const yieldTask = () => new Promise((r) => setTimeout(r, 0));
+
+async function start() {
   let renderer;
   try {
     // MSAA is the single biggest cost here; dense screens don't need it
@@ -257,6 +260,8 @@ function start() {
   spark.renderOrder = 4;
   ringTilt.add(spark);
 
+  await yieldTask();
+
   /* ----- rocks ----- */
   const rockMat = new THREE.MeshStandardMaterial({
     color: 0x2a2748,
@@ -308,6 +313,8 @@ function start() {
     return m;
   });
 
+  await yieldTask();
+
   /* ----- terrain ----- */
   const segX = lowPower ? 80 : 120;
   const segZ = lowPower ? 44 : 64;
@@ -345,6 +352,8 @@ function start() {
   );
   floorGlow.rotation.x = -Math.PI / 2;
   scene.add(floorGlow);
+
+  await yieldTask();
 
   /* ----- stars ----- */
   const starCount = lowPower ? 900 : 1800;
@@ -394,6 +403,7 @@ function start() {
   });
   const stars = new THREE.Points(starGeo, starMat);
   scene.add(stars);
+  await yieldTask();
 
   /* =====================================================================
      Section stations: 3D pieces that fill the empty areas of the lower
@@ -746,6 +756,8 @@ function start() {
   dust.frustumCulled = false;
   rig.add(dust);
 
+  await yieldTask();
+
   /* ---------- layout ---------- */
   const heroBase = new THREE.Vector3();
   let heroScale = 1;
@@ -946,19 +958,57 @@ const fail = () => {
   window.dispatchEvent(new CustomEvent("scene:ready", { detail: { ok: false } }));
 };
 
-if (!canvas) {
-  fail();
-} else {
+/* ---------- boot ----------
+   The 3D is decoration: it never competes with the page's first render.
+   It starts on the visitor's first interaction (mouse move, touch, scroll,
+   key), so the page is shown at once with the CSS gradient behind it.
+   three.js is prefetched at idle so that start is quick.
+   - mouse/trackpad: a first mouse move comes almost immediately; if the
+     visitor does not move at all, it still starts a few seconds after load
+   - touch screens: only on the first touch/scroll (saves phone CPU/battery) */
+let booted = false;
+function boot() {
+  if (booted) return;
+  booted = true;
   import(THREE_URL)
     .then((mod) => {
       THREE = mod;
       ACCENT = new THREE.Color("#7c6cff");
       BG = new THREE.Color("#05060c");
-      start();
+      return start();
     })
     .catch((err) => {
-      console.error("3D scene: could not load three.js", err);
+      console.error("3D scene: could not start", err);
       fail();
     });
+}
+
+const idle = (fn, timeout) =>
+  "requestIdleCallback" in window ? requestIdleCallback(fn, { timeout }) : setTimeout(fn, 200);
+const afterLoad = (fn) =>
+  document.readyState === "complete" ? fn() : window.addEventListener("load", fn, { once: true });
+
+if (!canvas) {
+  fail();
+} else {
+  const touch = window.matchMedia("(pointer: coarse)").matches;
+  const events = ["pointerdown", "touchstart", "wheel", "scroll", "keydown"];
+  if (!touch) events.push("pointermove");
+  const onFirst = () => {
+    events.forEach((e) => window.removeEventListener(e, onFirst, true));
+    boot();
+  };
+  events.forEach((e) => window.addEventListener(e, onFirst, { capture: true, passive: true }));
+  afterLoad(() => {
+    idle(() => {
+      const l = document.createElement("link");
+      l.rel = "prefetch";
+      l.as = "script";
+      l.crossOrigin = "anonymous";
+      l.href = THREE_URL;
+      document.head.appendChild(l);
+    }, 3000);
+    if (!touch) setTimeout(() => idle(boot, 2000), 6000);
+  });
 }
 })();

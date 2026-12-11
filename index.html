@@ -28,13 +28,16 @@
   <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Inter+Tight:ital,wght@1,700;1,800&family=JetBrains+Mono:wght@500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+  <!-- non-blocking: the page renders with fallback fonts and swaps in.
+       The Arabic font is added by js/i18n.js only for the Arabic version. -->
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Inter+Tight:ital,wght@1,700;1,800&family=JetBrains+Mono:wght@500;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Inter+Tight:ital,wght@1,700;1,800&family=JetBrains+Mono:wght@500;700&display=swap"></noscript>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js">
 
-  <!-- Styles -->
-  <link rel="stylesheet" href="css/chat.css?v=4.7.0">
-  <link rel="stylesheet" href="css/site.css?v=4.7.0">
+  <!-- Styles (the chat widget's CSS is not needed for the first paint) -->
+  <link rel="stylesheet" href="css/site.css?v=4.8.0">
+  <link rel="stylesheet" href="css/chat.css?v=4.8.0" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="css/chat.css?v=4.8.0"></noscript>
 
   <!-- JSON-LD -->
   <script type="application/ld+json">
@@ -57,13 +60,7 @@
   }
   </script>
 </head>
-<body class="is-loading">
-  <div class="loader" aria-hidden="true">
-    <div class="loader__inner">
-      <div class="loader__mark">SL</div>
-      <div class="loader__bar"><span></span></div>
-    </div>
-  </div>
+<body>
 
   <canvas id="scene" class="scene" aria-hidden="true"></canvas>
   <div class="scene-veil" aria-hidden="true"></div>
@@ -72,7 +69,7 @@
   <!-- ============ NAV ============ -->
   <header class="nav" id="nav">
     <div class="nav__inner">
-      <a href="#home" class="brand" aria-label="Sif-Eddine Laidi">
+      <a href="#home" class="brand">
         <span class="brand__mark">SL</span>
         <span class="brand__name">Sifeddine Laidi</span>
       </a>
@@ -489,7 +486,7 @@
 
   <footer class="footer">
     <div class="container footer__inner">
-      <a href="#home" class="brand" aria-label="Sif-Eddine Laidi"><span class="brand__mark">SL</span></a>
+      <a href="#home" class="brand" aria-label="SL, Sif-Eddine Laidi"><span class="brand__mark">SL</span></a>
       <p>&copy; <span id="year"></span> Sif-Eddine Laidi — <span data-i18n="footer.rights">Développeur Full Stack.</span></p>
       <div class="footer__socials">
         <a href="https://github.com/sifeddine00" target="_blank" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg></a>
@@ -499,9 +496,9 @@
     </div>
   </footer>
 
-  <script src="js/i18n.js?v=4.5.0"></script>
-  <script src="js/site.js?v=4.7.0"></script>
-  <script src="js/chat.js?v=4.5.0"></script>
-  <script src="js/scene.js?v=4.7.0" defer></script>
+  <script src="js/i18n.js?v=4.8.0" defer></script>
+  <script src="js/site.js?v=4.8.0" defer></script>
+  <script src="js/chat.js?v=4.8.0" defer></script>
+  <script src="js/scene.js?v=4.8.0" defer></script>
 </body>
 </html>

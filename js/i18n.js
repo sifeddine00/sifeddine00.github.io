@@ -833,6 +833,7 @@
 
     document.documentElement.lang = currentLang;
     document.documentElement.dir = currentLang === "ar" ? "rtl" : "ltr";
+    if (currentLang === "ar") ensureArabicFont();
 
     document.querySelectorAll(".lang-switcher .lang-option").forEach((opt) => {
       opt.classList.toggle("active", opt.dataset.lang === currentLang);
@@ -840,6 +841,17 @@
 
     const langCodeEl = document.querySelector(".lang-code");
     if (langCodeEl) langCodeEl.textContent = currentLang.toUpperCase();
+  };
+
+  // the Arabic font is only downloaded when the Arabic version is shown
+  let arabicFont = false;
+  const ensureArabicFont = () => {
+    if (arabicFont) return;
+    arabicFont = true;
+    const link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.href = "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap";
+    document.head.appendChild(link);
   };
 
   const setLanguage = (lang) => {

@@ -21,48 +21,19 @@
   langButtons.forEach((b) => b.addEventListener("click", () => window.i18n && window.i18n.setLanguage(b.dataset.lang)));
   window.addEventListener("langchange", syncLang);
 
-  /* ========== LOADER + INTRO ========== */
-  const loader = document.querySelector(".loader");
-  const loaderBar = document.querySelector(".loader__bar span");
-  let sceneReady = false;
-  let finished = false;
-
-  if (loaderBar) requestAnimationFrame(() => (loaderBar.style.width = "35%"));
-
-  const finish = () => {
-    if (finished) return;
-    finished = true;
-    if (loaderBar) loaderBar.style.width = "100%";
-    setTimeout(() => {
-      if (loader) loader.classList.add("is-done");
-      document.body.classList.remove("is-loading");
-      root.classList.add("is-ready");
-      window.dispatchEvent(new Event("intro:start"));
-      setTimeout(() => loader && loader.remove(), 1000);
-    }, reducedMotion ? 0 : 120);
-  };
-
-  // Open as soon as the 3D scene is up. Never wait for below-the-fold images,
-  // and never wait long for the scene: if it is late, it fades in behind the
-  // page and plays its intro then.
-  const sceneOrTimeout = new Promise((r) => {
-    window.addEventListener("scene:ready", r, { once: true });
-    setTimeout(r, 800);
-  });
-  sceneOrTimeout.then(() => {
-    if (loaderBar) loaderBar.style.width = "75%";
-    finish();
-  });
-  setTimeout(finish, 3000); // hard cap, whatever happens
+  /* ========== INTRO ==========
+     No loader: the hero is painted at once and animates in with CSS
+     (css/site.css, .intro). The 3D background starts later on its own
+     (js/scene.js) and fades in over the CSS background. */
+  root.classList.add("is-ready");
+  // next frame: every listener below (counters...) is registered by then
+  requestAnimationFrame(() => window.dispatchEvent(new Event("intro:start")));
 
   window.addEventListener("scene:ready", (e) => {
-    sceneReady = true;
     // a late-loading scene still takes over from the CSS fallback
     if (e.detail && e.detail.ok) root.classList.remove("no-webgl");
     else root.classList.add("no-webgl");
   });
-  // WebGL never came (blocked CDN, no GPU...): show the CSS background instead
-  setTimeout(() => { if (!sceneReady) root.classList.add("no-webgl"); }, 6000);
 
   /* ========== NAV ========== */
   const nav = document.getElementById("nav");
