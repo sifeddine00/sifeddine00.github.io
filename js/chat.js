@@ -92,7 +92,7 @@
   // Assistant extras: voice, guided tour, page spotlight (js/assistant.js).
   // Loaded on first use only, so the page pays nothing up front.
   // ---------------------------------------------------------------------
-  const ASSISTANT_V = "5.1.0";
+  const ASSISTANT_V = "5.2.0";
   let assistantLoad = null;
   function loadAssistant() {
     if (window.portfolioAssistant) return Promise.resolve(window.portfolioAssistant);
@@ -105,16 +105,14 @@
     }));
   }
   const withAssistant = (fn) => loadAssistant().then(fn).catch(() => {});
-  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
   const canSpeak = "speechSynthesis" in window && typeof window.SpeechSynthesisUtterance === "function";
   const VOICE_KEY = "sif_chat_voice";
   let voiceOn = false;
   try { voiceOn = localStorage.getItem(VOICE_KEY) === "1"; } catch { /* ignore */ }
-  let speakNext = false; // a spoken question gets a spoken answer
   const fine = window.matchMedia("(pointer: fine)").matches;
   const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  // robot moods: thinking, happy, listening, speaking
+  // robot moods: thinking, happy, speaking
   let happyTimer = null;
   function setState(name, on) {
     if (!fab) return;
@@ -246,7 +244,7 @@
 
   let fab, panel, messagesEl, typingEl, suggestionsEl, inputEl, sendBtn;
   let statusEl, titleEl, badge, fallbackEl, liveRegion, noticeEl, userNameInput, leadBtn;
-  let tourBtn, speakerBtn, micBtn;
+  let tourBtn, speakerBtn;
   let isOpen = false;
   let streaming = false;
   let userStopped = false;
@@ -488,27 +486,6 @@
     });
     form.appendChild(inputEl);
 
-    if (SpeechRec) {
-      micBtn = el("button", "chat-mic");
-      micBtn.type = "button";
-      micBtn.appendChild(icon(["M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z", "M19 10v2a7 7 0 0 1-14 0v-2", "M12 19v3"]));
-      micBtn.addEventListener("click", () => {
-        if (streaming) return;
-        withAssistant((a) => a.listen({
-          input: inputEl,
-          onStart: () => { micBtn.classList.add("is-on"); setState("listening", true); },
-          onText: () => onInput(),
-          onEnd: (finalText, error) => {
-            micBtn.classList.remove("is-on");
-            setState("listening", false);
-            if (error) { addMessage("error", t(error === "denied" ? "chat.mic_denied" : "chat.mic_error")); return; }
-            if (finalText) { speakNext = true; onInput(); submit(); }
-          },
-        }));
-      });
-      form.appendChild(micBtn);
-    }
-
     sendBtn = el("button", "chat-send");
     sendBtn.type = "submit";
     sendBtn.appendChild(icon(["M22 2 11 13", "M22 2l-7 20-4-9-9-4z"]));
@@ -556,6 +533,7 @@
 
   function syncSpeaker() {
     if (!speakerBtn) return;
+    speakerBtn.hidden = lang() === "ar";
     speakerBtn.textContent = "";
     speakerBtn.appendChild(icon(voiceOn
       ? ["M11 5 6 9H2v6h4l5 4z", "M15.5 8.5a5 5 0 0 1 0 7", "M19 5a10 10 0 0 1 0 14"]
@@ -578,7 +556,6 @@
     leadBtn.setAttribute("title", t("chat.lead_button"));
     tourBtn.setAttribute("aria-label", t("chat.tour"));
     tourBtn.setAttribute("title", t("chat.tour"));
-    if (micBtn) { micBtn.setAttribute("aria-label", t("chat.mic")); micBtn.setAttribute("title", t("chat.mic")); }
     syncSpeaker();
     if (userNameInput) {
       userNameInput.setAttribute("placeholder", t("chat.name_placeholder"));
@@ -1186,8 +1163,8 @@
     renderActions(botNode, text, answer);
     setState("happy", true);
     window.dispatchEvent(new CustomEvent("chat:answer", { detail: { question: text, answer } }));
-    if (voiceOn || speakNext) withAssistant((a) => a.speak(answer));
-    speakNext = false;
+    // no reading aloud in Arabic: browsers have no good Arabic / Darija voice
+    if (voiceOn && lang() !== "ar") withAssistant((a) => a.speak(answer));
     // "show me ..." on a large screen: the assistant drives the page itself
     const target = showTarget(text, answer);
     if (target && wantsShow(text) && window.innerWidth > 900) {
