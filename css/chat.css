@@ -1918,17 +1918,6 @@ html[dir="rtl"] .chat-action[download]::after { content: "↓"; }
 .ai-tour__bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #7c6cff, #7ee0b5); }
 @keyframes aiTourBar { to { width: 100%; } }
 .ai-tour__row { display: flex; gap: 0.85rem; align-items: flex-start; }
-.ai-tour__avatar {
-  flex: none;
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: #12132a;
-  box-shadow: 0 0 18px -4px rgba(124, 108, 255, 0.7);
-}
-.ai-tour__avatar img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
 .ai-tour__text { margin: 0; min-height: 3em; font-size: 0.95rem; line-height: 1.55; }
 .ai-tour__foot { display: flex; align-items: center; justify-content: space-between; margin-top: 0.7rem; }
 .ai-tour__dots { display: flex; gap: 6px; }
@@ -1992,3 +1981,165 @@ html[lang="ar"] .ai-tour, html[lang="ar"] .ai-tour__cta { font-family: "IBM Plex
 .ai-tour__count { direction: ltr; unicode-bidi: isolate; margin-inline-start: 10px; font: 600 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace; color: #8f8aad; letter-spacing: 0.04em; }
 .ai-tour__foot .ai-tour__btns { margin-inline-start: auto; }
 .chat-header__btn[hidden] { display: none; }
+
+/* tour: sound button (pulses when the browser blocked autoplay) */
+.ai-tour__btn--sound .i-off { display: none; }
+.ai-tour__btn--sound.is-muted .i-on { display: none; }
+.ai-tour__btn--sound.is-muted .i-off { display: inline; }
+.ai-tour__btn--sound.is-blocked { color: #fff; border-color: #8576ff; animation: aiSoundPulse 1.4s ease-out infinite; }
+@keyframes aiSoundPulse { 0% { box-shadow: 0 0 0 0 rgba(133, 118, 255, 0.7); } 100% { box-shadow: 0 0 0 12px rgba(133, 118, 255, 0); } }
+/* the tour chip leads the chat suggestions */
+.chat-chip--tour { border-color: rgba(126, 224, 181, 0.45); color: #b9f3da; }
+@media (prefers-reduced-motion: reduce) { .ai-tour__btn--sound.is-blocked { animation: none; } }
+/* narrow phones: five buttons, chapter dots and the counter on one line */
+.ai-tour__count { white-space: nowrap; }
+@media (max-width: 420px) {
+  .ai-tour { padding-inline: 0.8rem; }
+  .ai-tour__btns { gap: 0.25rem; }
+  .ai-tour__btn { width: 34px; height: 34px; }
+  .ai-tour__dots { gap: 4px; }
+  .ai-tour__dots i { width: 10px; }
+  .ai-tour__count { margin-inline-start: 6px; font-size: 10px; }
+}
+.ai-tour__btn[hidden] { display: none; }
+
+/* ---------- first-visit invitation (above the robot) ---------- */
+.ai-invite {
+  position: fixed;
+  z-index: 9400;
+  width: min(320px, calc(100vw - 1.5rem));
+  padding: 1rem 1rem 0.85rem;
+  border: 1px solid rgba(167, 155, 255, 0.32);
+  border-radius: 18px;
+  background: #0d0c1e;
+  box-shadow: 0 24px 60px -18px rgba(0, 0, 0, 0.85), 0 0 50px -18px rgba(124, 108, 255, 0.65);
+  color: #ecebf7;
+  font-family: "Inter", system-ui, sans-serif;
+  opacity: 0;
+  transform: translateY(12px) scale(0.97);
+  transform-origin: bottom right;
+  transition: opacity 0.3s ease, transform 0.4s cubic-bezier(0.2, 0.9, 0.25, 1.15);
+}
+.ai-invite.is-left { transform-origin: bottom left; }
+.ai-invite.is-on { opacity: 1; transform: none; }
+.ai-invite__close {
+  position: absolute;
+  top: 0.55rem;
+  inset-inline-end: 0.55rem;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #8f8aad;
+  cursor: pointer;
+}
+.ai-invite__close:hover, .ai-invite__close:focus-visible { color: #fff; background: rgba(255, 255, 255, 0.06); }
+.ai-invite__close svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.ai-invite__title { margin: 0 2rem 0.3rem 0; font-weight: 600; font-size: 0.98rem; }
+.ai-invite[dir="rtl"] .ai-invite__title { margin: 0 0 0.3rem 2rem; }
+.ai-invite__text { margin: 0; font-size: 0.86rem; line-height: 1.5; color: #b9b5d4; }
+.ai-invite__row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.85rem; }
+.ai-invite__go {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.6rem 0.95rem;
+  border: 0;
+  border-radius: 11px;
+  background: linear-gradient(135deg, #8576ff, #5443e6);
+  color: #fff;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 10px 24px -10px rgba(124, 108, 255, 0.9);
+}
+.ai-invite__go svg { width: 14px; height: 14px; fill: currentColor; }
+.ai-invite[dir="rtl"] .ai-invite__go svg { transform: scaleX(-1); }
+.ai-invite__later {
+  padding: 0.6rem 0.8rem;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 11px;
+  background: transparent;
+  color: #c9c6e0;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.ai-invite__later:hover, .ai-invite__go:hover { filter: brightness(1.12); }
+.ai-invite__term {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  width: 100%;
+  margin-top: 0.8rem;
+  padding: 0.7rem 0 0;
+  border: 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  background: none;
+  color: #8f8aad;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 500;
+  line-height: 1.3;
+  text-align: start;
+  cursor: pointer;
+}
+.ai-invite__term:hover, .ai-invite__term:focus-visible { color: #fff; }
+.ai-invite__kbd {
+  flex: none;
+  padding: 0.2rem 0.45rem;
+  border: 1px solid rgba(167, 155, 255, 0.35);
+  border-radius: 6px;
+  color: #b2a8ff;
+  font: 600 0.75rem/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.is-inviting .chat-robot__bubble { display: none; }
+@media (prefers-reduced-motion: reduce) { .ai-invite { transition: none; transform: none; } }
+
+/* ---------- the corner robot talks: a lip-synced mouth ----------
+   --m (0..1) is written every frame by js/assistant.js */
+.chat-robot__mouth {
+  position: absolute;
+  left: 50%;
+  bottom: 7px;
+  width: calc(15px - var(--m, 0) * 4px);
+  height: calc(2.5px + var(--m, 0) * 12px);
+  border-radius: 6px;
+  background: #05060f;
+  border: 1.5px solid #7ee0b5;
+  box-shadow: 0 0 calc(3px + var(--m, 0) * 10px) rgba(126, 224, 181, 0.85), inset 0 calc(var(--m, 0) * -5px) calc(var(--m, 0) * 6px) rgba(126, 224, 181, 0.9);
+  transform: translateX(-50%);
+  opacity: 0;
+  transition: opacity 0.2s;
+  z-index: 3;
+}
+.chat-fab.is-talking .chat-robot__mouth,
+.chat-fab.is-speaking .chat-robot__mouth { opacity: 1; }
+.chat-fab.is-talking .chat-robot__eyes,
+.chat-fab.is-speaking .chat-robot__eyes { transform: translateY(-4px); }
+/* during the tour on phones the robot rises above the tour card */
+body.is-touring .chat-fab { translate: 0 calc(-1 * var(--tour-lift, 0px)); transition: translate 0.35s ease; }
+
+.ai-tour__avatar {
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: #12132a;
+  box-shadow: 0 0 18px -4px rgba(124, 108, 255, 0.7);
+}
+.ai-tour__avatar img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+/* chat answers read by the browser voice: the mouth opens on each word */
+.chat-fab.is-speaking.is-word .chat-robot__mouth { height: 10px; width: 11px; }

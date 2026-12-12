@@ -1,6 +1,6 @@
 /* Assistant extras, loaded by js/chat.js on first use:
    - show(target): scrolls to a part of the page and spotlights it
-   - tour: a narrated guided tour of the portfolio
+   - tour: a guided tour of the portfolio, narrated with pre-recorded voices
    - speak: reads text aloud with the browser's own speech synthesis
      (Web Speech API: free, nothing is sent to our server; off in Arabic,
      where browsers have no good Arabic or Darija voice) */
@@ -12,7 +12,6 @@
   const t = (k, v) => (window.i18n ? window.i18n.t(k, v) : k);
   const chat = () => window.portfolioChat || null;
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-  const VOICE_KEY = "sif_chat_voice";
 
   /* =====================================================================
      Voice out
@@ -336,10 +335,199 @@
 
   const tour = (() => {
     let card = null, step = 0, paused = false, running = false, token = 0, typer = 0;
-    const voiceWanted = () => {
-      if (!synth || lang() === "ar") return false; // no Arabic voice: timed captions
-      try { return localStorage.getItem(VOICE_KEY) !== "0"; } catch { return true; }
-    };
+
+    /* Narration: pre-recorded natural voices (assets/audio/tour/<lang>/NN.mp3),
+       the same on every device, Darija included. js/chat.js unlocks the shared
+       audio element inside the visitor's tap; if the browser still blocks it,
+       the tour runs on timed captions and the sound button pulses. */
+    const SOUND_KEY = "sif_tour_sound";
+    let soundOn = true;
+    try { soundOn = localStorage.getItem(SOUND_KEY) !== "0"; } catch { /* ignore */ }
+    let blocked = false;
+    // recorded voices exist for French and English; Arabic shows captions only
+    const VOICED = ["fr", "en"];
+    const hasVoice = () => VOICED.includes(lang());
+    const audio = () => window.__tourAudio || (window.__tourAudio = new Audio());
+    const clipSrc = (i) => `assets/audio/tour/${STEPS[i].text[lang()] ? lang() : "fr"}/${String(i + 1).padStart(2, "0")}.mp3`;
+    let endClip = null;
+    const preload = new Audio();
+    preload.preload = "auto";
+
+    /* Lip-sync for the corner robot. Its mouth reads a CSS variable --m on
+       .chat-fab, from 0 (closed) to 1 (open), written once per frame.
+       The sound itself is never touched: each clip's loudness curve is decoded
+       separately (fetch + OfflineAudioContext) and read at audio.currentTime.
+       - "env": that real curve, in time with the voice;
+       - "sim": a syllable-like flutter until the curve is ready (or if it fails);
+       - typing: with no voice (Arabic, sound off), each typed letter opens it. */
+    const envCache = new Map();
+    function envelope(src) {
+      if (envCache.has(src)) return envCache.get(src);
+      const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+      const job = !OAC || !window.fetch
+        ? Promise.resolve(null)
+        : fetch(src)
+          .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error("http"))))
+          .then((buf) => new Promise((res, rej) => {
+            const ctx = new OAC(1, 1, 22050);
+            const out = ctx.decodeAudioData(buf, res, rej);
+            if (out && out.then) out.then(res, rej);
+          }))
+          .then((audioBuf) => {
+            const data = audioBuf.getChannelData(0);
+            const win = Math.max(1, Math.round(audioBuf.sampleRate * 0.03)); // 30 ms
+            const n = Math.ceil(data.length / win);
+            const env = new Float32Array(n);
+            let max = 0;
+            for (let i = 0; i < n; i++) {
+              let sum = 0;
+              const from = i * win, to = Math.min(data.length, from + win);
+              for (let j = from; j < to; j++) sum += data[j] * data[j];
+              env[i] = Math.sqrt(sum / Math.max(1, to - from));
+              if (env[i] > max) max = env[i];
+            }
+            if (max > 0) for (let i = 0; i < n; i++) env[i] = Math.min(1, Math.max(0, (env[i] / max - 0.08) * 1.35));
+            return env;
+          })
+          .catch(() => null);
+      envCache.set(src, job);
+      return job;
+    }
+
+    const lips = (() => {
+      let raf = 0, level = 0, target = 0, mode = null, hold = 0, env = null, talkId = 0;
+      const fab = () => document.querySelector(".chat-fab");
+      function write(v) {
+        const f = fab();
+        if (!f) return;
+        f.style.setProperty("--m", v.toFixed(3));
+        f.classList.toggle("is-talking", v > 0.01 || mode !== null);
+      }
+      function frame() {
+        raf = 0;
+        if (mode === "env") {
+          const a = window.__tourAudio;
+          target = a && !a.paused ? Math.pow(env[Math.floor(a.currentTime / 0.03)] || 0, 0.8) : 0;
+        } else if (mode === "sim") {
+          if (--hold <= 0) {
+            hold = 3 + Math.floor(Math.random() * 4);
+            target = Math.random() < 0.18 ? 0.04 : 0.25 + Math.random() * 0.75;
+          }
+        } else {
+          target *= 0.86; // typing pulses fade out
+        }
+        level += (target - level) * (target > level ? 0.6 : 0.3);
+        if (reduced) level = Math.min(level, 0.55);
+        if (!mode && level < 0.01) { level = 0; target = 0; write(0); return; }
+        write(level);
+        raf = requestAnimationFrame(frame);
+      }
+      const run = () => { if (!raf) raf = requestAnimationFrame(frame); };
+      return {
+        // a clip starts: flutter at once, then the real curve when decoded
+        talk(src) {
+          const my = ++talkId;
+          mode = "sim";
+          envelope(src).then((e) => { if (e && my === talkId && mode === "sim") { env = e; mode = "env"; } });
+          run();
+        },
+        // one typed letter (no voice)
+        type(ch) {
+          if (mode !== "env" && mode !== "sim") {
+            mode = "type";
+            target = /[\s.,!?؟،:;…]/.test(ch) ? 0.05 : 0.35 + Math.random() * 0.6;
+          }
+          run();
+        },
+        // silence: the mouth closes smoothly
+        stop() { talkId++; mode = null; target = 0; run(); },
+      };
+    })();
+
+    function stopClip() {
+      const a = window.__tourAudio;
+      if (a) { try { a.pause(); } catch { /* ignore */ } }
+      lips.stop();
+      const c = chat();
+      if (c) c.setState("speaking", false);
+      if (endClip) { const f = endClip; endClip = null; f(false); }
+    }
+
+    // plays one clip; resolves true when it ends, false if stopped, missing or blocked
+    function playClip(src, onDuration) {
+      stopClip();
+      const a = audio();
+      return new Promise((resolve) => {
+        let done = false;
+        const finish = (ok) => {
+          if (done) return;
+          done = true;
+          a.onended = a.onerror = a.onloadedmetadata = null;
+          lips.stop();
+          const c = chat();
+          if (c) c.setState("speaking", false);
+          if (endClip === finish) endClip = null;
+          resolve(ok);
+        };
+        endClip = finish;
+        a.onended = () => finish(true);
+        a.onerror = () => finish(false);
+        a.onloadedmetadata = () => { if (isFinite(a.duration)) onDuration(a.duration); };
+        a.src = src;
+        a.currentTime = 0;
+        const pr = a.play();
+        const started = () => {
+          const c = chat();
+          if (c) c.setState("speaking", true);
+          lips.talk(src); // the robot's mouth follows the voice
+        };
+        if (pr && pr.then) {
+          pr.then(started, (err) => {
+            if (err && err.name === "NotAllowedError") { blocked = true; syncSound(); }
+            finish(false);
+          });
+        } else started();
+      });
+    }
+
+    function syncSound() {
+      if (!card) return;
+      const b = card.querySelector('[data-act="sound"]');
+      b.hidden = !hasVoice();
+      const on = soundOn && !blocked;
+      b.classList.toggle("is-muted", !on);
+      b.classList.toggle("is-blocked", soundOn && blocked);
+      b.setAttribute("aria-pressed", String(on));
+      const label = t(on ? "chat.tour_sound_off" : "chat.tour_sound_on");
+      b.setAttribute("aria-label", label);
+      b.title = label;
+    }
+
+    function toggleSound() {
+      // this tap also unlocks audio when the browser blocked it
+      if (blocked) { blocked = false; soundOn = true; }
+      else soundOn = !soundOn;
+      try { localStorage.setItem(SOUND_KEY, soundOn ? "1" : "0"); } catch { /* ignore */ }
+      if (soundOn) { const a = audio(); a.src = clipSrc(step); const pr = a.play(); if (pr && pr.catch) pr.catch(() => {}); }
+      syncSound();
+      go(step);
+    }
+
+    // on phones the card covers the robot: lift the robot above it
+    function liftFab() {
+      const f = document.querySelector(".chat-fab");
+      if (!f) return;
+      if (!card) { f.style.removeProperty("--tour-lift"); return; }
+      // layout positions (offsetTop/Left of fixed elements) ignore the lift and
+      // the entrance animations, so the result doesn't depend on timing
+      const fTop = f.offsetTop, fBottom = fTop + f.offsetHeight;
+      const fLeft = f.offsetLeft, fRight = fLeft + f.offsetWidth;
+      const cTop = card.offsetTop, cLeft = card.offsetLeft - card.offsetWidth / 2; // card: left 50% + translateX(-50%)
+      const cRight = cLeft + card.offsetWidth;
+      if (fRight > cLeft && fLeft < cRight && fBottom > cTop) {
+        f.style.setProperty("--tour-lift", `${Math.round(fBottom - cTop + 12)}px`);
+      } else f.style.removeProperty("--tour-lift");
+    }
 
     function build() {
       card = document.createElement("div");
@@ -359,6 +547,7 @@
             <button type="button" class="ai-tour__btn" data-act="prev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
             <button type="button" class="ai-tour__btn" data-act="pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-pause" d="M9 6v12M15 6v12"/><path class="i-play" d="M8 5l11 7-11 7z"/></svg></button>
             <button type="button" class="ai-tour__btn ai-tour__btn--next" data-act="next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
+            <button type="button" class="ai-tour__btn ai-tour__btn--sound" data-act="sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path class="i-on" d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/><path class="i-off" d="M22 9l-6 6M16 9l6 6"/></svg></button>
             <button type="button" class="ai-tour__btn" data-act="stop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
           </span>
         </div>
@@ -370,6 +559,7 @@
         if (act === "next") go(step + 1);
         else if (act === "prev") go(step - 1);
         else if (act === "pause") setPaused(!paused);
+        else if (act === "sound") toggleSound();
         else if (act === "stop") stop();
       });
       card.querySelector(".ai-tour__cta").addEventListener("click", () => {
@@ -394,13 +584,14 @@
       set("pause", paused ? "chat.tour_play" : "chat.tour_pause");
       set("stop", "chat.tour_stop");
       card.querySelector(".ai-tour__cta").textContent = t("chat.tour_cta");
+      syncSound();
     }
 
     function setPaused(p) {
       paused = p;
       card.classList.toggle("is-paused", p);
       labels();
-      if (p) { token++; stopSpeaking(); card.querySelector(".ai-tour__bar i").style.animationPlayState = "paused"; }
+      if (p) { token++; stopClip(); card.querySelector(".ai-tour__bar i").style.animationPlayState = "paused"; }
       else go(step);
     }
 
@@ -414,7 +605,7 @@
       card.classList.remove("is-paused");
       labels();
       const my = ++token;
-      stopSpeaking();
+      stopClip();
       const chapter = CHAPTERS.indexOf(STEPS[i].section);
       card.querySelectorAll(".ai-tour__dots i").forEach((d, k) => d.classList.toggle("is-on", k <= chapter));
       card.querySelector(".ai-tour__count").textContent = `${i + 1} / ${STEPS.length}`;
@@ -425,27 +616,46 @@
       bar.style.animation = "none";
       p.textContent = "";
 
+      // the voice starts while the page scrolls to the item
+      const last = i === STEPS.length - 1;
+      const clip = soundOn && !blocked && hasVoice()
+        ? playClip(clipSrc(i), (sec) => { if (my === token) bar.style.animation = `aiTourBar ${sec}s linear forwards`; })
+        : null;
+      // and the next clip loads meanwhile
+      if (soundOn && hasVoice() && !last) { preload.src = clipSrc(i + 1); envelope(clipSrc(i + 1)); }
+
       await show(STEPS[i], { keep: true, bottomGap: card.offsetHeight + 24 });
       if (my !== token) return;
+      liftFab();
 
       // typewriter (instant with reduced motion)
       clearInterval(typer);
       if (reduced) p.textContent = text;
       else {
         let n = 0;
+        // with a voice the text types fast; without one, at speaking pace
+        // while the mouth moves letter by letter
+        const silent = !clip;
+        const stepN = silent ? 1 : 2;
         typer = setInterval(() => {
-          n += 2;
+          n += stepN;
           p.textContent = text.slice(0, n);
-          if (n >= text.length || my !== token) clearInterval(typer);
-        }, 18);
+          if (silent) lips.type(text.charAt(n - 1));
+          if (n >= text.length || my !== token) {
+            clearInterval(typer);
+            if (silent) lips.stop();
+            liftFab();
+          }
+        }, silent ? 38 : 18);
       }
 
-      const last = i === STEPS.length - 1;
-      if (voiceWanted()) {
-        await speak(text);
-        if (my !== token || last) return;
-        await wait(900);
+      const played = clip ? await clip : false;
+      if (my !== token) return;
+      if (played) {
+        if (last) return;
+        await wait(600);
       } else {
+        // no sound: give the visitor time to read
         const ms = Math.max(5200, text.length * 55);
         bar.style.animation = `aiTourBar ${ms}ms linear forwards`;
         await wait(ms);
@@ -470,6 +680,7 @@
       if (c && c.isOpen()) c.close();
       build();
       document.body.classList.add("is-touring");
+      window.addEventListener("resize", liftFab);
       window.addEventListener("keydown", onKey);
       window.addEventListener("langchange", labels);
       go(0);
@@ -480,9 +691,11 @@
       running = false;
       token++;
       clearInterval(typer);
-      stopSpeaking();
+      stopClip();
+      lips.stop();
       clearSpot();
       document.body.classList.remove("is-touring");
+      window.removeEventListener("resize", liftFab);
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("langchange", labels);
       if (card) {
@@ -491,6 +704,7 @@
         old.classList.remove("is-on");
         setTimeout(() => old.remove(), 300);
       }
+      liftFab();
     }
 
     return { start, stop, get running() { return running; } };

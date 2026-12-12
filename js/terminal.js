@@ -352,7 +352,8 @@
     async tour() {
       close(false);
       const c = window.portfolioChat;
-      if (c && c.loadAssistant) c.loadAssistant().then((a) => a.tour.start()).catch(() => {});
+      if (c && c.startTour) c.startTour();
+      else if (c && c.loadAssistant) c.loadAssistant().then((a) => a.tour.start()).catch(() => {});
     },
     async ask(...words) {
       const q = words.join(" ").trim();

@@ -545,6 +545,7 @@ html[lang="ar"] .pill { letter-spacing: 0; font-size: 0.85rem; }
 .intro .hero [data-intro="2"] { animation-name: heroSlide; animation-delay: 0.1s; }
 .intro .hero [data-intro="3"] { animation-delay: 0.25s; }
 .intro .hero [data-intro="4"] { animation-delay: 0.35s; }
+.intro .hero .hero__tour[data-intro="4"] { animation-delay: 0.4s; }
 
 /* stats strip */
 .stats {
@@ -1592,3 +1593,44 @@ html[dir="rtl"] .case__next-arrow svg, html[dir="rtl"] .case__cta .icon-arrow { 
 @media (prefers-reduced-motion: reduce) {
   .intro .hero__title .line > span, .intro .hero [data-intro] { animation: none; transform: none; opacity: 1; }
 }
+
+/* hero: discreet "guided tour" pill under the call-to-action row */
+.hero__tour {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-top: 1.4rem;
+  padding: 0.35rem 1rem 0.35rem 0.35rem;
+  border: 1px solid rgba(126, 224, 181, 0.28);
+  border-radius: 999px;
+  background: rgba(10, 10, 24, 0.55);
+  color: #cfeee0;
+  font: inherit;
+  font-size: 0.86rem;
+  cursor: pointer;
+  transition: border-color 0.25s, background 0.25s, color 0.25s;
+}
+[dir="rtl"] .hero__tour { padding: 0.35rem 0.35rem 0.35rem 1rem; }
+.hero__tour:hover, .hero__tour:focus-visible { border-color: rgba(126, 224, 181, 0.6); background: rgba(126, 224, 181, 0.08); color: #fff; }
+.hero__tour-play {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #7ee0b5, #3fb68b);
+  color: #06120d;
+}
+.hero__tour-play svg { width: 13px; height: 13px; fill: currentColor; margin-inline-start: 2px; }
+[dir="rtl"] .hero__tour-play svg { transform: scaleX(-1); }
+.hero__tour-play::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(126, 224, 181, 0.55);
+  animation: tourPing 2.4s ease-out infinite;
+}
+@keyframes tourPing { 0% { transform: scale(0.85); opacity: 1; } 70%, 100% { transform: scale(1.35); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .hero__tour-play::after { animation: none; } }

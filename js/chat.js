@@ -92,7 +92,7 @@
   // Assistant extras: voice, guided tour, page spotlight (js/assistant.js).
   // Loaded on first use only, so the page pays nothing up front.
   // ---------------------------------------------------------------------
-  const ASSISTANT_V = "5.2.0";
+  const ASSISTANT_V = "5.6.0";
   let assistantLoad = null;
   function loadAssistant() {
     if (window.portfolioAssistant) return Promise.resolve(window.portfolioAssistant);
@@ -105,6 +105,108 @@
     }));
   }
   const withAssistant = (fn) => loadAssistant().then(fn).catch(() => {});
+
+  // Phones (iPhone above all) only let a page play sound that starts inside a
+  // tap. The tour talks after a scroll, so the tap plays a tiny silent sound on
+  // the shared audio element first; the tour then reuses that element.
+  const SILENT_WAV = "data:audio/wav;base64,UklGRrQBAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YZABAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA";
+  function primeTourAudio() {
+    try {
+      const a = window.__tourAudio || (window.__tourAudio = new Audio());
+      a.src = SILENT_WAV;
+      const p = a.play();
+      if (p && p.catch) p.catch(() => {});
+    } catch { /* ignore */ }
+  }
+  function startTour() {
+    closeInvite();
+    primeTourAudio();
+    withAssistant((a) => a.tour.start());
+  }
+
+  // ---------------------------------------------------------------------
+  // First visit: a small card above the robot introduces the guided tour
+  // and the developer terminal. Shown once per visitor.
+  // ---------------------------------------------------------------------
+  const INVITE_KEY = "sif_invite_seen";
+  let invite = null;
+  let inviteTimer = null;
+
+  function placeInvite() {
+    if (!invite || !fab) return;
+    const r = fab.getBoundingClientRect();
+    const rtl = document.documentElement.dir === "rtl";
+    const onLeft = r.left + r.width / 2 < window.innerWidth / 2;
+    invite.style.bottom = `${Math.round(window.innerHeight - r.top + 12)}px`;
+    invite.style.left = onLeft ? `${Math.max(12, Math.round(r.left))}px` : "auto";
+    invite.style.right = onLeft ? "auto" : `${Math.max(12, Math.round(window.innerWidth - r.right))}px`;
+    invite.classList.toggle("is-left", onLeft);
+    invite.dir = rtl ? "rtl" : "ltr";
+  }
+
+  function closeInvite() {
+    clearTimeout(inviteTimer);
+    if (!invite) return;
+    const old = invite;
+    invite = null;
+    document.body.classList.remove("is-inviting");
+    window.removeEventListener("resize", placeInvite);
+    document.removeEventListener("keydown", onInviteKey);
+    old.classList.remove("is-on");
+    setTimeout(() => old.remove(), 300);
+  }
+  const onInviteKey = (e) => { if (e.key === "Escape") closeInvite(); };
+
+  function showInvite() {
+    if (invite || isOpen || document.body.classList.contains("is-touring")) return;
+    try { localStorage.setItem(INVITE_KEY, "1"); } catch { /* ignore */ }
+    invite = el("div", "ai-invite");
+    invite.setAttribute("role", "dialog");
+    invite.setAttribute("aria-labelledby", "ai-invite-title");
+    const close = el("button", "ai-invite__close");
+    close.type = "button";
+    close.setAttribute("aria-label", t("invite.close"));
+    close.appendChild(icon(["M18 6 6 18", "M6 6l12 12"]));
+    close.addEventListener("click", closeInvite);
+    const title = el("p", "ai-invite__title", t("invite.title"));
+    title.id = "ai-invite-title";
+    const text = el("p", "ai-invite__text", t(lang() === "ar" ? "invite.text_ar" : "invite.text"));
+    const row = el("div", "ai-invite__row");
+    const go = el("button", "ai-invite__go");
+    go.type = "button";
+    go.appendChild(icon(["M8 5.5v13l10.5-6.5z"]));
+    go.appendChild(el("span", null, t("invite.start")));
+    go.addEventListener("click", startTour);
+    const later = el("button", "ai-invite__later", t("invite.later"));
+    later.type = "button";
+    later.addEventListener("click", closeInvite);
+    row.append(go, later);
+    const term = el("button", "ai-invite__term");
+    term.type = "button";
+    term.appendChild(el("span", null, t("invite.term")));
+    const kbd = el("span", "ai-invite__kbd", ">_");
+    kbd.dir = "ltr";
+    term.appendChild(kbd);
+    term.addEventListener("click", () => {
+      closeInvite();
+      const opener = document.querySelector(".nav__term, [data-terminal]");
+      if (opener) opener.click();
+    });
+    invite.append(close, title, text, row, term);
+    document.body.appendChild(invite);
+    document.body.classList.add("is-inviting");
+    placeInvite();
+    window.addEventListener("resize", placeInvite);
+    document.addEventListener("keydown", onInviteKey);
+    requestAnimationFrame(() => { if (invite) invite.classList.add("is-on"); });
+    inviteTimer = setTimeout(closeInvite, 25000);
+  }
+
+  function maybeInvite() {
+    if (!document.getElementById("home")) return;
+    try { if (localStorage.getItem(INVITE_KEY)) return; } catch { return; }
+    inviteTimer = setTimeout(showInvite, 6000);
+  }
   const canSpeak = "speechSynthesis" in window && typeof window.SpeechSynthesisUtterance === "function";
   const VOICE_KEY = "sif_chat_voice";
   let voiceOn = false;
@@ -304,6 +406,8 @@
     eyes.appendChild(eyeLeft);
     eyes.appendChild(eyeRight);
     visor.appendChild(eyes);
+    // mouth: only shows while the robot talks (lip-synced by js/assistant.js)
+    visor.appendChild(el("div", "chat-robot__mouth"));
 
     const scanline = el("div", "chat-robot__scanline");
     visor.appendChild(scanline);
@@ -372,7 +476,7 @@
     tourBtn = el("button", "chat-header__btn chat-header__btn--tour");
     tourBtn.type = "button";
     tourBtn.appendChild(icon(["M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z", "M16.2 7.8l-2.1 6.3-6.3 2.1 2.1-6.3z"]));
-    tourBtn.addEventListener("click", () => withAssistant((a) => a.tour.start()));
+    tourBtn.addEventListener("click", startTour);
     header.appendChild(tourBtn);
 
     // answers read aloud
@@ -382,6 +486,10 @@
       speakerBtn.addEventListener("click", () => {
         voiceOn = !voiceOn;
         try { localStorage.setItem(VOICE_KEY, voiceOn ? "1" : "0"); } catch { /* ignore */ }
+        // unlock speech inside the tap (iPhone): a silent, empty utterance
+        if (voiceOn) {
+          try { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; window.speechSynthesis.speak(u); } catch { /* ignore */ }
+        }
         syncSpeaker();
         if (!voiceOn && window.portfolioAssistant) window.portfolioAssistant.stopSpeaking();
       });
@@ -602,6 +710,11 @@
       return;
     }
     suggestionsEl.hidden = false;
+    // first chip: the narrated guided tour
+    const tourChip = el("button", "chat-chip chat-chip--tour", t("chat.tour_chip"));
+    tourChip.type = "button";
+    tourChip.addEventListener("click", startTour);
+    suggestionsEl.appendChild(tourChip);
     SUGGESTION_KEYS.forEach((key) => {
       const label = t(key);
       if (!label || label === key) return;
@@ -870,6 +983,7 @@
     fab.setAttribute("title", fabLabel);
 
     if (isOpen) {
+      closeInvite();
       document.body.classList.add("chat-open");
       badge.hidden = true;
       const bubble = fab.querySelector(".chat-robot__bubble");
@@ -1512,7 +1626,11 @@
     if (location.hash === "#tour") {
       window.history.replaceState(null, "", location.pathname + location.search);
       setTimeout(() => withAssistant((a) => a.tour.start()), 900);
+    } else {
+      maybeInvite();
     }
+    // "Visite guidée" buttons in the page (hero)
+    document.querySelectorAll("[data-tour]").forEach((b) => b.addEventListener("click", startTour));
 
     // Verifie la disponibilite de l'API sans attendre l'ouverture
     checkHealth();
@@ -1526,6 +1644,7 @@
 
   // Expose pour le diagnostic
   window.portfolioChat = {
+    startTour,
     toggle,
     reset,
     ask,
