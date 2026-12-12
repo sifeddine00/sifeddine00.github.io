@@ -29,14 +29,19 @@
         "goto <section>": "aller à une section",
         cv: "télécharger mon CV",
         "lang <fr|en|ar>": "changer de langue",
-        chat: "parler à mon assistant IA",
+        "ask <question>": "poser une question à l'IA, ici",
+        chat: "ouvrir le chat IA",
         hire: "pourquoi me recruter",
         warp: "vitesse lumière",
         matrix: "…",
         clear: "effacer l'écran",
         exit: "fermer",
       },
-      notFound: (c) => `commande introuvable : ${c}. Essayez 'help'.`,
+      notFound: (c) => `commande introuvable : ${c}. Essayez 'help', ou 'ask <question>'.`,
+      thinking: "réflexion",
+      askUsage: "Usage : ask <votre question>",
+      askMore: "↳ continuez dans le chat : tapez 'chat'",
+      stopped: "^C interrompu",
       going: (s) => `↳ saut vers #${s}…`,
       openHint: "Tapez 'open <n>' pour ouvrir un projet, ou 'goto projects'.",
       badProject: "Numéro de projet invalide.",
@@ -74,14 +79,19 @@
         "goto <section>": "jump to a section",
         cv: "download my resume",
         "lang <fr|en|ar>": "switch language",
-        chat: "talk to my AI assistant",
+        "ask <question>": "ask the AI, right here",
+        chat: "open the AI chat",
         hire: "why hire me",
         warp: "light speed",
         matrix: "…",
         clear: "clear the screen",
         exit: "close",
       },
-      notFound: (c) => `command not found: ${c}. Try 'help'.`,
+      notFound: (c) => `command not found: ${c}. Try 'help', or 'ask <question>'.`,
+      thinking: "thinking",
+      askUsage: "Usage: ask <your question>",
+      askMore: "↳ continue in the chat: type 'chat'",
+      stopped: "^C stopped",
       going: (s) => `↳ jumping to #${s}…`,
       openHint: "Type 'open <n>' to open a project, or 'goto projects'.",
       badProject: "Invalid project number.",
@@ -119,14 +129,19 @@
         "goto <section>": "الانتقال إلى قسم",
         cv: "تحميل سيرتي الذاتية",
         "lang <fr|en|ar>": "تغيير اللغة",
-        chat: "تحدث مع مساعدي الذكي",
+        "ask <question>": "اسأل الذكاء الاصطناعي هنا",
+        chat: "فتح الدردشة الذكية",
         hire: "لماذا توظفني",
         warp: "سرعة الضوء",
         matrix: "…",
         clear: "مسح الشاشة",
         exit: "إغلاق",
       },
-      notFound: (c) => `أمر غير موجود: ${c}. جرّب 'help'.`,
+      notFound: (c) => `أمر غير موجود: ${c}. جرّب 'help' أو 'ask <سؤال>'.`,
+      thinking: "يفكر",
+      askUsage: "الاستخدام: ask <سؤالك>",
+      askMore: "↳ تابع في الدردشة: اكتب 'chat'",
+      stopped: "^C تم الإيقاف",
       going: (s) => `↳ الانتقال إلى #${s}…`,
       openHint: "اكتب 'open <n>' لفتح مشروع، أو 'goto projects'.",
       badProject: "رقم مشروع غير صالح.",
@@ -226,7 +241,15 @@
   const kv = (k, v, w = 14) => [[k.padEnd(w, " "), "t-key"], v];
 
   /* ---------- page data ---------- */
-  const projects = () => $$("#projects .project__title a").map((a) => ({ title: txt(a), href: a.getAttribute("href") }));
+  const projects = () => {
+    const onPage = $$("#projects .project__title a").map((a) => ({ title: txt(a), href: a.getAttribute("href") }));
+    if (onPage.length) return onPage;
+    // project pages: same order as the home page
+    return [1, 3, 2, 4].map((n) => ({
+      title: window.i18n ? window.i18n.t(`projects.p${n}_title`) : `project ${n}`,
+      href: `project${n}.html`,
+    }));
+  };
 
   const summaries = {
     about: () => [
@@ -261,8 +284,10 @@
     await wait(delay);
     close(false);
     const link = $(`.nav__link[href="#${id}"]`);
+    const target = document.getElementById(id);
     if (link) link.click();
-    else document.getElementById(id)?.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth" });
+    else if (target) target.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth" });
+    else window.location.href = `index.html#${id}`; // from a project page
   };
 
   /* ---------- commands ---------- */
@@ -319,7 +344,53 @@
       print(S().chat, "t-dim");
       await wait(500);
       close(false);
-      if (window.portfolioChat) window.portfolioChat.toggle();
+      if (window.portfolioChat) window.portfolioChat.open();
+    },
+    async ask(...words) {
+      const q = words.join(" ").trim();
+      if (!q) { print(S().askUsage, "t-dim"); return; }
+      if (!window.portfolioChat || !window.portfolioChat.ask) { print(S().notFound("ask"), "t-err"); return; }
+
+      // spinner until the first words arrive
+      const FRAMES = "⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏";
+      let f = 0;
+      const spin = print([["", "t-accent"], ["", "t-dim"]]);
+      const tickSpin = () => {
+        spin.firstChild.textContent = FRAMES[f++ % FRAMES.length] + " ";
+        spin.lastChild.textContent = `${S().thinking}…`;
+      };
+      tickSpin();
+      const spinTimer = setInterval(tickSpin, 80);
+
+      const row = document.createElement("div");
+      row.className = "term__row t-ai";
+      const textNode = document.createTextNode("");
+      const caret = document.createElement("span");
+      caret.className = "t-caret";
+      row.append(textNode, caret);
+
+      let raw = "";
+      asking = new AbortController();
+      const timeout = setTimeout(() => asking && asking.abort(), 45000);
+      let res;
+      try {
+        res = await window.portfolioChat.ask(q, (d) => {
+          if (!raw) { clearInterval(spinTimer); spin.replaceWith(row); }
+          raw += d;
+          textNode.textContent = plain(raw);
+          body.scrollTop = body.scrollHeight;
+        }, asking.signal);
+      } finally {
+        clearTimeout(timeout);
+        clearInterval(spinTimer);
+        if (spin.isConnected) spin.replaceWith(document.createTextNode(""));
+        caret.replaceWith(document.createTextNode(""));
+      }
+      const stopped = asking && asking.signal.aborted;
+      asking = null;
+      if (stopped) print(S().stopped, "t-dim");
+      if (res && res.error) { print(res.error, "t-err"); return; }
+      if (raw) print(S().askMore, "t-dim");
     },
     async hire() {
       await printSlow(S().hire.map((l) => ({ parts: l, cls: "t-ok" })), 220);
@@ -358,10 +429,19 @@
     clear() { out.textContent = ""; },
     exit() { close(); },
   };
-  const ALIASES = { ls: "projects", cd: "goto", "?": "help", quit: "exit", resume: "cv", cls: "clear" };
+  const ALIASES = { ls: "projects", cd: "goto", "?": "help", quit: "exit", resume: "cv", cls: "clear", ai: "ask" };
+
+  // markdown from the AI, shown as plain console text
+  const plain = (md) => md
+    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, "$1 ($2)")
+    .replace(/\*\*|__|`/g, "")
+    .replace(/^#{1,6}\s*/gm, "")
+    .replace(/^\s*[-*]\s+/gm, "• ");
+  let asking = null;
   const NAMES = [...Object.keys(COMMANDS), "sudo hire-me"];
 
   function section(id) {
+    if (!document.getElementById(id)) return goto(id, 300); // project pages
     printSlow(summaries[id]().filter((l) => l !== ""), 25).then(() => goto(id, 900));
   }
 
@@ -420,7 +500,15 @@
     cmd = cmd.toLowerCase();
     cmd = ALIASES[cmd] || cmd;
     const fn = COMMANDS[cmd];
-    if (!fn) { print(S().notFound(cmd), "t-err"); return; }
+    if (!fn) {
+      if (/\?\s*$/.test(line) || line.split(/\s+/).length >= 3) {
+        input.disabled = true;
+        try { await COMMANDS.ask(line); } finally { input.disabled = false; if (!term.hidden) input.focus(); }
+        return;
+      }
+      print(S().notFound(cmd), "t-err");
+      return;
+    }
     input.disabled = true;
     try { await fn(...args); } finally {
       input.disabled = false;
@@ -472,6 +560,13 @@
   });
   term.addEventListener("click", (e) => { if (e.target.closest("[data-close]")) close(); });
   body.addEventListener("click", (e) => { if (!window.getSelection().toString() && e.target.closest(".term__body")) input.focus(); });
+
+  window.addEventListener("keydown", (e) => {
+    if (asking && e.ctrlKey && e.key.toLowerCase() === "c" && !window.getSelection().toString()) {
+      e.preventDefault();
+      asking.abort();
+    }
+  });
 
   /* ---------- open / close ---------- */
   let opener = null;

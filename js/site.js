@@ -52,7 +52,7 @@
   /* ========== TERMINAL ==========
      Ctrl/Cmd+K, the ` key or a [data-terminal] button opens a developer
      terminal. Its files load on first use only, so the page pays nothing. */
-  const TERM_V = "4.9.0";
+  const TERM_V = "5.0.0";
   let termLoad = null;
   const loadTerminal = () => termLoad || (termLoad = new Promise((resolve, reject) => {
     const css = document.createElement("link");
@@ -96,11 +96,14 @@
 
   // active section
   const links = [...document.querySelectorAll(".nav__link")];
+  // on the project pages the links point to index.html#...: nothing to track
   const sections = links
+    .filter((l) => (l.getAttribute("href") || "").startsWith("#"))
     .map((l) => document.querySelector(l.getAttribute("href")))
     .filter(Boolean);
 
   const setActive = () => {
+    if (!sections.length) return;
     const y = window.scrollY + window.innerHeight * 0.35;
     let current = sections[0];
     sections.forEach((s) => { if (s.offsetTop <= y) current = s; });

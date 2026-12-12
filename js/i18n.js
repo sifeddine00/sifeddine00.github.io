@@ -761,6 +761,13 @@
     }
   };
 
+  // extra strings a page brings with it (the project pages: js/cases-i18n.js),
+  // so the home page doesn't download them
+  const EXTRA = window.I18N_EXTRA || {};
+  for (const l of Object.keys(EXTRA)) {
+    if (I18N_DATA[l]) Object.assign(I18N_DATA[l], EXTRA[l]);
+  }
+
   const getSaved = () => {
     try { return localStorage.getItem(STORAGE_KEY); } catch { return null; }
   };
@@ -825,8 +832,10 @@
 
     const titleEl = document.querySelector("title");
     const metaDesc = document.querySelector('meta[name="description"]');
-    if (titleEl) titleEl.textContent = t("meta.title");
-    if (metaDesc) metaDesc.setAttribute("content", t("meta.description"));
+    // a page can name its own keys: <html data-i18n-title="..." data-i18n-desc="...">
+    const root = document.documentElement;
+    if (titleEl) titleEl.textContent = t(root.dataset.i18nTitle || "meta.title");
+    if (metaDesc) metaDesc.setAttribute("content", t(root.dataset.i18nDesc || "meta.description"));
 
     const nameEl = document.querySelector(".hero-name");
     if (nameEl) nameEl.innerHTML = t("hero.name");

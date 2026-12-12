@@ -1,104 +1,154 @@
 <!DOCTYPE html>
-<html lang="fr" dir="ltr">
+<html lang="fr" dir="ltr" data-i18n-title="case.p1.meta_title" data-i18n-desc="case.p1.meta_desc">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Étude de cas : plateforme de gestion des surveillances d'examens avec React, Spring Boot et Keycloak.">
+  <meta name="author" content="Sif-Eddine Laidi">
+  <meta name="theme-color" content="#05060c">
   <meta name="ai-api" content="https://portfolio-chat.sifeddinelaidi.workers.dev">
-  <meta name="description" content="Plateforme de surveillance d'examens — Sif-Eddine Laidi">
   <title>Plateforme de surveillance d'examens — Sif-Eddine Laidi</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&lt;/&gt;</text></svg>">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%2305060c'/><text x='50' y='68' font-family='Arial' font-weight='800' font-style='italic' font-size='52' text-anchor='middle' fill='%237c6cff'>SL</text></svg>">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Plateforme de surveillance d'examens — Sif-Eddine Laidi">
+  <meta property="og:description" content="Étude de cas : plateforme de gestion des surveillances d'examens avec React, Spring Boot et Keycloak.">
+  <meta property="og:image" content="assets/img/fin_etudes.png">
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/project.css">
-  <link rel="stylesheet" href="css/premium.css">
-  <link rel="stylesheet" href="css/chat.css?v=4.8.0" media="print" onload="this.media='all'">
-  <noscript><link rel="stylesheet" href="css/chat.css?v=4.8.0"></noscript>
-</head>
-<body>
-  <canvas id="particles" aria-hidden="true"></canvas>
+  <!-- non-blocking: the page renders with fallback fonts and swaps in.
+       The Arabic font is added by js/i18n.js only for the Arabic version. -->
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Inter+Tight:ital,wght@1,700;1,800&family=JetBrains+Mono:wght@500;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Inter+Tight:ital,wght@1,700;1,800&family=JetBrains+Mono:wght@500;700&display=swap"></noscript>
 
-  <header class="navbar" id="navbar">
-    <div class="container nav-container">
-      <a href="index.html" class="logo">&lt;Sif <span class="accent">/&</span>&gt;</a>
-      <div class="nav-right">
-        <button class="theme-toggle" id="themeToggle" aria-label="Changer de thème">
-          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
-          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+  <link rel="stylesheet" href="css/site.css?v=5.0.0">
+  <link rel="stylesheet" href="css/chat.css?v=5.0.0" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="css/chat.css?v=5.0.0"></noscript>
+</head>
+<body class="case-page">
+  <div class="case-stars" aria-hidden="true"></div>
+
+  <header class="nav" id="nav">
+    <div class="nav__inner">
+      <a href="index.html" class="brand">
+        <span class="brand__mark">SL</span>
+        <span class="brand__name">Sifeddine Laidi</span>
+      </a>
+
+      <nav class="nav__links" id="navMenu" aria-label="Navigation principale">
+        <a href="index.html#home" class="nav__link" data-i18n="nav.home">Accueil</a>
+        <a href="index.html#about" class="nav__link" data-i18n="nav.about">À propos</a>
+        <a href="index.html#skills" class="nav__link" data-i18n="nav.skills">Compétences</a>
+        <a href="index.html#projects" class="nav__link" data-i18n="nav.projects">Projets</a>
+        <a href="index.html#journey" class="nav__link" data-i18n="v4.nav.journey">Expériences</a>
+        <a href="index.html#contact" class="nav__link" data-i18n="nav.contact">Contact</a>
+      </nav>
+
+      <div class="nav__actions">
+        <button class="nav__term" type="button" data-terminal aria-label="Terminal (Ctrl+K)" title="Terminal (Ctrl+K)"><span aria-hidden="true" dir="ltr">&gt;_</span></button>
+        <div class="lang-switch" role="group" aria-label="Langue / Language">
+          <button type="button" data-lang="fr">FR</button>
+          <button type="button" data-lang="en">EN</button>
+          <button type="button" data-lang="ar">AR</button>
+        </div>
+        <a href="assets/cv.pdf" class="btn btn--ghost btn--sm nav__cv" download>
+          <span data-i18n="v4.nav.cv">Télécharger CV</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>
+        </a>
+        <button class="nav__burger" id="navToggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="navMenu">
+          <span></span><span></span>
         </button>
       </div>
     </div>
   </header>
 
-  <main class="project-detail">
-    <div class="container">
-      <div class="project-hero">
-        <p class="section-tag">STAGE DE FIN D'ÉTUDES</p>
-        <h1>Plateforme de surveillance d'examens</h1>
-        <div class="project-hero-meta">
-          <span>15/05/2026 – 15/08/2026</span>
-          <span>Faculté des Sciences Ben M'Sik</span>
-        </div>
-        <div class="project-hero-stack">
-          <span>React</span><span>Spring Boot</span><span>Keycloak</span><span>PostgreSQL</span>
-        </div>
+  <main id="main" class="case">
+    <section class="case__hero">
+      <div class="container">
+        <a href="index.html#projects" class="case__back" data-in><svg class="icon-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="M11 18l-6-6 6-6"/></svg><span data-i18n="case.back">Retour aux projets</span></a>
+        <span class="tag tag--accent case__badge" data-in style="--d:.05s" data-i18n="projects.badge_internship_final">Stage de fin d'études</span>
+        <h1 class="case__title" data-in style="--d:.1s" data-i18n="projects.p1_title">Plateforme de surveillance d'examens</h1>
+        <dl class="case__meta" data-in style="--d:.15s">
+          <div><dt data-i18n="case.period">Période</dt><dd dir="auto" data-i18n="case.p1.date">15/05/2026 – 15/08/2026</dd></div>
+          <div><dt data-i18n="case.where">Lieu</dt><dd data-i18n="case.p1.place">Faculté des Sciences Ben M'Sik</dd></div>
+        </dl>
+        <div class="chips case__chips" data-in style="--d:.2s"><span>React</span><span>Spring Boot</span><span>Keycloak</span><span>PostgreSQL</span><span>Docker</span></div>
+        <figure class="case__media">
+          <img src="assets/img/fin_etudes.webp" alt="" width="1200" height="675" fetchpriority="high">
+        </figure>
       </div>
+    </section>
 
-      <div class="project-content">
-        <h2>À propos du projet</h2>
-        <p>
-          Ce projet, réalisé dans le cadre de mon stage de fin d'études, a pour objectif de concevoir et développer
-          une plateforme web complète de gestion des surveillances d'examens universitaires. Le système automatise
-          la planification des salles, l'affectation des surveillants et le suivi en temps réel des sessions d'examens.
-        </p>
+    <section class="case__body">
+      <div class="container case__grid">
+        <article class="case__main">
+          <h2 class="case__h" data-reveal data-i18n="case.about">À propos du projet</h2>
+          <p class="case__lead" data-reveal data-i18n="case.p1.about">Ce projet, réalisé dans le cadre de mon stage de fin d'études, a pour objectif de concevoir et développer une plateforme web complète de gestion des surveillances d'examens universitaires. Le système automatise la planification des salles, l'affectation des surveillants et le suivi en temps réel des sessions d'examens.</p>
 
-        <h2>Fonctionnalités principales</h2>
-        <ul>
-          <li>Planification automatisée des examens avec détection de conflits</li>
-          <li>Affectation intelligente des surveillants selon leur disponibilité</li>
-          <li>Tableau de bord en temps réel pour le suivi des sessions</li>
-          <li>Gestion des rôles et authentification sécurisée avec Keycloak</li>
-          <li>Notifications et alertes pour les changements de dernière minute</li>
-          <li>Génération de rapports et statistiques</li>
-        </ul>
+          <h2 class="case__h" data-reveal data-i18n="case.features">Fonctionnalités principales</h2>
+          <ul class="case__list">
+            <li data-reveal style="--d:0.05s"><span class="case__check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span><span data-i18n="case.p1.f1">Planification automatisée des examens avec détection de conflits</span></li>
+            <li data-reveal style="--d:0.10s"><span class="case__check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span><span data-i18n="case.p1.f2">Affectation intelligente des surveillants selon leur disponibilité</span></li>
+            <li data-reveal style="--d:0.15s"><span class="case__check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span><span data-i18n="case.p1.f3">Tableau de bord en temps réel pour le suivi des sessions</span></li>
+            <li data-reveal style="--d:0.20s"><span class="case__check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span><span data-i18n="case.p1.f4">Gestion des rôles et authentification sécurisée avec Keycloak</span></li>
+            <li data-reveal style="--d:0.25s"><span class="case__check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span><span data-i18n="case.p1.f5">Notifications et alertes pour les changements de dernière minute</span></li>
+            <li data-reveal style="--d:0.30s"><span class="case__check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span><span data-i18n="case.p1.f6">Génération de rapports et statistiques</span></li>
+          </ul>
 
-        <h2>Stack technique</h2>
-        <p>
-          <strong>Front-end :</strong> React.js avec React Router pour la navigation SPA, Redux pour la gestion d'état,
-          et une UI responsive construite avec CSS custom.<br>
-          <strong>Back-end :</strong> Spring Boot (Java) avec Spring Security pour l'authentification,
-          JPA/Hibernate pour l'accès aux données, et une architecture RESTful.<br>
-          <strong>Base de données :</strong> PostgreSQL pour le stockage relationnel des données.<br>
-          <strong>Authentification :</strong> Keycloak pour la gestion des identités, des rôles et des permissions.<br>
-          <strong>Déploiement :</strong> Docker pour la conteneurisation.
-        </p>
+          <h2 class="case__h" data-reveal data-i18n="case.challenges">Défis techniques</h2>
+          <p data-reveal data-i18n="case.p1.chal">Le principal défi a été de concevoir un algorithme d'affectation optimisé capable de gérer des contraintes multiples (disponibilité des enseignants, capacité des salles, conflits d'horaires). L'intégration de Keycloak pour une gestion fine des rôles a aussi été un apprentissage important en sécurité applicative.</p>
+        </article>
 
-        <h2>Défis techniques</h2>
-        <p>
-          Le principal défi a été de concevoir un algorithme d'affectation optimisé capable de gérer les contraintes
-          multiples (disponibilité des enseignants, capacité des salles, conflits d'horaires). L'intégration de Keycloak
-          pour une gestion fine des rôles a également représenté un apprentissage important en matière de sécurité applicative.
-        </p>
+        <aside class="case__side">
+          <div class="card case__stack" data-reveal>
+            <h2 class="case__side-title" data-i18n="case.stack">Stack technique</h2>
+            <dl>
+            <div class="case__row"><dt data-i18n="case.k.front">Front-end</dt><dd data-i18n="case.p1.s1_v">React.js, React Router, Redux, CSS sur mesure et responsive</dd></div>
+            <div class="case__row"><dt data-i18n="case.k.back">Back-end</dt><dd data-i18n="case.p1.s2_v">Spring Boot (Java), Spring Security, JPA/Hibernate, API REST</dd></div>
+            <div class="case__row"><dt data-i18n="case.k.db">Base de données</dt><dd data-i18n="case.p1.s3_v">PostgreSQL</dd></div>
+            <div class="case__row"><dt data-i18n="case.k.auth">Authentification</dt><dd data-i18n="case.p1.s4_v">Keycloak : identités, rôles et permissions</dd></div>
+            <div class="case__row"><dt data-i18n="case.k.deploy">Déploiement</dt><dd data-i18n="case.p1.s5_v">Docker</dd></div>
+            </dl>
+          </div>
+          <div class="card case__cta" data-reveal style="--d:.08s">
+            <p class="case__cta-title" data-i18n="case.cta_title">Un projet similaire en tête ?</p>
+            <p class="case__cta-text" data-i18n="case.cta_text">Je suis disponible pour en discuter.</p>
+            <a href="index.html#contact" class="btn btn--primary btn--sm"><span data-i18n="case.contact">Me contacter</span><svg class="icon-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></a>
+            <a href="https://github.com/sifeddine00" target="_blank" rel="noopener" class="btn btn--ghost btn--sm"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.7 18.3 5 18.3 5c.7 1.7.3 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5z"/></svg><span data-i18n="case.github">Voir sur GitHub</span></a>
+          </div>
+        </aside>
       </div>
+    </section>
 
-      <div class="project-nav">
-        <a href="index.html#projects">← Retour aux projets</a>
-        <a href="https://github.com/sifeddine00" target="_blank" rel="noopener">Voir sur GitHub →</a>
+    <section class="case__next">
+      <div class="container">
+        <a href="project3.html" class="card case__next-card" data-reveal>
+          <span class="case__next-img"><img src="assets/img/hackaton.webp" alt="" loading="lazy" width="320" height="180"></span>
+          <span class="case__next-text">
+            <span class="eyebrow" data-i18n="case.next">Projet suivant</span>
+            <span class="case__next-title" data-i18n="projects.p3_title">Solution documentaire multi-agents</span>
+          </span>
+          <span class="case__next-arrow"><svg class="icon-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></span>
+        </a>
       </div>
-    </div>
+    </section>
   </main>
 
   <footer class="footer">
-    <div class="container footer-content">
-      <p>&copy; <span id="year"></span> Sif-Eddine Laidi — Développeur Full Stack.</p>
-      <a href="index.html#home" class="footer-top">↑ Retour en haut</a>
+    <div class="container footer__inner">
+      <a href="index.html" class="brand" aria-label="SL, Sif-Eddine Laidi"><span class="brand__mark">SL</span></a>
+      <p>&copy; <span id="year"></span> Sif-Eddine Laidi — <span data-i18n="footer.rights">Développeur Full Stack.</span></p>
+      <div class="footer__socials">
+        <a href="https://github.com/sifeddine00" target="_blank" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg></a>
+        <a href="https://www.linkedin.com/in/sif-eddine-laidi-aa543a332" target="_blank" rel="noopener" aria-label="LinkedIn"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg></a>
+        <a href="mailto:sifeddinelaidi@gmail.com" aria-label="Email"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 6l-10 7L2 6"/></svg></a>
+      </div>
     </div>
   </footer>
 
-  <script src="js/i18n.js?v=4.8.0"></script>
-  <script src="js/main.js"></script>
-  <script src="js/premium.js"></script>
-<script src="js/chat.js?v=4.8.0"></script>
+  <script src="js/cases-i18n.js?v=5.0.0" defer></script>
+  <script src="js/i18n.js?v=5.0.0" defer></script>
+  <script src="js/site.js?v=5.0.0" defer></script>
+  <script src="js/chat.js?v=5.0.0" defer></script>
 </body>
 </html>

@@ -140,6 +140,24 @@
 .t-big { font-weight: 700; font-size: 1.05em; text-shadow: 0 0 18px rgba(126, 224, 181, 0.5); }
 .t-echo { margin-top: 0.35rem; }
 
+/* AI answer streamed into the terminal */
+.t-ai {
+  margin: 0.2rem 0 0.1rem;
+  padding-inline-start: 0.8rem;
+  border-inline-start: 2px solid rgba(124, 108, 255, 0.55);
+  color: #ece9ff;
+}
+.t-caret {
+  display: inline-block;
+  width: 0.55em;
+  height: 1.05em;
+  margin-inline-start: 1px;
+  vertical-align: text-bottom;
+  background: #b2a8ff;
+  animation: tCaret 0.9s steps(1) infinite;
+}
+@keyframes tCaret { 50% { opacity: 0; } }
+
 .term__matrix {
   position: absolute;
   inset: 0;

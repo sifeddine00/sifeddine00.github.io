@@ -122,8 +122,10 @@ async function start() {
     return;
   }
 
-  const maxPR = Math.min(window.devicePixelRatio || 1, lowPower ? 1 : 1.5);
-  let pixelRatio = maxPR;
+  // phones are 2-3x screens: 1x looked blurry. Start at 1.5x and let adapt()
+  // go up to 2x when frames are fast, or down when they are slow.
+  const maxPR = Math.min(window.devicePixelRatio || 1, lowPower ? 2 : 1.5);
+  let pixelRatio = Math.min(maxPR, 1.5);
   renderer.setPixelRatio(pixelRatio);
   renderer.setClearColor(BG, 1);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -316,8 +318,8 @@ async function start() {
   await yieldTask();
 
   /* ----- terrain ----- */
-  const segX = lowPower ? 80 : 120;
-  const segZ = lowPower ? 44 : 64;
+  const segX = lowPower ? 100 : 120;
+  const segZ = lowPower ? 54 : 64;
   const terrainGeo = new THREE.PlaneGeometry(90, 50, segX, segZ);
   terrainGeo.rotateX(-Math.PI / 2);
   const tp = terrainGeo.attributes.position;
@@ -356,7 +358,7 @@ async function start() {
   await yieldTask();
 
   /* ----- stars ----- */
-  const starCount = lowPower ? 900 : 1800;
+  const starCount = lowPower ? 1300 : 1800;
   const sPos = new Float32Array(starCount * 3);
   const sSize = new Float32Array(starCount);
   const sPhase = new Float32Array(starCount);
@@ -883,8 +885,30 @@ async function start() {
     if (running) { clock.getDelta(); fStart = 0; slowRuns = 0; lastScrollY = window.scrollY; requestAnimationFrame(tick); }
   });
 
+  // phones: no frame while the chat sheet or the terminal covers the scene,
+  // and 30 fps while nothing moves (no scroll or touch for 2 s)
+  let lastActive = performance.now();
+  let oddFrame = false;
+  if (lowPower) {
+    const wake = () => { lastActive = performance.now(); };
+    for (const ev of ["scroll", "touchstart", "touchmove", "pointermove"]) window.addEventListener(ev, wake, { passive: true });
+  }
+  const skipFrame = () => {
+    if (!lowPower || !shown) return false;
+    const covered = document.body.classList.contains("chat-open") || document.documentElement.classList.contains("term-open");
+    if (!covered) {
+      const idle = performance.now() - lastActive > 2000 && warp === 0 && introStart !== null && performance.now() - introStart > INTRO * 1000;
+      if (!idle) return false;
+      oddFrame = !oddFrame;
+      if (!oddFrame) return false;
+    }
+    fStart = 0; // these frames say nothing about render cost
+    return true;
+  };
+
   function tick() {
     if (!running) return;
+    if (skipFrame()) { requestAnimationFrame(tick); return; }
     const dt = Math.min(clock.getDelta(), 0.05);
     if (!reducedMotion) time += dt;
 
@@ -992,6 +1016,8 @@ async function start() {
 
   // automatic quality: keep frames under ~22 ms by trading resolution
   let fFrames = 0, fStart = 0, fastRuns = 0, slowRuns = 0, adaptFrom = 0;
+  const SLOW_MS = lowPower ? 34 : 22;
+  const FAST_MS = lowPower ? 20 : 12;
   function adapt(now) {
     // the first seconds (shader warm-up, intro) are not representative
     if (!adaptFrom) adaptFrom = now + 3.5;
@@ -1003,10 +1029,10 @@ async function start() {
     const ms = (span * 1000) / fFrames;
     fStart = now; fFrames = 0;
     let next = pixelRatio;
-    if (ms > 22 && pixelRatio > 0.75) {
+    if (ms > SLOW_MS && pixelRatio > 0.75) {
       fastRuns = 0;
       if (++slowRuns >= 2) { next = Math.max(0.75, pixelRatio * 0.85); slowRuns = 0; }
-    } else if (ms < 12 && pixelRatio < maxPR) {
+    } else if (ms < FAST_MS && pixelRatio < maxPR) {
       slowRuns = 0;
       if (++fastRuns >= 3) { next = Math.min(maxPR, pixelRatio / 0.85); fastRuns = 0; }
     } else { fastRuns = 0; slowRuns = 0; }

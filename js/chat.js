@@ -354,6 +354,24 @@
 
     panel.appendChild(header);
 
+    // phones: swipe the header down to close the sheet
+    let swipeY = null;
+    header.addEventListener("touchstart", (e) => {
+      swipeY = e.target.closest("button") ? null : e.touches[0].clientY;
+    }, { passive: true });
+    header.addEventListener("touchmove", (e) => {
+      if (swipeY === null) return;
+      const dy = Math.max(0, e.touches[0].clientY - swipeY);
+      panel.style.transform = `translateY(${dy}px)`;
+    }, { passive: true });
+    header.addEventListener("touchend", (e) => {
+      if (swipeY === null) return;
+      const dy = e.changedTouches[0].clientY - swipeY;
+      swipeY = null;
+      panel.style.transform = "";
+      if (dy > 80) toggle(false);
+    });
+
     // Messages
     messagesEl = el("div", "chat-messages");
     messagesEl.setAttribute("role", "log");
@@ -603,6 +621,7 @@
     fallbackEl.hidden = true;
     renderSuggestions();
     addMessage("bot", t("chat.greeting"));
+    rendered = true;
     // Le compteur de quota n'est pas dans l'historique : on le redemande.
     checkHealth();
     inputEl.focus();
@@ -759,8 +778,18 @@
   // Ouverture / fermeture
   // ---------------------------------------------------------------------
 
+  // The conversation is drawn into the panel once, then kept: opening the
+  // chat again no longer repeats the greeting or replays the history.
+  let rendered = false;
+  function renderConversation() {
+    messagesEl.textContent = "";
+    addMessage("bot", t("chat.greeting"));
+    history.forEach((m) => addMessage(m.role === "user" ? "user" : "bot", m.text));
+    rendered = true;
+  }
+
   function toggle(next) {
-    isOpen = next;
+    isOpen = next === undefined ? !isOpen : !!next;
     panel.hidden = !isOpen;
     fab.classList.toggle("is-open", isOpen);
     const fabLabel = isOpen ? t("chat.close") : t("chat.open");
@@ -773,11 +802,7 @@
       const bubble = fab.querySelector(".chat-robot__bubble");
       if (bubble) bubble.classList.add("is-dismissed");
 
-      if (history.length === 0) {
-        addMessage("bot", t("chat.greeting"));
-      } else {
-        history.forEach((m) => addMessage(m.role === "user" ? "user" : "bot", m.text));
-      }
+      if (!rendered) renderConversation();
       renderSuggestions();
 
       inputEl.focus();
@@ -834,6 +859,111 @@
   // ---------------------------------------------------------------------
   // Envoi
   // ---------------------------------------------------------------------
+
+  function buildPayload() {
+    return {
+      sessionId: getSessionId(),
+      lang: lang(),
+      userName: getUserName() || (userNameInput ? userNameInput.value.trim() : ""),
+      messages: history
+        .slice(-8)
+        .map((m) => ({ role: m.role === "user" ? "user" : "assistant", content: m.text })),
+    };
+  }
+
+  // POST /api/chat and read the server-sent events. Used by the panel and by
+  // the terminal (ask). Network errors are thrown; API errors are returned.
+  async function streamChat(payload, signal, onDelta) {
+    const res = await fetch(API_URL + "/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+      signal,
+    });
+
+    if (!res.ok || !res.body) {
+      let code = "http_" + res.status;
+      let detail = null;
+      try {
+        const data = await res.json();
+        if (data && data.error) code = data.error;
+        detail = data;
+      } catch {
+        /* pas de corps JSON */
+      }
+      return { failure: code, detail };
+    }
+
+    let failure = null;
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "";
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const frames = buffer.split("\n\n");
+      buffer = frames.pop() || "";
+      for (const frame of frames) {
+        for (const line of frame.split("\n")) {
+          const trimmed = line.trim();
+          if (!trimmed.startsWith("data:")) continue;
+          const raw = trimmed.slice(5).trim();
+          if (!raw) continue;
+          try {
+            const evt = JSON.parse(raw);
+            if (evt.type === "delta" && typeof evt.text === "string") onDelta(evt.text);
+            else if (evt.type === "error") failure = evt.error || "upstream_error";
+          } catch {
+            /* frame incomplete */
+          }
+        }
+      }
+    }
+    return { failure, detail: null };
+  }
+
+  // Question asked from the terminal: same session and history as the panel,
+  // so the conversation carries on in the chat. Returns { answer, error }.
+  async function ask(text, onDelta, signal) {
+    text = String(text || "").trim().slice(0, MAX_SEND_CHARS);
+    if (!text) return { answer: "", error: null };
+    if (!API_URL) return { answer: "", error: t("chat.error_no_api") };
+    if (streaming) return { answer: "", error: t("chat.error_generic") };
+    if (quotaExhausted) return { answer: "", error: t("chat.error_rate_daily") };
+    if (cooldownUntil > Date.now()) return { answer: "", error: t("chat.error_rate") };
+
+    history.push({ role: "user", text });
+    let answer = "";
+    let r;
+    try {
+      r = await streamChat(buildPayload(), signal, (d) => {
+        answer += d;
+        if (onDelta) onDelta(d);
+      });
+    } catch (err) {
+      if (err && err.name === "AbortError") r = { failure: answer ? null : "aborted" };
+      else r = { failure: "network_error" };
+    }
+    const f = r.failure;
+    if (f) {
+      if (!answer) history.pop();
+      if (f === "aborted") return { answer, error: null };
+      if (f === "rate_limited" || f === "http_429") {
+        const d = r.detail || {};
+        if (d.scope === "global" || d.remaining_today === 0) return { answer, error: t("chat.error_rate_daily") };
+        return { answer, error: t("chat.error_rate") };
+      }
+      if (f === "upstream_timeout" || f === "network_error") return { answer, error: t("chat.error_network") };
+      if (!answer) return { answer, error: t("chat.error_generic") };
+    }
+    answer = answer.trim();
+    if (answer) history.push({ role: "bot", text: answer });
+    saveHistory();
+    rendered = false; // the panel redraws with these messages at next opening
+    if (isOpen) { renderConversation(); renderSuggestions(); scrollToBottom(); }
+    return { answer, error: null };
+  }
 
   async function submit() {
     if (streaming) {
@@ -894,70 +1024,12 @@
     let failureDetail = null;
 
     try {
-      const payload = {
-        sessionId: getSessionId(),
-        lang: lang(),
-        userName: getUserName() || (userNameInput ? userNameInput.value.trim() : ""),
-        messages: history
-          .slice(-8)
-          .map((m) => ({ role: m.role === "user" ? "user" : "assistant", content: m.text })),
-      };
-
-      const res = await fetch(API_URL + "/api/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-        signal: abortController.signal,
+      const r = await streamChat(buildPayload(), abortController.signal, (delta) => {
+        answer += delta;
+        if (!rafId) rafId = requestAnimationFrame(paint);
       });
-
-      if (!res.ok || !res.body) {
-        let code = "http_" + res.status;
-        let detail = null;
-        try {
-          const data = await res.json();
-          if (data && data.error) code = data.error;
-          detail = data;
-        } catch {
-          /* pas de corps JSON */
-        }
-        failure = code;
-        failureDetail = detail;
-      } else {
-        const reader = res.body.getReader();
-        const decoder = new TextDecoder();
-        let buffer = "";
-
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) break;
-
-          buffer += decoder.decode(value, { stream: true });
-          const frames = buffer.split("\n\n");
-          buffer = frames.pop() || "";
-
-          for (const frame of frames) {
-            for (const line of frame.split("\n")) {
-              const trimmed = line.trim();
-              if (!trimmed.startsWith("data:")) continue;
-              const raw = trimmed.slice(5).trim();
-              if (!raw) continue;
-              try {
-                const evt = JSON.parse(raw);
-                if (evt.type === "delta" && typeof evt.text === "string") {
-                  answer += evt.text;
-                  if (!rafId) rafId = requestAnimationFrame(paint);
-                } else if (evt.type === "error") {
-                  failure = evt.error || "upstream_error";
-                } else if (evt.type === "done") {
-                  // fin normale
-                }
-              } catch {
-                /* frame incomplete */
-              }
-            }
-          }
-        }
-      }
+      failure = r.failure;
+      failureDetail = r.detail;
     } catch (err) {
       // Arret volontaire de l'utilisateur : la reponse partielle est conservee.
       if (!userStopped) {
@@ -1283,12 +1355,10 @@
       if (wasOpen) {
         // Re-rend la conversation pour la nouvelle langue de l'interface.
         // Le contenu de l'IA conserve la langue du message d'origine.
-        messagesEl.textContent = "";
-        addMessage("bot", t("chat.greeting"));
-        history.forEach((m) =>
-          addMessage(m.role === "user" ? "user" : "bot", m.text)
-        );
+        renderConversation();
         scrollToBottom();
+      } else {
+        rendered = false; // redrawn in the new language at the next opening
       }
     });
 
@@ -1303,5 +1373,12 @@
   }
 
   // Expose pour le diagnostic
-  window.portfolioChat = { toggle, reset, get history() { return history; } };
+  window.portfolioChat = {
+    toggle,
+    reset,
+    ask,
+    open: () => toggle(true),
+    close: () => toggle(false),
+    get history() { return history; },
+  };
 })();
