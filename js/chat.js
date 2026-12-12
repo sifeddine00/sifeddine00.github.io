@@ -88,6 +88,43 @@
     return node;
   }
 
+  // ---------------------------------------------------------------------
+  // Assistant extras: voice, guided tour, page spotlight (js/assistant.js).
+  // Loaded on first use only, so the page pays nothing up front.
+  // ---------------------------------------------------------------------
+  const ASSISTANT_V = "5.1.0";
+  let assistantLoad = null;
+  function loadAssistant() {
+    if (window.portfolioAssistant) return Promise.resolve(window.portfolioAssistant);
+    return assistantLoad || (assistantLoad = new Promise((resolve, reject) => {
+      const s = document.createElement("script");
+      s.src = `js/assistant.js?v=${ASSISTANT_V}`;
+      s.onload = () => (window.portfolioAssistant ? resolve(window.portfolioAssistant) : reject());
+      s.onerror = () => { assistantLoad = null; reject(); };
+      document.head.appendChild(s);
+    }));
+  }
+  const withAssistant = (fn) => loadAssistant().then(fn).catch(() => {});
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const canSpeak = "speechSynthesis" in window && typeof window.SpeechSynthesisUtterance === "function";
+  const VOICE_KEY = "sif_chat_voice";
+  let voiceOn = false;
+  try { voiceOn = localStorage.getItem(VOICE_KEY) === "1"; } catch { /* ignore */ }
+  let speakNext = false; // a spoken question gets a spoken answer
+  const fine = window.matchMedia("(pointer: fine)").matches;
+  const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // robot moods: thinking, happy, listening, speaking
+  let happyTimer = null;
+  function setState(name, on) {
+    if (!fab) return;
+    fab.classList.toggle("is-" + name, !!on);
+    if (name === "happy" && on) {
+      clearTimeout(happyTimer);
+      happyTimer = setTimeout(() => fab.classList.remove("is-happy"), 1600);
+    }
+  }
+
   function icon(paths) {
     const svg = document.createElementNS(SVG_NS, "svg");
     svg.setAttribute("viewBox", "0 0 24 24");
@@ -209,6 +246,7 @@
 
   let fab, panel, messagesEl, typingEl, suggestionsEl, inputEl, sendBtn;
   let statusEl, titleEl, badge, fallbackEl, liveRegion, noticeEl, userNameInput, leadBtn;
+  let tourBtn, speakerBtn, micBtn;
   let isOpen = false;
   let streaming = false;
   let userStopped = false;
@@ -332,6 +370,26 @@
     text.appendChild(statusEl);
     header.appendChild(text);
 
+    // guided tour
+    tourBtn = el("button", "chat-header__btn chat-header__btn--tour");
+    tourBtn.type = "button";
+    tourBtn.appendChild(icon(["M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z", "M16.2 7.8l-2.1 6.3-6.3 2.1 2.1-6.3z"]));
+    tourBtn.addEventListener("click", () => withAssistant((a) => a.tour.start()));
+    header.appendChild(tourBtn);
+
+    // answers read aloud
+    if (canSpeak) {
+      speakerBtn = el("button", "chat-header__btn chat-header__btn--voice");
+      speakerBtn.type = "button";
+      speakerBtn.addEventListener("click", () => {
+        voiceOn = !voiceOn;
+        try { localStorage.setItem(VOICE_KEY, voiceOn ? "1" : "0"); } catch { /* ignore */ }
+        syncSpeaker();
+        if (!voiceOn && window.portfolioAssistant) window.portfolioAssistant.stopSpeaking();
+      });
+      header.appendChild(speakerBtn);
+    }
+
     leadBtn = el("button", "chat-header__btn chat-header__btn--lead");
     leadBtn.type = "button";
     leadBtn.appendChild(icon(["M4 6h16v12H4z", "M4 7l8 6 8-6"]));
@@ -430,6 +488,27 @@
     });
     form.appendChild(inputEl);
 
+    if (SpeechRec) {
+      micBtn = el("button", "chat-mic");
+      micBtn.type = "button";
+      micBtn.appendChild(icon(["M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z", "M19 10v2a7 7 0 0 1-14 0v-2", "M12 19v3"]));
+      micBtn.addEventListener("click", () => {
+        if (streaming) return;
+        withAssistant((a) => a.listen({
+          input: inputEl,
+          onStart: () => { micBtn.classList.add("is-on"); setState("listening", true); },
+          onText: () => onInput(),
+          onEnd: (finalText, error) => {
+            micBtn.classList.remove("is-on");
+            setState("listening", false);
+            if (error) { addMessage("error", t(error === "denied" ? "chat.mic_denied" : "chat.mic_error")); return; }
+            if (finalText) { speakNext = true; onInput(); submit(); }
+          },
+        }));
+      });
+      form.appendChild(micBtn);
+    }
+
     sendBtn = el("button", "chat-send");
     sendBtn.type = "submit";
     sendBtn.appendChild(icon(["M22 2 11 13", "M22 2l-7 20-4-9-9-4z"]));
@@ -475,6 +554,19 @@
     "chat.suggestion_3",
   ];
 
+  function syncSpeaker() {
+    if (!speakerBtn) return;
+    speakerBtn.textContent = "";
+    speakerBtn.appendChild(icon(voiceOn
+      ? ["M11 5 6 9H2v6h4l5 4z", "M15.5 8.5a5 5 0 0 1 0 7", "M19 5a10 10 0 0 1 0 14"]
+      : ["M11 5 6 9H2v6h4l5 4z", "M22 9l-6 6", "M16 9l6 6"]));
+    const label = t(voiceOn ? "chat.voice_on" : "chat.voice_off");
+    speakerBtn.setAttribute("aria-label", label);
+    speakerBtn.setAttribute("title", label);
+    speakerBtn.setAttribute("aria-pressed", String(voiceOn));
+    speakerBtn.classList.toggle("is-on", voiceOn);
+  }
+
   function applyLabels() {
     const fabLabel = isOpen ? t("chat.close") : t("chat.open");
     fab.setAttribute("aria-label", fabLabel);
@@ -484,6 +576,10 @@
     titleEl.textContent = t("chat.title");
     leadBtn.setAttribute("aria-label", t("chat.lead_button"));
     leadBtn.setAttribute("title", t("chat.lead_button"));
+    tourBtn.setAttribute("aria-label", t("chat.tour"));
+    tourBtn.setAttribute("title", t("chat.tour"));
+    if (micBtn) { micBtn.setAttribute("aria-label", t("chat.mic")); micBtn.setAttribute("title", t("chat.mic")); }
+    syncSpeaker();
     if (userNameInput) {
       userNameInput.setAttribute("placeholder", t("chat.name_placeholder"));
       userNameInput.setAttribute("aria-label", t("chat.name_placeholder"));
@@ -810,6 +906,7 @@
       scrollToBottom();
     } else {
       document.body.classList.remove("chat-open");
+      if (window.portfolioAssistant) window.portfolioAssistant.stopSpeaking();
       fab.focus();
     }
   }
@@ -936,6 +1033,7 @@
     history.push({ role: "user", text });
     let answer = "";
     let r;
+    setState("thinking", true);
     try {
       r = await streamChat(buildPayload(), signal, (d) => {
         answer += d;
@@ -945,6 +1043,8 @@
       if (err && err.name === "AbortError") r = { failure: answer ? null : "aborted" };
       else r = { failure: "network_error" };
     }
+    setState("thinking", false);
+    if (!r.failure) setState("happy", true);
     const f = r.failure;
     if (f) {
       if (!answer) history.pop();
@@ -997,6 +1097,8 @@
     }
 
     setBusy(true);
+    setState("thinking", true);
+    if (window.portfolioAssistant) window.portfolioAssistant.stopSpeaking();
     userStopped = false;
     typingEl.hidden = false;
     scrollToBottom();
@@ -1045,6 +1147,7 @@
       }
       typingEl.hidden = true;
       setBusy(false);
+      setState("thinking", false);
     }
 
     if (failure) {
@@ -1081,6 +1184,15 @@
     saveHistory();
     renderMessage(botNode, answer);
     renderActions(botNode, text, answer);
+    setState("happy", true);
+    window.dispatchEvent(new CustomEvent("chat:answer", { detail: { question: text, answer } }));
+    if (voiceOn || speakNext) withAssistant((a) => a.speak(answer));
+    speakNext = false;
+    // "show me ..." on a large screen: the assistant drives the page itself
+    const target = showTarget(text, answer);
+    if (target && wantsShow(text) && window.innerWidth > 900) {
+      setTimeout(() => withAssistant((a) => a.show(target)), 600);
+    }
     scrollToBottom();
     announce(answer);
   }
@@ -1099,11 +1211,44 @@
     { re: /apprentissage|learning|evaluation|e-?learning|تعلم|تقييم/, href: "project4.html", key: "projects.p4_title" },
   ];
 
+  // what part of the page a question is about: a project card or a section
+  const SECTION_RULES = [
+    { re: /projet|project|portfolio|realis|مشروع|مشاريع/, id: "projects" },
+    { re: /competen|skill|stack|techno|langage|framework|outil|tool|مهار|تقني/, id: "skills" },
+    { re: /experien|parcours|formation|stage|internship|education|diplome|degree|journey|etud|خبر|تكوين|تدريب|دراس/, id: "journey" },
+    { re: /contact|joindre|reach|e-?mail|telephone|phone|تواصل|اتصال/, id: "contact" },
+    { re: /a propos|about|qui est|who is|profil|profile|presente|نبذة|من هو/, id: "about" },
+  ];
+  function showTarget(question, answer) {
+    const q = fold(question);
+    for (const r of PROJECT_RULES) if (r.re.test(q)) return { project: r.href, name: t(r.key) };
+    for (const r of SECTION_RULES) if (r.re.test(q)) return { section: r.id };
+    const a = fold(answer);
+    for (const r of PROJECT_RULES) if (r.re.test(a)) return { project: r.href, name: t(r.key) };
+    return null;
+  }
+  // the visitor explicitly asks to see something
+  const wantsShow = (question) =>
+    /\b(montre|montrez|affiche|voir|vois|ou est|ou sont|show|see|where|display|take me|go to|emmene|wrini|werini|fin kayn|fin l)\b|أرني|وريني|اعرض|أين|فين/.test(fold(question));
+  const sectionName = (id) => {
+    const link = document.querySelector(`.nav__link[href$="#${id}"]`);
+    return link ? link.textContent.trim() : id;
+  };
+
   function suggestActions(question, answer) {
     const q = fold(question);
     const all = q + " \n " + fold(answer);
     const out = [];
     const add = (a) => { if (out.length < 3 && !out.some((o) => o.id === a.id)) out.push(a); };
+
+    const target = showTarget(question, answer);
+    if (target) {
+      add({
+        id: "show",
+        label: t("chat.action_show", { name: target.name || sectionName(target.section) }),
+        show: target,
+      });
+    }
 
     if (/\bcv\b|curriculum|resume|سيرة/.test(all)) {
       add({ id: "cv", label: t("chat.action_cv"), href: LINKS.cv, download: true });
@@ -1132,7 +1277,11 @@
     const row = el("div", "chat-actions");
     actions.forEach((a) => {
       let node;
-      if (a.lead) {
+      if (a.show) {
+        node = el("button", "chat-action chat-action--show", a.label);
+        node.type = "button";
+        node.addEventListener("click", () => withAssistant((x) => x.show(a.show)));
+      } else if (a.lead) {
         node = el("button", "chat-action chat-action--primary", a.label);
         node.type = "button";
         node.addEventListener("click", () => openLeadForm());
@@ -1344,6 +1493,26 @@
     build();
     history = loadHistory();
 
+    // the robot's eyes follow the mouse (desktop only: phones stay light)
+    if (fine && !calm) {
+      const eyes = fab.querySelector(".chat-robot__eyes");
+      let raf = 0, px = 0, py = 0;
+      window.addEventListener("pointermove", (e) => {
+        px = e.clientX; py = e.clientY;
+        if (raf || !eyes) return;
+        raf = requestAnimationFrame(() => {
+          raf = 0;
+          const r = fab.getBoundingClientRect();
+          const dx = px - (r.left + r.width / 2);
+          const dy = py - (r.top + r.height / 2);
+          const d = Math.hypot(dx, dy) || 1;
+          const k = Math.min(1, d / 260);
+          eyes.style.setProperty("--ex", ((dx / d) * 3 * k).toFixed(2) + "px");
+          eyes.style.setProperty("--ey", ((dy / d) * 2.4 * k).toFixed(2) + "px");
+        });
+      }, { passive: true });
+    }
+
     if (!isOpen) {
       badge.hidden = history.length === 0;
     }
@@ -1362,6 +1531,12 @@
       }
     });
 
+    // index.html#tour (from a project page or a shared link) starts the tour
+    if (location.hash === "#tour") {
+      window.history.replaceState(null, "", location.pathname + location.search);
+      setTimeout(() => withAssistant((a) => a.tour.start()), 900);
+    }
+
     // Verifie la disponibilite de l'API sans attendre l'ouverture
     checkHealth();
   }
@@ -1379,6 +1554,10 @@
     ask,
     open: () => toggle(true),
     close: () => toggle(false),
+    lead: () => openLeadForm(),
+    setState,
+    loadAssistant,
+    isOpen: () => isOpen,
     get history() { return history; },
   };
 })();

@@ -30,6 +30,7 @@
         cv: "télécharger mon CV",
         "lang <fr|en|ar>": "changer de langue",
         "ask <question>": "poser une question à l'IA, ici",
+        tour: "visite guidée, commentée par l'IA",
         chat: "ouvrir le chat IA",
         hire: "pourquoi me recruter",
         warp: "vitesse lumière",
@@ -80,6 +81,7 @@
         cv: "download my resume",
         "lang <fr|en|ar>": "switch language",
         "ask <question>": "ask the AI, right here",
+        tour: "guided tour, narrated by the AI",
         chat: "open the AI chat",
         hire: "why hire me",
         warp: "light speed",
@@ -130,6 +132,7 @@
         cv: "تحميل سيرتي الذاتية",
         "lang <fr|en|ar>": "تغيير اللغة",
         "ask <question>": "اسأل الذكاء الاصطناعي هنا",
+        tour: "جولة موجهة يرويها المساعد",
         chat: "فتح الدردشة الذكية",
         hire: "لماذا توظفني",
         warp: "سرعة الضوء",
@@ -345,6 +348,11 @@
       await wait(500);
       close(false);
       if (window.portfolioChat) window.portfolioChat.open();
+    },
+    async tour() {
+      close(false);
+      const c = window.portfolioChat;
+      if (c && c.loadAssistant) c.loadAssistant().then((a) => a.tour.start()).catch(() => {});
     },
     async ask(...words) {
       const q = words.join(" ").trim();
