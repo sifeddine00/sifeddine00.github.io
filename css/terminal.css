@@ -13,7 +13,7 @@
 .term__backdrop {
   position: absolute;
   inset: 0;
-  background: rgba(5, 4, 14, 0.55);
+  background: rgba(11, 17, 32, 0.55);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
   opacity: 0;
@@ -27,19 +27,19 @@
   width: min(760px, 100%);
   height: min(500px, 78vh);
   overflow: hidden;
-  border: 1px solid rgba(167, 155, 255, 0.28);
+  border: 1px solid rgba(147, 197, 253, 0.28);
   border-radius: 14px;
   background:
-    radial-gradient(ellipse 80% 60% at 100% 0%, rgba(124, 108, 255, 0.14), transparent 60%),
-    rgba(9, 8, 22, 0.9);
+    radial-gradient(ellipse 80% 60% at 100% 0%, rgba(59, 130, 246, 0.14), transparent 60%),
+    rgba(11, 17, 32, 0.9);
   box-shadow:
-    0 0 0 1px rgba(124, 108, 255, 0.08),
+    0 0 0 1px rgba(59, 130, 246, 0.08),
     0 40px 120px -20px rgba(0, 0, 0, 0.8),
-    0 0 80px -10px rgba(124, 108, 255, 0.35);
+    0 0 80px -10px rgba(59, 130, 246, 0.35);
   font-family: var(--font-mono, "JetBrains Mono", ui-monospace, monospace);
   font-size: 0.82rem;
   line-height: 1.55;
-  color: #d9d6f2;
+  color: #d5dbe6;
   text-align: left;
   opacity: 0;
   transform: translateY(12px) scale(0.96);
@@ -55,7 +55,7 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(to bottom, transparent, rgba(167, 155, 255, 0.12) 50%, transparent);
+  background: linear-gradient(to bottom, transparent, rgba(147, 197, 253, 0.12) 50%, transparent);
   background-size: 100% 30%;
   background-repeat: no-repeat;
   transform: translateY(-40%);
@@ -79,14 +79,14 @@
 .term__dots i { width: 11px; height: 11px; border-radius: 50%; background: #ff5f57; }
 .term__dots i:nth-child(2) { background: #febc2e; }
 .term__dots i:nth-child(3) { background: #28c840; }
-.term__name { flex: 1; text-align: center; font-size: 0.72rem; color: #8f8ea8; letter-spacing: 0.04em; }
+.term__name { flex: 1; text-align: center; font-size: 0.72rem; color: #8a96ad; letter-spacing: 0.04em; }
 .term__close {
   display: grid;
   place-items: center;
   width: 28px;
   height: 28px;
   border-radius: 6px;
-  color: #8f8ea8;
+  color: #8a96ad;
   transition: color 0.2s, background 0.2s;
 }
 .term__close:hover,
@@ -97,16 +97,16 @@
   overflow-y: auto;
   padding: 0.9rem 1.1rem 1rem;
   scrollbar-width: thin;
-  scrollbar-color: rgba(167, 155, 255, 0.3) transparent;
+  scrollbar-color: rgba(147, 197, 253, 0.3) transparent;
   cursor: text;
 }
 
 .term__row { white-space: pre-wrap; word-break: break-word; min-height: 1.55em; unicode-bidi: plaintext; text-align: start; }
 
 .term__line { display: flex; align-items: center; gap: 0.6rem; }
-.term__prompt { flex: none; color: #d9d6f2; }
+.term__prompt { flex: none; color: #d5dbe6; }
 .term__prompt b, .t-cmd { color: #7ee0b5; font-weight: 700; }
-.term__prompt i, .t-accent { color: #b2a8ff; font-style: normal; }
+.term__prompt i, .t-accent { color: #93c5fd; font-style: normal; }
 .term__input {
   flex: 1;
   min-width: 0;
@@ -116,7 +116,7 @@
   background: transparent;
   font: inherit;
   color: #fff;
-  caret-color: #b2a8ff;
+  caret-color: #93c5fd;
   caret-shape: block;
 }
 .term__input:disabled { opacity: 0.4; }
@@ -125,15 +125,11 @@
   font-weight: 700;
   line-height: 1.25;
   min-height: 0;
-  background: linear-gradient(90deg, #b2a8ff, #7c6cff 45%, #7ee0b5);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  text-shadow: 0 0 24px rgba(124, 108, 255, 0.35);
+  color: #93c5fd;
 }
 .t-title { color: #fff; font-weight: 700; }
-.t-dim { color: #8f8ea8; }
-.t-key { color: #b2a8ff; }
+.t-dim { color: #8a96ad; }
+.t-key { color: #93c5fd; }
 .t-link { color: #7ee0b5; text-decoration: underline; text-underline-offset: 3px; }
 .t-ok { color: #7ee0b5; }
 .t-err { color: #ff8a8a; }
@@ -144,8 +140,8 @@
 .t-ai {
   margin: 0.2rem 0 0.1rem;
   padding-inline-start: 0.8rem;
-  border-inline-start: 2px solid rgba(124, 108, 255, 0.55);
-  color: #ece9ff;
+  border-inline-start: 2px solid rgba(59, 130, 246, 0.55);
+  color: #dbeafe;
 }
 .t-caret {
   display: inline-block;
@@ -153,7 +149,7 @@
   height: 1.05em;
   margin-inline-start: 1px;
   vertical-align: text-bottom;
-  background: #b2a8ff;
+  background: #93c5fd;
   animation: tCaret 0.9s steps(1) infinite;
 }
 @keyframes tCaret { 50% { opacity: 0; } }

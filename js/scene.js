@@ -87,12 +87,12 @@ function glyphTexture() {
     g.textAlign = "center";
     g.textBaseline = "middle";
     g.font = "700 190px 'JetBrains Mono', ui-monospace, monospace";
-    g.shadowColor = "rgba(124,108,255,1)";
+    g.shadowColor = "rgba(59,130,246,1)";
     g.shadowBlur = 40;
-    g.fillStyle = "#8f82ff";
+    g.fillStyle = "#82b2ff";
     g.fillText("</>", size / 2, size / 2 + 6);
     g.shadowBlur = 14;
-    g.fillStyle = "#b9b0ff";
+    g.fillStyle = "#b0ceff";
     g.fillText("</>", size / 2, size / 2 + 6);
   };
   draw();
@@ -141,14 +141,14 @@ async function start() {
   camera.position.copy(camBase);
 
   /* lights */
-  scene.add(new THREE.AmbientLight(0x2a2650, 0.35));
-  const rim = new THREE.DirectionalLight(0x7c6cff, 4.2);
+  scene.add(new THREE.AmbientLight(0x263650, 0.35));
+  const rim = new THREE.DirectionalLight(0x3b82f6, 4.2);
   rim.position.set(6, 4, -7);
   scene.add(rim);
-  const key = new THREE.DirectionalLight(0xc8ccff, 0.6);
+  const key = new THREE.DirectionalLight(0xbfdbfe, 0.6);
   key.position.set(-6, 7, 8);
   scene.add(key);
-  const under = new THREE.DirectionalLight(0x5b4bf0, 0.5);
+  const under = new THREE.DirectionalLight(0x4b8af0, 0.5);
   under.position.set(0, -3, 4);
   scene.add(under);
 
@@ -215,7 +215,7 @@ async function start() {
 
   const halo = new THREE.Sprite(
     new THREE.SpriteMaterial({
-      map: radialTexture("rgba(124,108,255,0.55)"),
+      map: radialTexture("rgba(59,130,246,0.55)"),
       blending: THREE.AdditiveBlending,
       depthWrite: false,
       transparent: true,
@@ -226,7 +226,7 @@ async function start() {
   halo.renderOrder = 0;
   hero.add(halo);
 
-  const sphereLight = new THREE.PointLight(0x7c6cff, 30, 12, 1.8);
+  const sphereLight = new THREE.PointLight(0x3b82f6, 30, 12, 1.8);
   hero.add(sphereLight);
 
   const ringTilt = new THREE.Group();
@@ -235,7 +235,7 @@ async function start() {
 
   const ringMat = (opacity) =>
     new THREE.MeshBasicMaterial({
-      color: 0xa79bff,
+      color: 0x93c5fd,
       transparent: true,
       opacity,
       blending: THREE.AdditiveBlending,
@@ -252,7 +252,7 @@ async function start() {
 
   const spark = new THREE.Sprite(
     new THREE.SpriteMaterial({
-      map: radialTexture("rgba(225,220,255,1)", "rgba(124,108,255,0)", 128),
+      map: radialTexture("rgba(219,234,254,1)", "rgba(59,130,246,0)", 128),
       blending: THREE.AdditiveBlending,
       depthWrite: false,
       transparent: true,
@@ -344,7 +344,7 @@ async function start() {
   const floorGlow = new THREE.Mesh(
     new THREE.PlaneGeometry(14, 9),
     new THREE.MeshBasicMaterial({
-      map: radialTexture("rgba(124,108,255,0.6)"),
+      map: radialTexture("rgba(59,130,246,0.6)"),
       transparent: true,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
@@ -423,11 +423,11 @@ async function start() {
   const tanHalf = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
   const view = { w: 1, h: 1, px: 0.01 }; // px = world units per CSS pixel at ST_DEPTH
 
-  const dotTex = radialTexture("rgba(232,228,255,1)", "rgba(124,108,255,0)", 64);
-  const haloTex = radialTexture("rgba(124,108,255,0.5)");
+  const dotTex = radialTexture("rgba(224,236,255,1)", "rgba(59,130,246,0)", 64);
+  const haloTex = radialTexture("rgba(59,130,246,0.5)");
   const noFog = (m) => { m.fog = false; m.toneMapped = false; return m; };
   const lineMat = (opacity) => new THREE.LineBasicMaterial({
-    color: 0xa79bff, transparent: true, opacity, blending: THREE.AdditiveBlending,
+    color: 0x93c5fd, transparent: true, opacity, blending: THREE.AdditiveBlending,
     depthWrite: false, fog: false, toneMapped: false,
   });
   const spriteMat = (map, opacity = 1) => new THREE.SpriteMaterial({
@@ -568,7 +568,7 @@ async function start() {
     helix.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(rungs), fade(lineMat(0.12), 0.12)));
     helix.add(new THREE.Points(new THREE.BufferGeometry().setFromPoints(beads), fade(pointsMat(0.09), 0.7)));
 
-    const nodeTex = radialTexture("rgba(200,192,255,1)", "rgba(124,108,255,0)", 128);
+    const nodeTex = radialTexture("rgba(191,219,254,1)", "rgba(59,130,246,0)", 128);
     const nodes = rows.map(() => {
       const sp = new THREE.Sprite(spriteMat(nodeTex, 0));
       g.add(sp);
@@ -1083,8 +1083,8 @@ function boot() {
   import(THREE_URL)
     .then((mod) => {
       THREE = mod;
-      ACCENT = new THREE.Color("#7c6cff");
-      BG = new THREE.Color("#05060c");
+      ACCENT = new THREE.Color("#3b82f6");
+      BG = new THREE.Color("#0b1120");
       return start();
     })
     .catch((err) => {

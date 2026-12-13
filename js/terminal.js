@@ -478,7 +478,7 @@
           ctx.font = `${fs}px "JetBrains Mono", monospace`;
           for (let i = 0; i < cols; i++) {
             const y = drops[i] * fs;
-            ctx.fillStyle = Math.random() < 0.08 ? "#ffffff" : "#a79bff";
+            ctx.fillStyle = Math.random() < 0.08 ? "#ffffff" : "#93c5fd";
             ctx.fillText(chars[(Math.random() * chars.length) | 0], i * fs, y);
             if (y > r.height && Math.random() > 0.96) drops[i] = 0;
             drops[i] += 1;

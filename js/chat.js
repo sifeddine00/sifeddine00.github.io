@@ -92,7 +92,7 @@
   // Assistant extras: voice, guided tour, page spotlight (js/assistant.js).
   // Loaded on first use only, so the page pays nothing up front.
   // ---------------------------------------------------------------------
-  const ASSISTANT_V = "5.6.0";
+  const ASSISTANT_V = "5.8.0";
   let assistantLoad = null;
   function loadAssistant() {
     if (window.portfolioAssistant) return Promise.resolve(window.portfolioAssistant);
@@ -418,12 +418,12 @@
     const arm = el("div", "chat-robot__arm");
     arm.innerHTML = `
       <svg viewBox="0 0 28 34" class="chat-robot__arm-svg" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <circle cx="8" cy="8" r="4" fill="#4a3cc8" stroke="#7c6cff" stroke-width="1.5"/>
-        <path d="M9 10 C14 14 18 16 22 12" stroke="#7c6cff" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="8" cy="8" r="4" fill="#1e40af" stroke="#3b82f6" stroke-width="1.5"/>
+        <path d="M9 10 C14 14 18 16 22 12" stroke="#3b82f6" stroke-width="2.5" stroke-linecap="round"/>
         <g class="chat-robot__hand">
-          <ellipse cx="23" cy="11" rx="4" ry="5" fill="#3b2f9e" stroke="#a99fff" stroke-width="1.5" transform="rotate(-15 23 11)"/>
-          <path d="M21 7 L24 5 M24 7 L27 6 M24 9 L28 9" stroke="#a99fff" stroke-width="1.2" stroke-linecap="round"/>
-          <circle cx="23" cy="11" r="1.5" fill="#cdc6ff"/>
+          <ellipse cx="23" cy="11" rx="4" ry="5" fill="#1e3a8a" stroke="#93c5fd" stroke-width="1.5" transform="rotate(-15 23 11)"/>
+          <path d="M21 7 L24 5 M24 7 L27 6 M24 9 L28 9" stroke="#93c5fd" stroke-width="1.2" stroke-linecap="round"/>
+          <circle cx="23" cy="11" r="1.5" fill="#bfdbfe"/>
         </g>
       </svg>
     `;
@@ -1584,6 +1584,13 @@
     build();
     history = loadHistory();
 
+    // the detailed robot is drawn once the page has loaded: painting it
+    // during the first frames was the main cost of the page start
+    const showRobot = () => fab.classList.add("is-ready");
+    const robotLater = () => (window.requestIdleCallback || setTimeout)(showRobot, { timeout: 2500 });
+    if (document.readyState === "complete") setTimeout(robotLater, 1200);
+    else window.addEventListener("load", () => setTimeout(robotLater, 1200), { once: true });
+
     // the robot's eyes follow the mouse (desktop only: phones stay light)
     if (fine && !calm) {
       const eyes = fab.querySelector(".chat-robot__eyes");
@@ -1632,8 +1639,11 @@
     // "Visite guidée" buttons in the page (hero)
     document.querySelectorAll("[data-tour]").forEach((b) => b.addEventListener("click", startTour));
 
-    // Verifie la disponibilite de l'API sans attendre l'ouverture
-    checkHealth();
+    // Verifie la disponibilite de l'API, mais apres le chargement (l'ouverture
+    // du chat la verifie de toute facon) : rien ne passe avant la page
+    const later = () => (window.requestIdleCallback || setTimeout)(() => { if (online === null) checkHealth(); }, { timeout: 4000 });
+    if (document.readyState === "complete") setTimeout(later, 3000);
+    else window.addEventListener("load", () => setTimeout(later, 3000), { once: true });
   }
 
   if (document.readyState === "loading") {

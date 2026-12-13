@@ -52,7 +52,7 @@
   /* ========== TERMINAL ==========
      Ctrl/Cmd+K, the ` key or a [data-terminal] button opens a developer
      terminal. Its files load on first use only, so the page pays nothing. */
-  const TERM_V = "5.3.0";
+  const TERM_V = "5.7.0";
   let termLoad = null;
   const loadTerminal = () => termLoad || (termLoad = new Promise((resolve, reject) => {
     const css = document.createElement("link");
@@ -126,6 +126,15 @@
       });
     }, { threshold: 0, rootMargin: "0px 0px -8% 0px" });
     revealEls.forEach((el) => io.observe(el));
+  }
+
+  /* ========== PAUSE OFF-SCREEN LOOPS ========== */
+  // endless animations (marquee, scroll cue) stop when they are not visible
+  if ("IntersectionObserver" in window) {
+    const loopIo = new IntersectionObserver((entries) => {
+      entries.forEach((e) => e.target.classList.toggle("is-offscreen", !e.isIntersecting));
+    });
+    document.querySelectorAll(".marquee, .hero").forEach((el) => loopIo.observe(el));
   }
 
   /* ========== COUNT-UP ========== */

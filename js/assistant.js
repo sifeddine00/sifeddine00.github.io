@@ -135,18 +135,27 @@
   // scrolls so the element sits in the free part of the screen; resolves once still
   async function scrollToEl(el, bottomGap = 0) {
     const navH = (document.getElementById("nav") || { offsetHeight: 70 }).offsetHeight;
-    const r = rectOf(el);
-    const room = window.innerHeight - navH - bottomGap;
-    const top = r.height < room * 0.9
-      ? r.top + window.scrollY - navH - (room - r.height) / 2
-      : r.top + window.scrollY - navH - 16;
-    window.scrollTo({ top: Math.max(0, top), behavior: reduced ? "auto" : "smooth" });
-    // wait until the page stops moving
-    let last = -1, still = 0;
-    for (let i = 0; i < 60; i++) {
-      await wait(50);
-      if (Math.abs(window.scrollY - last) < 1) { if (++still >= 3) break; } else still = 0;
-      last = window.scrollY;
+    const goal = () => {
+      const r = rectOf(el);
+      const room = window.innerHeight - navH - bottomGap;
+      const top = r.height < room * 0.9
+        ? r.top + window.scrollY - navH - (room - r.height) / 2
+        : r.top + window.scrollY - navH - 16;
+      return Math.max(0, Math.min(top, document.documentElement.scrollHeight - window.innerHeight));
+    };
+    // sections off screen are only rendered when near (content-visibility),
+    // so their real height can move the target: settle, then correct once
+    for (let pass = 0; pass < 3; pass++) {
+      const top = goal();
+      if (pass > 0 && Math.abs(top - window.scrollY) < 12) break;
+      window.scrollTo({ top, behavior: reduced || pass > 0 ? "auto" : "smooth" });
+      // wait until the page stops moving
+      let last = -1, still = 0;
+      for (let i = 0; i < 60; i++) {
+        await wait(50);
+        if (Math.abs(window.scrollY - last) < 1) { if (++still >= 3) break; } else still = 0;
+        last = window.scrollY;
+      }
     }
   }
 
