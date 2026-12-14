@@ -143,7 +143,7 @@ body::before {
   opacity: 0.05;
   /* a tiny pre-made noise tile (an SVG turbulence filter was computed on load
      over a layer four times the screen) */
-  background: url("../assets/img/grain.png") repeat;
+  background: url("../assets/img/grain.png?v=5.8.1") repeat;
   background-size: 128px 128px;
 }
 
