@@ -125,7 +125,7 @@ body::before {
   opacity: 0.05;
   /* a tiny pre-made noise tile (an SVG turbulence filter was computed on load
      over a layer four times the screen) */
-  background: url("../assets/img/grain.png?v=5.9.0") repeat;
+  background: url("../assets/img/grain.png?v=5.10.0") repeat;
   background-size: 128px 128px;
 }
 
@@ -1590,3 +1590,66 @@ html[dir="rtl"] .case__next-arrow svg, html[dir="rtl"] .case__cta .icon-arrow { 
 }
 @keyframes tourPing { 0% { transform: scale(0.85); opacity: 1; } 70%, 100% { transform: scale(1.35); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .hero__tour-play::after { animation: none; } }
+
+/* ---------- Git line: scroll progress as a Git graph (js/site.js) ---------- */
+.gitline { position: fixed; z-index: 90; inset-inline-start: 0; top: var(--nav-h); bottom: 0; width: 2px; pointer-events: none; }
+.gitline__bar { position: absolute; inset: 0; background: var(--accent); transform: scaleY(0); transform-origin: top; will-change: transform; transition: transform 0.16s linear; }
+.gitline svg, .gitline__lit, .gitline__commit { display: none; }
+@media print { .gitline { display: none; } }
+
+/* the graph needs an empty margin beside the content */
+@media (min-width: 1360px) and (min-height: 560px) {
+  .gitline { inset-inline-start: 10px; top: calc(50% + var(--nav-h) / 2); bottom: auto; width: 42px; transform: translateY(-50%); }
+  .gitline__bar { display: none; }
+  .gitline svg { display: block; }
+  .gitline__lit { position: absolute; inset: 0; display: block; overflow: hidden; will-change: transform; transition: transform 0.16s linear; }
+  .gitline__lit svg { will-change: transform; transition: transform 0.16s linear; }
+  html[dir="rtl"] .gitline path { transform: translateX(42px) scaleX(-1); }
+  .gitline path { fill: none; stroke: #2b5d50; stroke-width: 2; stroke-linecap: round; }
+  .gitline__lit path { stroke: var(--accent); }
+  .gitline__lit path:first-child { stroke: var(--success); }
+
+  .gitline__commit {
+    position: absolute;
+    top: calc(var(--y) - 13px);
+    inset-inline-start: calc(var(--x) - 13px);
+    display: block;
+    width: 26px;
+    height: 26px;
+    pointer-events: auto;
+  }
+  .gitline__commit::before {
+    content: "";
+    position: absolute;
+    inset: 7px;
+    border: 2px solid #4a7d6f;
+    border-radius: 50%;
+    background: var(--bg);
+    transition: background 0.25s, border-color 0.25s, transform 0.25s, box-shadow 0.25s;
+  }
+  .gitline__commit--project::before { inset: 8px; }
+  .gitline__commit.is-done::before { background: var(--accent); border-color: var(--accent); }
+  .gitline__commit--project.is-done::before { background: var(--success); border-color: var(--success); }
+  .gitline__commit.is-head::before { box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--accent); }
+  .gitline__commit:hover::before { transform: scale(1.25); }
+
+  .gitline__commit span {
+    position: absolute;
+    top: 50%;
+    inset-inline-start: calc(100% + 6px);
+    padding: 0.4rem 0.7rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--text);
+    font-size: 0.85rem;
+    line-height: 1.2;
+    white-space: nowrap;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-50%);
+    transition: opacity 0.2s, visibility 0.2s;
+  }
+  .gitline__commit:hover { z-index: 1; }
+  .gitline__commit:hover span { opacity: 1; visibility: visible; }
+}

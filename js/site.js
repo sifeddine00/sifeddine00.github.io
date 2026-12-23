@@ -52,7 +52,7 @@
   /* ========== TERMINAL ==========
      Ctrl/Cmd+K, the ` key or a [data-terminal] button opens a developer
      terminal. Its files load on first use only, so the page pays nothing. */
-  const TERM_V = "5.9.0";
+  const TERM_V = "5.10.0";
   let termLoad = null;
   const loadTerminal = () => termLoad || (termLoad = new Promise((resolve, reject) => {
     const css = document.createElement("link");
@@ -111,6 +111,84 @@
   };
   window.addEventListener("scroll", setActive, { passive: true });
   setActive();
+
+  /* ========== GIT LINE ==========
+     Scroll progress drawn as a Git graph: one commit per section, and a
+     branch with one commit per project. It repeats the menu and the project
+     cards for the mouse only, so it is hidden from keyboard and screen readers. */
+  const cards = [...document.querySelectorAll(".project")];
+  if (sections.length && cards.length) {
+    const GAP = 54, STEP = 26, TOP = 12, X = 12, BX = 30;
+    const forkAt = sections.findIndex((s) => s.id === "projects");
+    const ys = [];
+    sections.forEach((_, i) => ys.push(i ? ys[i - 1] + (i - 1 === forkAt ? STEP * (cards.length + 1) : GAP) : TOP));
+    const y0 = ys[forkAt], y1 = ys[forkAt + 1], end = ys[ys.length - 1];
+    const trunk = `M${X} ${TOP}V${end}`;
+    const branch = `M${X} ${y0}C${X} ${y0 + 14} ${BX} ${y0 + 8} ${BX} ${y0 + STEP}V${y1 - STEP}C${BX} ${y1 - 8} ${X} ${y1 - 14} ${X} ${y1}`;
+    const graph = `<svg width="42" height="${end + TOP}"><path d="${branch}"/><path d="${trunk}"/></svg>`;
+
+    const line = document.createElement("div");
+    line.className = "gitline";
+    line.setAttribute("aria-hidden", "true");
+    // the lit copy is painted once and uncovered by a sliding window: moving it
+    // costs no repaint while scrolling
+    line.innerHTML = `<i class="gitline__bar"></i>${graph}<div class="gitline__lit">${graph}</div>`;
+    const bar = line.firstChild;
+    const lit = line.lastChild;
+    const litGraph = lit.firstChild;
+    const commit = (cls, x, y, href) => {
+      const a = document.createElement("a");
+      a.className = "gitline__commit " + cls;
+      a.href = href;
+      a.tabIndex = -1;
+      a.style.cssText = `--x:${x}px;--y:${y}px`;
+      a.append(document.createElement("span"));
+      line.append(a);
+      return a;
+    };
+    const dots = sections.map((s, i) => commit("", X, ys[i], "#" + s.id));
+    const twigs = cards.map((c, i) => commit("gitline__commit--project", BX, y0 + STEP * (i + 1), c.querySelector("a[href]").getAttribute("href")));
+    const label = () => {
+      dots.forEach((d, i) => { d.firstChild.textContent = links[i].textContent; });
+      twigs.forEach((d, i) => { d.firstChild.textContent = cards[i].querySelector(".project__title").textContent; });
+    };
+    label();
+    window.addEventListener("langchange", label);
+    document.body.append(line);
+
+    let stops = [];
+    let queued = false;
+    let shown = "";
+    const clamp = (v) => Math.min(Math.max(v, 0), 1);
+    const draw = () => {
+      queued = false;
+      const y = window.scrollY;
+      let at = 0;
+      stops.forEach((v, i) => { if (y >= v - 1) at = i; });
+      const next = at + 1 < stops.length ? clamp((y - stops[at]) / (stops[at + 1] - stops[at] || 1)) : 0;
+      const len = ys[at] + (at + 1 < ys.length ? next * (ys[at + 1] - ys[at]) : 0);
+      const covered = end + TOP - len;
+      bar.style.transform = `scaleY(${(len - TOP) / (end - TOP)})`;
+      lit.style.transform = `translateY(${-covered}px)`;
+      litGraph.style.transform = `translateY(${covered}px)`;
+      const merged = twigs.filter((_, i) => len >= y0 + STEP * (i + 1)).length;
+      if (shown === `${at} ${merged}`) return;
+      shown = `${at} ${merged}`;
+      dots.forEach((d, i) => { d.classList.toggle("is-done", i <= at); d.classList.toggle("is-head", i === at); });
+      twigs.forEach((d, i) => d.classList.toggle("is-done", i < merged));
+    };
+    // a few updates per second are enough: a CSS transition fills the gaps on the GPU
+    const queue = () => { if (!queued) { queued = true; setTimeout(draw, 80); } };
+    // same trigger height as the menu; the last commit is reached at the bottom at the latest
+    const measureStops = () => {
+      const max = root.scrollHeight - window.innerHeight;
+      stops = sections.map((s, i) => (i ? Math.min(s.offsetTop - window.innerHeight * 0.35, max) : 0));
+      queue();
+    };
+    window.addEventListener("scroll", queue, { passive: true });
+    window.addEventListener("resize", measureStops);
+    new ResizeObserver(measureStops).observe(document.body);
+  }
 
   /* ========== REVEAL ========== */
   const revealEls = document.querySelectorAll("[data-reveal]");

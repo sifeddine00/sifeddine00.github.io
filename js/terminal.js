@@ -33,7 +33,6 @@
         tour: "visite guidée, commentée par l'IA",
         chat: "ouvrir le chat IA",
         hire: "pourquoi me recruter",
-        warp: "vitesse lumière",
         matrix: "…",
         clear: "effacer l'écran",
         exit: "fermer",
@@ -58,7 +57,6 @@
         "✓ Curieux, rigoureux, autonome — disponible",
       ],
       sudo: ["[sudo] mot de passe pour recruteur : ********", "Vérification des compétences…", "ACCÈS ACCORDÉ ✓ — Lançons votre projet."],
-      warp: "↳ passage en vitesse lumière… accrochez-vous.",
       matrix: "Réveille-toi…",
       reduced: "(animations réduites sur cet appareil)",
       location: "Localisation",
@@ -84,7 +82,6 @@
         tour: "guided tour, narrated by the AI",
         chat: "open the AI chat",
         hire: "why hire me",
-        warp: "light speed",
         matrix: "…",
         clear: "clear the screen",
         exit: "close",
@@ -109,7 +106,6 @@
         "✓ Curious, rigorous, autonomous — available now",
       ],
       sudo: ["[sudo] password for recruiter: ********", "Checking skills…", "ACCESS GRANTED ✓ — Let's build your project."],
-      warp: "↳ engaging light speed… hold on.",
       matrix: "Wake up…",
       reduced: "(reduced motion on this device)",
       location: "Location",
@@ -135,7 +131,6 @@
         tour: "جولة موجهة يرويها المساعد",
         chat: "فتح الدردشة الذكية",
         hire: "لماذا توظفني",
-        warp: "سرعة الضوء",
         matrix: "…",
         clear: "مسح الشاشة",
         exit: "إغلاق",
@@ -160,7 +155,6 @@
         "✓ فضولي، دقيق ومستقل — متاح الآن",
       ],
       sudo: ["[sudo] كلمة المرور للمُوظِّف: ********", "التحقق من المهارات…", "تم منح الوصول ✓ — لنبدأ مشروعك."],
-      warp: "↳ الانطلاق بسرعة الضوء… استعد.",
       matrix: "استيقظ…",
       reduced: "(الحركة مخفّضة على هذا الجهاز)",
       location: "الموقع",
@@ -419,15 +413,6 @@
       print(ok, "t-ok t-big");
       await wait(900);
       return goto("contact", 200);
-    },
-    async warp() {
-      print(S().warp, "t-accent");
-      if (reducedMotion) { print(S().reduced, "t-dim"); return; }
-      await wait(500);
-      close(false);
-      window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "smooth" });
-      await wait(1700);
-      window.scrollTo({ top: 0, behavior: "smooth" });
     },
     async matrix() {
       print(S().matrix, "t-ok");
