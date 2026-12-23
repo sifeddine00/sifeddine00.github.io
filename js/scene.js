@@ -17,6 +17,8 @@ const veil = document.querySelector(".scene-veil");
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const isSmall = () => window.innerWidth < 900;
 const lowPower = window.matchMedia("(pointer: coarse)").matches || (navigator.hardwareConcurrency || 8) <= 4;
+const saveData = !!(navigator.connection && navigator.connection.saveData);
+const allow3D = !reducedMotion && !saveData;
 
 
 /* ---------- small deterministic noise ---------- */
@@ -124,8 +126,8 @@ async function start() {
 
   // phones are 2-3x screens: 1x looked blurry. Start at 1.5x and let adapt()
   // go up to 2x when frames are fast, or down when they are slow.
-  const maxPR = Math.min(window.devicePixelRatio || 1, lowPower ? 2 : 1.5);
-  let pixelRatio = Math.min(maxPR, 1.5);
+  const maxPR = Math.min(window.devicePixelRatio || 1, lowPower ? 1 : 1.5);
+  let pixelRatio = Math.min(maxPR, lowPower ? 1 : 1.25);
   renderer.setPixelRatio(pixelRatio);
   renderer.setClearColor(BG, 1);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -299,8 +301,8 @@ async function start() {
     [-4.4, 3.6, -8, 0.7, [1, 0.9, 1.1]],
   ];
 
-  const rocks = rockDefs.map(([x, y, z, s, k], i) => {
-    const m = new THREE.Mesh(makeRock(i * 7.31 + 3, s > 0.5 ? 3 : 2), rockMat);
+  const rocks = (lowPower ? rockDefs.slice(0, 5) : rockDefs).map(([x, y, z, s, k], i) => {
+    const m = new THREE.Mesh(makeRock(i * 7.31 + 3, s > 0.5 && !lowPower ? 3 : 2), rockMat);
     m.position.set(x, y, z);
     m.scale.set(s * k[0], s * k[1], s * k[2]);
     m.rotation.set(rand() * 6, rand() * 6, rand() * 6);
@@ -318,8 +320,8 @@ async function start() {
   await yieldTask();
 
   /* ----- terrain ----- */
-  const segX = lowPower ? 100 : 120;
-  const segZ = lowPower ? 54 : 64;
+  const segX = lowPower ? 64 : 120;
+  const segZ = lowPower ? 36 : 64;
   const terrainGeo = new THREE.PlaneGeometry(90, 50, segX, segZ);
   terrainGeo.rotateX(-Math.PI / 2);
   const tp = terrainGeo.attributes.position;
@@ -358,7 +360,7 @@ async function start() {
   await yieldTask();
 
   /* ----- stars ----- */
-  const starCount = lowPower ? 1300 : 1800;
+  const starCount = lowPower ? 700 : 1800;
   const sPos = new Float32Array(starCount * 3);
   const sSize = new Float32Array(starCount);
   const sPhase = new Float32Array(starCount);
@@ -711,7 +713,7 @@ async function start() {
   }
 
   /* drifting dust for depth in every section (hidden in the hero) */
-  const dustCount = lowPower ? 140 : 260;
+  const dustCount = lowPower ? 70 : 260;
   const dPos = new Float32Array(dustCount * 3);
   const dSize = new Float32Array(dustCount);
   for (let i = 0; i < dustCount; i++) {
@@ -760,7 +762,7 @@ async function start() {
 
   /* warp: light streaks that rush past the camera when the page is scrolled
      fast (a flick, a nav jump). Invisible, and skipped, the rest of the time. */
-  const warpCount = lowPower ? 140 : 260;
+  const warpCount = lowPower ? 0 : 260;
   const wPos = new Float32Array(warpCount * 6);
   const wSeed = new Float32Array(warpCount * 2);
   for (let i = 0; i < warpCount; i++) {
@@ -1100,10 +1102,12 @@ const afterLoad = (fn) =>
 
 if (!canvas) {
   fail();
+} else if (!allow3D) {
+  // Respect reduced-motion/save-data: keep the static CSS background, skip WebGL.
+  fail();
 } else {
   const touch = window.matchMedia("(pointer: coarse)").matches;
   const events = ["pointerdown", "touchstart", "wheel", "scroll", "keydown"];
-  if (!touch) events.push("pointermove");
   const onFirst = () => {
     events.forEach((e) => window.removeEventListener(e, onFirst, true));
     boot();
@@ -1118,7 +1122,8 @@ if (!canvas) {
       l.href = THREE_URL;
       document.head.appendChild(l);
     }, 3000);
-    if (!touch) setTimeout(() => idle(boot, 2000), 6000);
+    // Desktop fallback: start when idle instead of on raw mousemove (avoids hitch).
+    if (!touch) setTimeout(() => idle(boot, 2500), 3500);
   });
 }
 })();

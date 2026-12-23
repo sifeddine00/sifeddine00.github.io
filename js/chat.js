@@ -92,7 +92,7 @@
   // Assistant extras: voice, guided tour, page spotlight (js/assistant.js).
   // Loaded on first use only, so the page pays nothing up front.
   // ---------------------------------------------------------------------
-  const ASSISTANT_V = "5.8.1";
+  const ASSISTANT_V = "5.8.2";
   let assistantLoad = null;
   function loadAssistant() {
     if (window.portfolioAssistant) return Promise.resolve(window.portfolioAssistant);
@@ -151,14 +151,23 @@
     invite = null;
     document.body.classList.remove("is-inviting");
     window.removeEventListener("resize", placeInvite);
+    window.removeEventListener("scroll", onInviteScroll);
     document.removeEventListener("keydown", onInviteKey);
     old.classList.remove("is-on");
     setTimeout(() => old.remove(), 300);
   }
+  // the invite sits over the contact form: never show it there
+  const contactInView = () => {
+    const form = document.getElementById("contactForm");
+    if (!form) return false;
+    const r = form.getBoundingClientRect();
+    return r.top < window.innerHeight && r.bottom > 0;
+  };
+  const onInviteScroll = () => { if (contactInView()) closeInvite(); };
   const onInviteKey = (e) => { if (e.key === "Escape") closeInvite(); };
 
   function showInvite() {
-    if (invite || isOpen || document.body.classList.contains("is-touring")) return;
+    if (invite || isOpen || contactInView() || document.body.classList.contains("is-touring")) return;
     try { localStorage.setItem(INVITE_KEY, "1"); } catch { /* ignore */ }
     invite = el("div", "ai-invite");
     invite.setAttribute("role", "dialog");
@@ -197,6 +206,7 @@
     document.body.classList.add("is-inviting");
     placeInvite();
     window.addEventListener("resize", placeInvite);
+    window.addEventListener("scroll", onInviteScroll, { passive: true });
     document.addEventListener("keydown", onInviteKey);
     requestAnimationFrame(() => { if (invite) invite.classList.add("is-on"); });
     inviteTimer = setTimeout(closeInvite, 25000);

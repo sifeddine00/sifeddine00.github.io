@@ -11,28 +11,30 @@
   <title>Sif-Eddine Laidi — Développeur Full Stack</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%2305060c'/><text x='50' y='68' font-family='Arial' font-weight='800' font-style='italic' font-size='52' text-anchor='middle' fill='%237c6cff'>SL</text></svg>">
 
+  <link rel="canonical" href="https://sifeddine-laidi.cv/">
+
   <!-- Open Graph -->
   <meta property="og:type" content="website">
   <meta property="og:title" content="Sif-Eddine Laidi — Développeur Full Stack">
   <meta property="og:description" content="Portfolio de Sif-Eddine Laidi, développeur full stack basé à Casablanca, Maroc. React, Spring Boot, Laravel.">
-  <meta property="og:image" content="assets/img/sif.png">
-  <meta property="og:url" content="https://sifeddine00.github.io/">
+  <meta property="og:image" content="https://sifeddine-laidi.cv/assets/img/og/sif.jpg">
+  <meta property="og:url" content="https://sifeddine-laidi.cv/">
   <meta property="og:site_name" content="Sif-Eddine Laidi Portfolio">
 
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Sif-Eddine Laidi — Développeur Full Stack">
   <meta name="twitter:description" content="Portfolio de Sif-Eddine Laidi, développeur full stack basé à Casablanca, Maroc.">
-  <meta name="twitter:image" content="assets/img/sif.png">
+  <meta name="twitter:image" content="https://sifeddine-laidi.cv/assets/img/og/sif.jpg">
 
   <!-- Fonts -->
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/inter-latin.woff2" crossorigin>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 
   <!-- Styles (the chat widget's CSS is not needed for the first paint) -->
-  <link rel="stylesheet" href="css/site.css?v=5.8.1">
-  <link rel="stylesheet" href="css/chat.css?v=5.8.1" media="print" onload="this.media='all'">
-  <noscript><link rel="stylesheet" href="css/chat.css?v=5.8.1"></noscript>
+  <link rel="stylesheet" href="css/site.css?v=5.8.2">
+  <link rel="stylesheet" href="css/chat.css?v=5.8.2" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="css/chat.css?v=5.8.2"></noscript>
 
   <!-- JSON-LD -->
   <script type="application/ld+json">
@@ -41,7 +43,7 @@
     "@type": "Person",
     "name": "Sif-Eddine Laidi",
     "jobTitle": "Développeur Full Stack",
-    "url": "https://sifeddine00.github.io/",
+    "url": "https://sifeddine-laidi.cv/",
     "email": "sifeddinelaidi@gmail.com",
     "address": {
       "@type": "PostalAddress",
@@ -121,7 +123,7 @@
           </div>
           <button type="button" class="hero__tour" data-tour data-intro="4">
             <span class="hero__tour-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg></span>
-            <span data-i18n="hero.tour">Visite guidée avec voix · 1 min</span>
+            <span data-i18n="hero.tour">Visite guidée avec voix · 2 min</span>
           </button>
         </div>
 
@@ -498,9 +500,24 @@
     </div>
   </footer>
 
-  <script src="js/i18n.js?v=5.8.1" defer></script>
-  <script src="js/site.js?v=5.8.1" defer></script>
-  <script src="js/chat.js?v=5.8.1" defer></script>
-  <script src="js/scene.js?v=5.8.1" defer></script>
+  <script src="js/i18n.js?v=5.8.2" defer></script>
+  <script src="js/site.js?v=5.8.2" defer></script>
+  <script>
+    (() => {
+      let loaded;
+      const load = () => {
+        if (loaded) return; loaded = true;
+        ["pointerdown","touchstart","keydown","wheel"].forEach(e => window.removeEventListener(e, load, true));
+        const s = document.createElement("script");
+        s.src = "js/chat.js?v=5.8.2";
+        s.defer = true;
+        document.head.appendChild(s);
+      };
+      ["pointerdown","touchstart","keydown","wheel"].forEach(e => window.addEventListener(e, load, { capture: true, passive: true, once: true }));
+      const idle = (fn) => "requestIdleCallback" in window ? requestIdleCallback(fn, { timeout: 3500 }) : setTimeout(fn, 1800);
+      if (document.readyState === "complete") idle(load); else window.addEventListener("load", () => idle(load), { once: true });
+    })();
+  </script>
+  <script src="js/scene.js?v=5.8.2" defer></script>
 </body>
 </html>

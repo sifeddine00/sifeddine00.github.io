@@ -2,7 +2,7 @@
 
 Portfolio statique multilingue (français / anglais / arabe) avec chatbot IA.
 
-- **Site** : https://sifeddine00.github.io/
+- **Site** : https://sifeddine-laidi.cv/
 - **Hébergement du site** : GitHub Pages (aucun serveur, aucun build)
 - **API du chatbot** : Cloudflare Workers
 - **Modèle** : Groq Cloud, `llama-3.1-8b-instant` (gratuit, ultra-rapide) ou Hugging Face `Qwen/Qwen3-4B-Instruct-2507`
