@@ -13,10 +13,11 @@ const THREE_URL = "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module
 let THREE, ACCENT, BG;
 
 const canvas = document.getElementById("scene");
-const veil = document.querySelector(".scene-veil");
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const isSmall = () => window.innerWidth < 900;
-const lowPower = window.matchMedia("(pointer: coarse)").matches || (navigator.hardwareConcurrency || 8) <= 4;
+// The scene is the same on every device: core count says nothing about the GPU,
+// so only the resolution adapts, from measured frame times (see adapt()).
+const isTouch = window.matchMedia("(pointer: coarse)").matches;
 const saveData = !!(navigator.connection && navigator.connection.saveData);
 const allow3D = !reducedMotion && !saveData;
 
@@ -89,12 +90,12 @@ function glyphTexture() {
     g.textAlign = "center";
     g.textBaseline = "middle";
     g.font = "700 190px 'JetBrains Mono', ui-monospace, monospace";
-    g.shadowColor = "rgba(59,130,246,1)";
+    g.shadowColor = "rgba(242,179,61,1)";
     g.shadowBlur = 40;
-    g.fillStyle = "#82b2ff";
+    g.fillStyle = "#ffc861";
     g.fillText("</>", size / 2, size / 2 + 6);
     g.shadowBlur = 14;
-    g.fillStyle = "#b0ceff";
+    g.fillStyle = "#ffe0a3";
     g.fillText("</>", size / 2, size / 2 + 6);
   };
   draw();
@@ -111,23 +112,26 @@ function glyphTexture() {
 /* ---------- build ---------- */
 
 // give the browser a turn between heavy build steps (short tasks, not one long one)
-const yieldTask = () => new Promise((r) => setTimeout(r, 0));
+const yieldTask = () => new Promise((r) => ("requestIdleCallback" in window ? requestIdleCallback(r, { timeout: 300 }) : setTimeout(r, 0)));
 
 async function start() {
   let renderer;
   try {
-    // MSAA is the single biggest cost here; dense screens don't need it
-    renderer = new THREE.WebGLRenderer({ canvas, antialias: !lowPower && (window.devicePixelRatio || 1) < 1.5, powerPreference: "high-performance" });
+    // MSAA is the biggest cost while scrolling on integrated GPUs; from 125%
+    // scaling up, the pixels are dense enough without it
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: (window.devicePixelRatio || 1) < 1.25, powerPreference: "high-performance" });
   } catch (e) {
     document.documentElement.classList.add("no-webgl");
     window.dispatchEvent(new CustomEvent("scene:ready", { detail: { ok: false } }));
     return;
   }
 
-  // phones are 2-3x screens: 1x looked blurry. Start at 1.5x and let adapt()
-  // go up to 2x when frames are fast, or down when they are slow.
-  const maxPR = Math.min(window.devicePixelRatio || 1, lowPower ? 1 : 1.5);
-  let pixelRatio = Math.min(maxPR, lowPower ? 1 : 1.25);
+  // phones are 2-3x screens: 1x looks blurry. Start at 1.5x at most; adapt()
+  // goes up to 2x on phones with fast frames, or down when they are slow.
+  const dpr = window.devicePixelRatio || 1;
+  let maxPR = Math.min(dpr, isTouch ? 2 : 1.5);
+  const minPR = Math.min(dpr, 1);
+  let pixelRatio = Math.min(maxPR, 1.5);
   renderer.setPixelRatio(pixelRatio);
   renderer.setClearColor(BG, 1);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -143,14 +147,14 @@ async function start() {
   camera.position.copy(camBase);
 
   /* lights */
-  scene.add(new THREE.AmbientLight(0x263650, 0.35));
-  const rim = new THREE.DirectionalLight(0x3b82f6, 4.2);
+  scene.add(new THREE.AmbientLight(0x24564a, 0.35));
+  const rim = new THREE.DirectionalLight(0xffe0b0, 3.6);
   rim.position.set(6, 4, -7);
   scene.add(rim);
-  const key = new THREE.DirectionalLight(0xbfdbfe, 0.6);
+  const key = new THREE.DirectionalLight(0xffe9c2, 0.6);
   key.position.set(-6, 7, 8);
   scene.add(key);
-  const under = new THREE.DirectionalLight(0x4b8af0, 0.5);
+  const under = new THREE.DirectionalLight(0x2fae8a, 0.5);
   under.position.set(0, -3, 4);
   scene.add(under);
 
@@ -180,19 +184,19 @@ async function start() {
         float fr = pow(1.0 - ndv, 2.4);
         float bottom = smoothstep(0.15, -0.95, n.y);
         float side = smoothstep(-0.2, 0.9, n.x);
-        vec3 col = vec3(0.006, 0.006, 0.018);
+        vec3 col = vec3(0.004, 0.016, 0.013);
         // inner volume: faint violet haze, stronger toward the lit bottom
         col += uColor * (0.035 + 0.12 * bottom) * (1.0 - fr) * (0.9 + 0.1 * sin(uTime * 1.3));
         // fresnel rim, mostly bottom-right like a back light wrapping the glass
         float wrap = clamp(0.15 + 1.25 * bottom + 0.55 * side, 0.0, 1.6);
         col += uColor * pow(fr, 1.35) * wrap * 0.85;
         float edge = smoothstep(0.86, 1.0, 1.0 - ndv);
-        col += mix(vec3(0.8, 0.78, 1.0), uColor, 0.35) * edge * (0.25 + 0.6 * bottom);
+        col += mix(vec3(1.0, 0.88, 0.66), uColor, 0.35) * edge * (0.25 + 0.6 * bottom);
         // glossy reflections: crisp key highlight + soft window sheen
         vec3 L = normalize(vec3(-0.5, 0.8, 0.5));
         float nh = max(dot(n, normalize(L + v)), 0.0);
         col += vec3(1.0) * pow(nh, 260.0) * 1.4;
-        col += vec3(0.55, 0.55, 0.8) * pow(nh, 18.0) * 0.06;
+        col += vec3(0.6, 0.75, 0.66) * pow(nh, 18.0) * 0.06;
         float a = clamp(0.93 + fr * 0.2, 0.0, 1.0);
         gl_FragColor = vec4(col * uOpacity, a * uOpacity);
       }`,
@@ -217,18 +221,18 @@ async function start() {
 
   const halo = new THREE.Sprite(
     new THREE.SpriteMaterial({
-      map: radialTexture("rgba(59,130,246,0.55)"),
+      map: radialTexture("rgba(242,179,61,0.55)"),
       blending: THREE.AdditiveBlending,
       depthWrite: false,
       transparent: true,
-      opacity: 0.55,
+      opacity: 0.3,
     })
   );
   halo.scale.setScalar(7.5);
   halo.renderOrder = 0;
   hero.add(halo);
 
-  const sphereLight = new THREE.PointLight(0x3b82f6, 30, 12, 1.8);
+  const sphereLight = new THREE.PointLight(0xf2b33d, 16, 12, 1.8);
   hero.add(sphereLight);
 
   const ringTilt = new THREE.Group();
@@ -237,7 +241,7 @@ async function start() {
 
   const ringMat = (opacity) =>
     new THREE.MeshBasicMaterial({
-      color: 0x93c5fd,
+      color: 0xffd98a,
       transparent: true,
       opacity,
       blending: THREE.AdditiveBlending,
@@ -254,7 +258,7 @@ async function start() {
 
   const spark = new THREE.Sprite(
     new THREE.SpriteMaterial({
-      map: radialTexture("rgba(219,234,254,1)", "rgba(59,130,246,0)", 128),
+      map: radialTexture("rgba(255,240,210,1)", "rgba(242,179,61,0)", 128),
       blending: THREE.AdditiveBlending,
       depthWrite: false,
       transparent: true,
@@ -268,7 +272,7 @@ async function start() {
 
   /* ----- rocks ----- */
   const rockMat = new THREE.MeshStandardMaterial({
-    color: 0x2a2748,
+    color: 0x1a5a50,
     roughness: 0.78,
     metalness: 0.18,
     flatShading: true,
@@ -301,8 +305,8 @@ async function start() {
     [-4.4, 3.6, -8, 0.7, [1, 0.9, 1.1]],
   ];
 
-  const rocks = (lowPower ? rockDefs.slice(0, 5) : rockDefs).map(([x, y, z, s, k], i) => {
-    const m = new THREE.Mesh(makeRock(i * 7.31 + 3, s > 0.5 && !lowPower ? 3 : 2), rockMat);
+  const rocks = rockDefs.map(([x, y, z, s, k], i) => {
+    const m = new THREE.Mesh(makeRock(i * 7.31 + 3, s > 0.5 ? 3 : 2), rockMat);
     m.position.set(x, y, z);
     m.scale.set(s * k[0], s * k[1], s * k[2]);
     m.rotation.set(rand() * 6, rand() * 6, rand() * 6);
@@ -320,8 +324,8 @@ async function start() {
   await yieldTask();
 
   /* ----- terrain ----- */
-  const segX = lowPower ? 64 : 120;
-  const segZ = lowPower ? 36 : 64;
+  const segX = 120;
+  const segZ = 64;
   const terrainGeo = new THREE.PlaneGeometry(90, 50, segX, segZ);
   terrainGeo.rotateX(-Math.PI / 2);
   const tp = terrainGeo.attributes.position;
@@ -338,7 +342,7 @@ async function start() {
   terrainGeo.computeVertexNormals();
   const terrain = new THREE.Mesh(
     terrainGeo,
-    new THREE.MeshStandardMaterial({ color: 0x0a0916, roughness: 0.9, metalness: 0.25, flatShading: true })
+    new THREE.MeshStandardMaterial({ color: 0x062e27, roughness: 0.9, metalness: 0.25, flatShading: true })
   );
   terrain.position.y = -3.35;
   scene.add(terrain);
@@ -346,7 +350,7 @@ async function start() {
   const floorGlow = new THREE.Mesh(
     new THREE.PlaneGeometry(14, 9),
     new THREE.MeshBasicMaterial({
-      map: radialTexture("rgba(59,130,246,0.6)"),
+      map: radialTexture("rgba(47,174,138,0.6)"),
       transparent: true,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
@@ -360,7 +364,7 @@ async function start() {
   await yieldTask();
 
   /* ----- stars ----- */
-  const starCount = lowPower ? 700 : 1800;
+  const starCount = 1800;
   const sPos = new Float32Array(starCount * 3);
   const sSize = new Float32Array(starCount);
   const sPhase = new Float32Array(starCount);
@@ -382,16 +386,16 @@ async function start() {
     transparent: true,
     depthWrite: false,
     blending: THREE.AdditiveBlending,
-    uniforms: { uTime: { value: 0 }, uPR: { value: renderer.getPixelRatio() }, uWarp: { value: 0 } },
+    uniforms: { uTime: { value: 0 }, uPR: { value: renderer.getPixelRatio() }, uWarp: { value: 0 }, uDim: { value: 1 } },
     vertexShader: /* glsl */ `
       attribute float aSize; attribute float aPhase;
-      uniform float uTime; uniform float uPR; uniform float uWarp;
+      uniform float uTime; uniform float uPR; uniform float uWarp; uniform float uDim;
       varying float vA; varying float vBig;
       void main() {
         vec4 mv = modelViewMatrix * vec4(position, 1.0);
         gl_Position = projectionMatrix * mv;
         gl_PointSize = aSize * uPR * (60.0 / -mv.z) * 1.6 * (1.0 + uWarp * 1.2);
-        vA = (0.45 + 0.55 * sin(uTime * (0.6 + fract(aPhase) * 1.4) + aPhase)) * (1.0 + uWarp * 0.8);
+        vA = (0.45 + 0.55 * sin(uTime * (0.6 + fract(aPhase) * 1.4) + aPhase)) * (1.0 + uWarp * 0.8) * uDim;
         vBig = step(2.5, aSize);
       }`,
     fragmentShader: /* glsl */ `
@@ -402,7 +406,7 @@ async function start() {
         float core = smoothstep(0.5, 0.0, d);
         float cross = vBig * (smoothstep(0.06, 0.0, abs(c.x)) + smoothstep(0.06, 0.0, abs(c.y))) * smoothstep(0.5, 0.1, d) * 0.6;
         float a = (pow(core, 2.2) + cross) * vA;
-        gl_FragColor = vec4(mix(vec3(0.78, 0.75, 1.0), vec3(1.0), core), a);
+        gl_FragColor = vec4(mix(vec3(1.0, 0.9, 0.7), vec3(1.0), core), a);
       }`,
   });
   const stars = new THREE.Points(starGeo, starMat);
@@ -425,11 +429,11 @@ async function start() {
   const tanHalf = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
   const view = { w: 1, h: 1, px: 0.01 }; // px = world units per CSS pixel at ST_DEPTH
 
-  const dotTex = radialTexture("rgba(224,236,255,1)", "rgba(59,130,246,0)", 64);
-  const haloTex = radialTexture("rgba(59,130,246,0.5)");
+  const dotTex = radialTexture("rgba(255,242,216,1)", "rgba(242,179,61,0)", 64);
+  const haloTex = radialTexture("rgba(242,179,61,0.5)");
   const noFog = (m) => { m.fog = false; m.toneMapped = false; return m; };
   const lineMat = (opacity) => new THREE.LineBasicMaterial({
-    color: 0x93c5fd, transparent: true, opacity, blending: THREE.AdditiveBlending,
+    color: 0xffd98a, transparent: true, opacity, blending: THREE.AdditiveBlending,
     depthWrite: false, fog: false, toneMapped: false,
   });
   const spriteMat = (map, opacity = 1) => new THREE.SpriteMaterial({
@@ -570,7 +574,7 @@ async function start() {
     helix.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(rungs), fade(lineMat(0.12), 0.12)));
     helix.add(new THREE.Points(new THREE.BufferGeometry().setFromPoints(beads), fade(pointsMat(0.09), 0.7)));
 
-    const nodeTex = radialTexture("rgba(191,219,254,1)", "rgba(59,130,246,0)", 128);
+    const nodeTex = radialTexture("rgba(255,226,166,1)", "rgba(242,179,61,0)", 128);
     const nodes = rows.map(() => {
       const sp = new THREE.Sprite(spriteMat(nodeTex, 0));
       g.add(sp);
@@ -682,6 +686,7 @@ async function start() {
   const remeasure = () => { clearTimeout(measureT); measureT = setTimeout(measure, 150); };
   if ("ResizeObserver" in window) new ResizeObserver(remeasure).observe(document.body);
 
+  let dim = 1;
   function updateStations(dt, t) {
     const k = Math.min(1, dt * 5);
     const sy = window.scrollY;
@@ -705,15 +710,15 @@ async function start() {
         -ST_DEPTH
       );
       for (const [m, base] of st.fades) {
-        if (m.uniforms) m.uniforms.uOpacity.value = base * st.p;
-        else m.opacity = base * st.p;
+        if (m.uniforms) m.uniforms.uOpacity.value = base * st.p * dim;
+        else m.opacity = base * st.p * dim;
       }
-      st.tick(Math.min(r.width, r.height) * view.px, r, easeOut(st.p), t, st.p);
+      st.tick(Math.min(r.width, r.height) * view.px, r, easeOut(st.p), t, st.p * dim);
     }
   }
 
   /* drifting dust for depth in every section (hidden in the hero) */
-  const dustCount = lowPower ? 70 : 260;
+  const dustCount = 260;
   const dPos = new Float32Array(dustCount * 3);
   const dSize = new Float32Array(dustCount);
   for (let i = 0; i < dustCount; i++) {
@@ -753,7 +758,7 @@ async function start() {
       varying float vA;
       void main() {
         float c = smoothstep(0.5, 0.0, length(gl_PointCoord - 0.5));
-        gl_FragColor = vec4(vec3(0.72, 0.68, 1.0), pow(c, 1.8) * vA * uFade * (1.0 + uWarp * 1.5));
+        gl_FragColor = vec4(vec3(1.0, 0.86, 0.6), pow(c, 1.8) * vA * uFade * (1.0 + uWarp * 1.5));
       }`,
   });
   const dust = new THREE.Points(dustGeo, dustMat);
@@ -762,7 +767,7 @@ async function start() {
 
   /* warp: light streaks that rush past the camera when the page is scrolled
      fast (a flick, a nav jump). Invisible, and skipped, the rest of the time. */
-  const warpCount = lowPower ? 0 : 260;
+  const warpCount = 260;
   const wPos = new Float32Array(warpCount * 6);
   const wSeed = new Float32Array(warpCount * 2);
   for (let i = 0; i < warpCount; i++) {
@@ -802,7 +807,7 @@ async function start() {
     fragmentShader: /* glsl */ `
       varying float vA; varying float vEnd;
       void main() {
-        vec3 c = mix(vec3(0.49, 0.42, 1.0), vec3(1.0), vEnd);
+        vec3 c = mix(vec3(0.95, 0.7, 0.24), vec3(1.0), vEnd);
         gl_FragColor = vec4(c, min(1.0, vA * 1.4 * (0.15 + 0.85 * vEnd)));
       }`,
   });
@@ -811,7 +816,6 @@ async function start() {
   warpLines.visible = false;
   warpLines.renderOrder = -1;
   rig.add(warpLines);
-  const warpVignette = document.querySelector(".warp-vignette");
 
   await yieldTask();
 
@@ -860,7 +864,9 @@ async function start() {
   let scrollP = 0;
   const readScroll = () => {
     scrollP = Math.min(window.scrollY / window.innerHeight, 2);
-    if (veil) veil.style.opacity = (Math.min(scrollP, 1) * 0.3).toFixed(3);
+    // dimmer behind the text of the lower sections (done in the materials: a
+    // full-screen page layer over the canvas cost a blend on every frame)
+    dim = 1 - Math.min(scrollP, 1) * 0.3;
   };
   window.addEventListener("scroll", readScroll, { passive: true });
   readScroll();
@@ -880,7 +886,7 @@ async function start() {
   const lookTarget = new THREE.Vector3();
   let running = true;
   const FOV = camera.fov;
-  let warp = 0, warpDir = 1, warpTravel = 0, lastScrollY = window.scrollY, lastVignette = "";
+  let warp = 0, warpDir = 1, warpTravel = 0, lastScrollY = window.scrollY;
 
   document.addEventListener("visibilitychange", () => {
     running = !document.hidden;
@@ -891,12 +897,12 @@ async function start() {
   // and 30 fps while nothing moves (no scroll or touch for 2 s)
   let lastActive = performance.now();
   let oddFrame = false;
-  if (lowPower) {
+  if (isTouch) {
     const wake = () => { lastActive = performance.now(); };
     for (const ev of ["scroll", "touchstart", "touchmove", "pointermove"]) window.addEventListener(ev, wake, { passive: true });
   }
   const skipFrame = () => {
-    if (!lowPower || !shown) return false;
+    if (!isTouch || !shown) return false;
     const covered = document.body.classList.contains("chat-open") || document.documentElement.classList.contains("term-open");
     if (!covered) {
       const idle = performance.now() - lastActive > 2000 && warp === 0 && introStart !== null && performance.now() - introStart > INTRO * 1000;
@@ -974,6 +980,8 @@ async function start() {
 
     stars.rotation.y = time * 0.006;
     starMat.uniforms.uTime.value = time;
+    starMat.uniforms.uDim.value = dim;
+    renderer.toneMappingExposure = 1.1 * dim;
     floorGlow.material.opacity = 0.32 * (0.9 + 0.1 * Math.sin(time * 1.3));
 
     // the hero set is off screen and behind the veil: don't pay for it
@@ -987,7 +995,7 @@ async function start() {
     updateStations(dt, time);
     dustMat.uniforms.uScroll.value = window.scrollY;
     dustMat.uniforms.uTime.value = time;
-    dustMat.uniforms.uFade.value = smooth(0.35, 1.1, window.scrollY / view.h);
+    dustMat.uniforms.uFade.value = smooth(0.35, 1.1, window.scrollY / view.h) * dim;
 
     rig.position.copy(camera.position);
     rig.quaternion.copy(camera.quaternion);
@@ -997,10 +1005,6 @@ async function start() {
     warpLines.visible = warp > 0.01;
     starMat.uniforms.uWarp.value = warp;
     dustMat.uniforms.uWarp.value = warp;
-    if (warpVignette) {
-      const o = (warp * 0.55).toFixed(2);
-      if (o !== lastVignette) { warpVignette.style.opacity = o; lastVignette = o; }
-    }
 
     renderer.clear();
     // the field of view punches out with the warp for the world only: the
@@ -1018,8 +1022,8 @@ async function start() {
 
   // automatic quality: keep frames under ~22 ms by trading resolution
   let fFrames = 0, fStart = 0, fastRuns = 0, slowRuns = 0, adaptFrom = 0;
-  const SLOW_MS = lowPower ? 34 : 22;
-  const FAST_MS = lowPower ? 20 : 12;
+  const SLOW_MS = isTouch ? 34 : 22;
+  const FAST_MS = isTouch ? 20 : 12;
   function adapt(now) {
     // the first seconds (shader warm-up, intro) are not representative
     if (!adaptFrom) adaptFrom = now + 3.5;
@@ -1031,9 +1035,9 @@ async function start() {
     const ms = (span * 1000) / fFrames;
     fStart = now; fFrames = 0;
     let next = pixelRatio;
-    if (ms > SLOW_MS && pixelRatio > 0.75) {
+    if (ms > SLOW_MS && pixelRatio > minPR) {
       fastRuns = 0;
-      if (++slowRuns >= 2) { next = Math.max(0.75, pixelRatio * 0.85); slowRuns = 0; }
+      if (++slowRuns >= 2) { next = maxPR = Math.max(minPR, pixelRatio * 0.85); slowRuns = 0; }
     } else if (ms < FAST_MS && pixelRatio < maxPR) {
       slowRuns = 0;
       if (++fastRuns >= 3) { next = Math.min(maxPR, pixelRatio / 0.85); fastRuns = 0; }
@@ -1052,17 +1056,33 @@ async function start() {
     requestAnimationFrame(tick);
     window.dispatchEvent(new CustomEvent("scene:ready", { detail: { ok: true } }));
   };
-  // compile shaders off the main thread where the browser supports it,
-  // so the first frame doesn't freeze the page
-  // (with a timeout: never let a slow or stuck compile keep the scene hidden)
-  let went = false;
-  const goOnce = () => { if (!went) { went = true; go(); } };
-  if (renderer.compileAsync) {
-    Promise.all([renderer.compileAsync(scene, camera), renderer.compileAsync(overlay, camera)]).catch(() => {}).then(goOnce);
-    setTimeout(goOnce, 1500);
-  } else {
-    goOnce();
-  }
+  // The GPU driver finishes a shader on its first draw, which froze the page
+  // when a section was first scrolled into view: draw everything once, in
+  // small steps, while the canvas is still hidden.
+  const prewarm = async () => {
+    rig.position.copy(camera.position);
+    rig.quaternion.copy(camera.quaternion);
+    renderer.render(scene, camera);
+    warpLines.visible = true;
+    for (const st of stations) { st.group.visible = false; st.group.position.z = -ST_DEPTH; }
+    for (const st of stations) {
+      await yieldTask();
+      st.group.visible = true;
+      renderer.render(overlay, camera);
+      st.group.visible = false;
+    }
+    warpLines.visible = false;
+    await yieldTask();
+  };
+  // compile off the main thread where supported, but never let a stuck
+  // compile keep the scene hidden
+  const compiled = renderer.compileAsync
+    ? Promise.race([
+        Promise.all([renderer.compileAsync(scene, camera), renderer.compileAsync(overlay, camera)]),
+        new Promise((r) => setTimeout(r, 1500)),
+      ])
+    : Promise.resolve();
+  compiled.then(prewarm).catch(() => {}).then(go);
 }
 
 const fail = () => {
@@ -1071,22 +1091,16 @@ const fail = () => {
 };
 
 /* ---------- boot ----------
-   The 3D is decoration: it never competes with the page's first render.
-   It starts on the visitor's first interaction (mouse move, touch, scroll,
-   key), so the page is shown at once with the CSS gradient behind it.
-   three.js is prefetched at idle so that start is quick.
-   - mouse/trackpad: a first mouse move comes almost immediately; if the
-     visitor does not move at all, it still starts a few seconds after load
-   - touch screens: only on the first touch/scroll (saves phone CPU/battery) */
-let booted = false;
+   The 3D is decoration: it never competes with the page's first render, the
+   CSS gradient is shown until it is ready. It is built just after load, in
+   idle time and on every device: starting it on the first scroll made that
+   scroll freeze, and left the top of the phone hero empty. */
 function boot() {
-  if (booted) return;
-  booted = true;
   import(THREE_URL)
     .then((mod) => {
       THREE = mod;
-      ACCENT = new THREE.Color("#3b82f6");
-      BG = new THREE.Color("#0b1120");
+      ACCENT = new THREE.Color("#f2b33d");
+      BG = new THREE.Color("#08251f");
       return start();
     })
     .catch((err) => {
@@ -1106,24 +1120,6 @@ if (!canvas) {
   // Respect reduced-motion/save-data: keep the static CSS background, skip WebGL.
   fail();
 } else {
-  const touch = window.matchMedia("(pointer: coarse)").matches;
-  const events = ["pointerdown", "touchstart", "wheel", "scroll", "keydown"];
-  const onFirst = () => {
-    events.forEach((e) => window.removeEventListener(e, onFirst, true));
-    boot();
-  };
-  events.forEach((e) => window.addEventListener(e, onFirst, { capture: true, passive: true }));
-  afterLoad(() => {
-    idle(() => {
-      const l = document.createElement("link");
-      l.rel = "prefetch";
-      l.as = "script";
-      l.crossOrigin = "anonymous";
-      l.href = THREE_URL;
-      document.head.appendChild(l);
-    }, 3000);
-    // Desktop fallback: start when idle instead of on raw mousemove (avoids hitch).
-    if (!touch) setTimeout(() => idle(boot, 2500), 3500);
-  });
+  afterLoad(() => setTimeout(() => idle(boot, 1500), 300));
 }
 })();

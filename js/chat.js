@@ -92,7 +92,7 @@
   // Assistant extras: voice, guided tour, page spotlight (js/assistant.js).
   // Loaded on first use only, so the page pays nothing up front.
   // ---------------------------------------------------------------------
-  const ASSISTANT_V = "5.8.2";
+  const ASSISTANT_V = "5.9.0";
   let assistantLoad = null;
   function loadAssistant() {
     if (window.portfolioAssistant) return Promise.resolve(window.portfolioAssistant);
@@ -428,12 +428,12 @@
     const arm = el("div", "chat-robot__arm");
     arm.innerHTML = `
       <svg viewBox="0 0 28 34" class="chat-robot__arm-svg" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <circle cx="8" cy="8" r="4" fill="#1e40af" stroke="#3b82f6" stroke-width="1.5"/>
-        <path d="M9 10 C14 14 18 16 22 12" stroke="#3b82f6" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="8" cy="8" r="4" fill="#bd850c" stroke="#f2b839" stroke-width="1.5"/>
+        <path d="M9 10 C14 14 18 16 22 12" stroke="#f2b839" stroke-width="2.5" stroke-linecap="round"/>
         <g class="chat-robot__hand">
-          <ellipse cx="23" cy="11" rx="4" ry="5" fill="#1e3a8a" stroke="#93c5fd" stroke-width="1.5" transform="rotate(-15 23 11)"/>
-          <path d="M21 7 L24 5 M24 7 L27 6 M24 9 L28 9" stroke="#93c5fd" stroke-width="1.2" stroke-linecap="round"/>
-          <circle cx="23" cy="11" r="1.5" fill="#bfdbfe"/>
+          <ellipse cx="23" cy="11" rx="4" ry="5" fill="#9b6d0a" stroke="#f8dc90" stroke-width="1.5" transform="rotate(-15 23 11)"/>
+          <path d="M21 7 L24 5 M24 7 L27 6 M24 9 L28 9" stroke="#f8dc90" stroke-width="1.2" stroke-linecap="round"/>
+          <circle cx="23" cy="11" r="1.5" fill="#fbe9ba"/>
         </g>
       </svg>
     `;

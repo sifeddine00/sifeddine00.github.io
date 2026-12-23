@@ -304,7 +304,6 @@
     whoami() {
       const loc = $$("#about li").find((li) => li.querySelector("[data-i18n='about.info_location']"));
       print([["Sif-Eddine Laidi", "t-title"]]);
-      print(txt($(".hero .pill")));
       if (loc) print(kv(S().location, txt($("strong", loc))));
       print(txt($(".hero__lead")), "t-dim");
     },
@@ -473,12 +472,12 @@
       const frame = (now) => {
         if (now - last > 45) {
           last = now;
-          ctx.fillStyle = "rgba(7, 6, 18, 0.16)";
+          ctx.fillStyle = "rgba(8, 24, 21, 0.16)";
           ctx.fillRect(0, 0, r.width, r.height);
           ctx.font = `${fs}px "JetBrains Mono", monospace`;
           for (let i = 0; i < cols; i++) {
             const y = drops[i] * fs;
-            ctx.fillStyle = Math.random() < 0.08 ? "#ffffff" : "#93c5fd";
+            ctx.fillStyle = Math.random() < 0.08 ? "#ffffff" : "#f8dc90";
             ctx.fillText(chars[(Math.random() * chars.length) | 0], i * fs, y);
             if (y > r.height && Math.random() > 0.96) drops[i] = 0;
             drops[i] += 1;
