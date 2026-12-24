@@ -19,9 +19,9 @@
 
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/inter-latin.woff2" crossorigin>
 
-  <link rel="stylesheet" href="css/site.css?v=5.13.0">
-  <link rel="stylesheet" href="css/chat.css?v=5.13.0" media="print" onload="this.media='all'">
-  <noscript><link rel="stylesheet" href="css/chat.css?v=5.13.0"></noscript>
+  <link rel="stylesheet" href="css/site.css?v=5.14.0">
+  <link rel="stylesheet" href="css/chat.css?v=5.14.0" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="css/chat.css?v=5.14.0"></noscript>
 </head>
 <body class="case-page">
   <div class="case-stars" aria-hidden="true"></div>
@@ -84,12 +84,21 @@
           <p class="case__lead" data-reveal data-i18n="case.p3.about">Ce projet a été développé lors du hackathon organisé par Capgemini Maroc. L'objectif : concevoir une solution innovante d'automatisation du traitement documentaire avec un système multi-agents capable de raisonner et de prendre des décisions de manière autonome.</p>
 
           <h2 class="case__h" data-reveal data-i18n="case.architecture">Architecture du système</h2>
-          <ul class="case__list">
-            <li data-reveal style="--d:0.05s"><span class="case__check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span><span data-i18n="case.p3.f1">Agent Intake : réception et prétraitement des documents</span></li>
-            <li data-reveal style="--d:0.10s"><span class="case__check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span><span data-i18n="case.p3.f2">Agent Classification : identification automatique du type de document</span></li>
-            <li data-reveal style="--d:0.15s"><span class="case__check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span><span data-i18n="case.p3.f3">Agent Extraction : extraction des informations clés par OCR et NLP</span></li>
-            <li data-reveal style="--d:0.20s"><span class="case__check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span><span data-i18n="case.p3.f4">Agent Validation : vérification et validation des données extraites</span></li>
-          </ul>
+          <p data-reveal data-i18n="case.p3.flow_sub">Un exemple fictif : une facture scannée passe d'un agent à l'autre, et chacun ajoute une information.</p>
+          <div class="flow" style="--n: 5" data-reveal>
+            <button type="button" class="btn btn--primary btn--sm flow__go"><span data-i18n="case.p3.flow_go">Envoyer la facture</span></button>
+            <div class="flow__map" dir="ltr" aria-hidden="true">
+              <span class="flow__msg" style="--at: 0"></span>
+              <span class="flow__node is-on" data-i18n="case.p3.n1">Intake</span><span class="flow__node" data-i18n="case.p3.n2">Classification</span><span class="flow__node" data-i18n="case.p3.n3">Extraction</span><span class="flow__node" data-i18n="case.p3.n4">Validation</span><span class="flow__node" data-i18n="case.p3.n5">Décision</span>
+            </div>
+            <ol class="flow__steps" role="list">
+              <li><button type="button" data-to="0" data-msg="scan.pdf"><b dir="ltr">file: "scan.pdf"</b><span data-i18n="case.p3.f1">Agent Intake : réception et prétraitement des documents</span></button></li>
+              <li><button type="button" data-to="1" data-msg="invoice"><b dir="ltr">type: "invoice"</b><span data-i18n="case.p3.f2">Agent Classification : identification automatique du type de document</span></button></li>
+              <li><button type="button" data-to="2" data-msg="1200 MAD"><b dir="ltr">total: 1200, currency: "MAD"</b><span data-i18n="case.p3.f3">Agent Extraction : extraction des informations clés par OCR et NLP</span></button></li>
+              <li><button type="button" data-to="3" data-msg="valid"><b dir="ltr">valid: true</b><span data-i18n="case.p3.f4">Agent Validation : vérification et validation des données extraites</span></button></li>
+              <li><button type="button" data-to="4" data-msg="approved"><b dir="ltr">decision: "approved"</b><span data-i18n="case.p3.f5">Agent Décision : décision finale prise de façon autonome</span></button></li>
+            </ol>
+          </div>
 
           <h2 class="case__h" data-reveal data-i18n="case.result">Résultat</h2>
           <p data-reveal data-i18n="case.p3.chal">Notre équipe FiveLinks a été classée parmi les 5 finalistes sur 85 équipes. Cette expérience m'a fait découvrir les systèmes multi-agents et l'ingénierie de prompts, des compétences de plus en plus recherchées en IA.</p>
@@ -141,9 +150,9 @@
     </div>
   </footer>
 
-  <script src="js/cases-i18n.js?v=5.13.0" defer></script>
-  <script src="js/i18n.js?v=5.13.0" defer></script>
-  <script src="js/site.js?v=5.13.0" defer></script>
+  <script src="js/cases-i18n.js?v=5.14.0" defer></script>
+  <script src="js/i18n.js?v=5.14.0" defer></script>
+  <script src="js/site.js?v=5.14.0" defer></script>
   <script>
     (() => {
       let loaded;
@@ -151,7 +160,7 @@
         if (loaded) return; loaded = true;
         ["pointerdown","touchstart","keydown","wheel"].forEach(e => window.removeEventListener(e, load, true));
         const s = document.createElement("script");
-        s.src = "js/chat.js?v=5.13.0";
+        s.src = "js/chat.js?v=5.14.0";
         s.defer = true;
         document.head.appendChild(s);
       };

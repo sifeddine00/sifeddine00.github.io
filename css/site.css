@@ -125,7 +125,7 @@ body::before {
   opacity: 0.05;
   /* a tiny pre-made noise tile (an SVG turbulence filter was computed on load
      over a layer four times the screen) */
-  background: url("../assets/img/grain.png?v=5.13.0") repeat;
+  background: url("../assets/img/grain.png?v=5.14.0") repeat;
   background-size: 128px 128px;
 }
 
@@ -1729,14 +1729,15 @@ html[lang="ar"] .filter button { font-family: var(--font-main); }
 
 /* project pages: a request travelling through the application */
 .flow {
+  --n: 4; /* number of nodes */
   margin-top: 1.4rem;
   padding: 1.4rem;
   border: 1px solid var(--border);
   border-radius: 12px;
   background: rgba(6, 28, 23, 0.82);
 }
-.flow__map { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); margin: 1.2rem 0; padding-top: 3rem; }
-.flow__map::before { content: ""; position: absolute; top: 2.3rem; left: 12.5%; right: 12.5%; height: 2px; background: var(--border); }
+.flow__map { position: relative; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); margin: 1.2rem 0; padding-top: 3rem; }
+.flow__map::before { content: ""; position: absolute; top: 2.3rem; inset-inline: calc(50% / var(--n)); height: 2px; background: var(--border); }
 .flow__node {
   position: relative;
   padding-top: 0.6rem;
@@ -1759,6 +1760,7 @@ html[lang="ar"] .filter button { font-family: var(--font-main); }
   background: var(--bg);
   transition: background 0.3s, border-color 0.3s;
 }
+html[lang="ar"] .flow__node { font-family: var(--font-main); }
 .flow__node.is-on { color: var(--text); }
 .flow__node.is-on::before { background: var(--accent); border-color: var(--accent); }
 .flow__msg {
@@ -1766,7 +1768,7 @@ html[lang="ar"] .filter button { font-family: var(--font-main); }
   position: absolute;
   z-index: 1;
   top: 0;
-  left: calc((var(--at) + 0.5) * 25%);
+  left: calc((var(--at) + 0.5) * 100% / var(--n));
   transform: translateX(-50%);
   padding: 0.1rem 0.6rem;
   border-radius: 6px;
@@ -1789,6 +1791,9 @@ html[lang="ar"] .filter button { font-family: var(--font-main); }
 @media (max-width: 600px) {
   .flow { padding: 1rem 0.6rem; }
   .flow__node { font-size: 0.7rem; }
+  /* five names do not fit side by side: only the active one shows */
+  .flow[style*="--n: 5"] .flow__node { display: flex; justify-content: center; white-space: nowrap; }
+  .flow[style*="--n: 5"] .flow__node:not(.is-on) { color: transparent; }
   .flow__msg { font-size: 0.7rem; padding-inline: 0.4rem; }
 }
 
