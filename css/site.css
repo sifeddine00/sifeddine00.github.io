@@ -125,7 +125,7 @@ body::before {
   opacity: 0.05;
   /* a tiny pre-made noise tile (an SVG turbulence filter was computed on load
      over a layer four times the screen) */
-  background: url("../assets/img/grain.png?v=5.10.0") repeat;
+  background: url("../assets/img/grain.png?v=5.11.0") repeat;
   background-size: 128px 128px;
 }
 
@@ -482,28 +482,46 @@ html[lang="ar"] .pill { letter-spacing: 0; font-size: 0.85rem; }
 
 @keyframes blink { 50% { opacity: 0.35; } }
 
+/* the headline is a line-numbered array of the projects, in every language */
 .hero__title {
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: clamp(2.5rem, 4.2vw, 3.7rem);
-  line-height: 1.12;
-  letter-spacing: -0.04em;
+  width: fit-content;
+  max-width: 100%;
+  padding: 1.1rem 1.6rem 1.1rem 0;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: rgba(6, 28, 23, 0.82);
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: clamp(1rem, 1.5vw, 1.35rem);
+  line-height: 1.75;
+  text-align: left;
+  counter-reset: line;
 }
+.hero__title .line { position: relative; display: block; padding-left: 3.4rem; counter-increment: line; }
+.hero__title .line::before {
+  content: counter(line);
+  position: absolute;
+  left: 0;
+  width: 2.2rem;
+  color: var(--text-dim);
+  text-align: right;
+}
+.hero__title .line--in { padding-left: calc(3.4rem + 2ch); }
+.hero__title .line > span { display: block; }
+.code__k { color: #7ee0b5; }
+.code__p { color: var(--text-muted); }
 
-/* the extra room keeps the underlines inside the line that hides the entrance */
-.hero__title .line { display: block; overflow: hidden; padding: 0 0.08em 0.14em; margin: 0 -0.08em -0.14em; }
-.hero__title .line > span { display: inline-block; }
-
-/* each word opens the project it talks about */
+/* each name opens its project */
 .hero__word {
+  color: var(--accent-soft);
   text-decoration: underline;
-  text-decoration-color: var(--accent);
-  text-decoration-thickness: 0.07em;
-  text-underline-offset: 0.12em;
+  text-decoration-color: rgba(242, 179, 61, 0.45);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
   transition: color var(--transition), background var(--transition);
 }
+html[lang="ar"] .hero__word { font-family: var(--font-main); }
 .hero__word:hover, .hero__word:focus-visible { background: var(--accent); color: var(--on-accent); outline: none; }
-html[lang="ar"] .hero__title { letter-spacing: 0; line-height: 1.35; }
 html[lang="ar"] :is(.section__title, .contact__title, .case__title) { letter-spacing: 0; line-height: 1.3; }
 
 .hero__lead {
@@ -519,13 +537,16 @@ html[lang="ar"] :is(.section__title, .contact__title, .case__title) { letter-spa
 /* intro choreography */
 /* hero entrance: pure CSS, starts with the first paint (no JS, no loader).
    The lead paragraph (the LCP element) only slides, it is never hidden. */
-@keyframes heroLine { from { transform: translateY(105%); } to { transform: none; } }
 @keyframes heroUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 @keyframes heroSlide { from { transform: translateY(14px); } to { transform: none; } }
-.intro .hero__title .line > span { animation: heroLine 0.85s var(--ease) both; }
-.intro .hero__title .line:nth-child(2) > span { animation-delay: 0.08s; }
-.intro .hero__title .line:nth-child(3) > span { animation-delay: 0.16s; }
-.intro .hero__title .line:nth-child(4) > span { animation-delay: 0.24s; }
+/* typed once, line by line (line 1 is the second child, after the hidden words) */
+.intro .hero__title .line > span { animation: typeLine 0.32s steps(22) both; }
+.intro .hero__title .line:nth-child(3) > span { animation-delay: 0.26s; }
+.intro .hero__title .line:nth-child(4) > span { animation-delay: 0.52s; }
+.intro .hero__title .line:nth-child(5) > span { animation-delay: 0.78s; }
+.intro .hero__title .line:nth-child(6) > span { animation-delay: 1.04s; }
+.intro .hero__title .line:nth-child(7) > span { animation-delay: 1.3s; }
+@keyframes typeLine { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 .intro .hero [data-intro] { animation: heroUp 0.7s var(--ease) both; }
 .intro .hero [data-intro="1"] { animation-delay: 0s; }
 .intro .hero [data-intro="2"] { animation-name: heroSlide; animation-delay: 0.1s; }
@@ -1531,7 +1552,10 @@ html[dir="rtl"] .case__next-arrow svg, html[dir="rtl"] .case__cta .icon-arrow { 
 @media (max-width: 600px) {
   .container { width: min(100% - 2.4rem, var(--max-width)); }
   .nav__inner { width: min(100% - 2.4rem, 1400px); }
-  .hero__title { font-size: clamp(1.7rem, 8vw, 2.8rem); }
+  .hero__title { width: 100%; padding: 0.8rem 0.6rem 0.8rem 0; font-size: clamp(0.72rem, 3.2vw, 1rem); line-height: 2; }
+  .hero__title .line { padding-left: 2.1rem; }
+  .hero__title .line::before { width: 1.3rem; }
+  .hero__title .line--in { padding-left: calc(2.1rem + 1ch); }
   .hero__cta { gap: 0.6rem; }
   .hero__cta .btn { width: 100%; }
   .stats { grid-template-columns: 1fr 1fr; }

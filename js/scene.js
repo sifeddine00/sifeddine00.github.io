@@ -148,10 +148,10 @@ async function start() {
 
   /* lights */
   scene.add(new THREE.AmbientLight(0x24564a, 0.35));
-  const rim = new THREE.DirectionalLight(0xffe0b0, 3.6);
+  const rim = new THREE.DirectionalLight(0x8fd8bd, 3);
   rim.position.set(6, 4, -7);
   scene.add(rim);
-  const key = new THREE.DirectionalLight(0xffe9c2, 0.6);
+  const key = new THREE.DirectionalLight(0xa8e0cc, 0.6);
   key.position.set(-6, 7, 8);
   scene.add(key);
   const under = new THREE.DirectionalLight(0x2fae8a, 0.5);
@@ -807,6 +807,21 @@ async function start() {
     }, { passive: true });
   }
 
+  // page-coloured sheet over the hero set: it fades the whole set out on scroll
+  const veil = new THREE.Mesh(
+    new THREE.PlaneGeometry(2, 2),
+    new THREE.ShaderMaterial({
+      transparent: true,
+      depthTest: false,
+      depthWrite: false,
+      uniforms: { uA: { value: 0 }, uC: { value: new THREE.Color(BG).convertLinearToSRGB() } },
+      vertexShader: "void main() { gl_Position = vec4(position.xy, 0.0, 1.0); }",
+      fragmentShader: "uniform float uA; uniform vec3 uC; void main() { gl_FragColor = vec4(uC, uA); }",
+    })
+  );
+  veil.frustumCulled = false;
+  veil.renderOrder = 10; // after everything else in the scene
+  scene.add(veil);
   let scrollP = 0;
   const readScroll = () => {
     scrollP = Math.min(window.scrollY / window.innerHeight, 2);
@@ -896,7 +911,7 @@ async function start() {
     const a = time * 0.55;
     spark.position.set(Math.cos(a) * 2.45, Math.sin(a) * 2.45, 0);
     sphereMat.uniforms.uTime.value = time;
-    sphereLight.intensity = 28 + Math.sin(time * 1.3) * 5;
+    sphereLight.intensity = 7 + Math.sin(time * 1.3) * 1.5;
     halo.material.opacity = 0.45 + 0.1 * Math.sin(time * 1.1);
 
     // rocks drift
@@ -911,12 +926,16 @@ async function start() {
 
     stars.rotation.y = time * 0.006;
     starMat.uniforms.uTime.value = time;
-    starMat.uniforms.uDim.value = dim;
+    // the stars leave with the set, then come back softly behind the sections
+    starMat.uniforms.uDim.value = dim * smooth(0.95, 1.5, s) + (s < 0.95 ? dim : 0);
     renderer.toneMappingExposure = 1.1 * dim;
+    const gone = smooth(0.02, 0.95, s);
+    veil.material.uniforms.uA.value = gone;
+    veil.visible = gone > 0 && gone < 1;
     floorGlow.material.opacity = 0.32 * (0.9 + 0.1 * Math.sin(time * 1.3));
 
-    // the hero set is off screen and behind the veil: don't pay for it
-    const heroOn = s < 1.3;
+    // the hero set is fully covered: don't pay for it
+    const heroOn = gone < 1;
     if (hero.visible !== heroOn) {
       hero.visible = terrain.visible = floorGlow.visible = heroOn;
       for (const r of rocks) r.visible = heroOn;
