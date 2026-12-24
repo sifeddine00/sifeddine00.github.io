@@ -1,6 +1,6 @@
 /* =====================================================================
    3D background — glass code sphere, orbit ring, floating rocks,
-   rocky ground and twinkling stars. Reacts to pointer, scroll and an
+   rocky ground and faint code symbols. Reacts to pointer, scroll and an
    intro fly-in triggered by js/site.js ("intro:start").
    ===================================================================== */
 
@@ -105,6 +105,29 @@ function glyphTexture() {
   // don't hold the page for the web font: redraw once it arrives
   if (document.fonts && document.fonts.load) {
     document.fonts.load("700 190px 'JetBrains Mono'").then(() => { draw(); tex.needsUpdate = true; }).catch(() => {});
+  }
+  return tex;
+}
+
+// one row of square cells, one symbol each
+function symbolTexture(list) {
+  const cell = 128;
+  const c = document.createElement("canvas");
+  c.width = cell * list.length;
+  c.height = cell;
+  const g = c.getContext("2d");
+  const draw = () => {
+    g.clearRect(0, 0, c.width, cell);
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.font = "500 46px 'JetBrains Mono', ui-monospace, monospace";
+    g.fillStyle = "#fff";
+    list.forEach((t, i) => g.fillText(t, (i + 0.5) * cell, cell / 2));
+  };
+  draw();
+  const tex = new THREE.CanvasTexture(c);
+  if (document.fonts && document.fonts.load) {
+    document.fonts.load("500 46px 'JetBrains Mono'").then(() => { draw(); tex.needsUpdate = true; }).catch(() => {});
   }
   return tex;
 }
@@ -363,54 +386,6 @@ async function start() {
 
   await yieldTask();
 
-  /* ----- stars ----- */
-  const starCount = 1800;
-  const sPos = new Float32Array(starCount * 3);
-  const sSize = new Float32Array(starCount);
-  const sPhase = new Float32Array(starCount);
-  for (let i = 0; i < starCount; i++) {
-    const r = 40 + rand() * 60;
-    const th = rand() * Math.PI * 2;
-    const ph = Math.acos(rand() * 1.4 - 0.4); // bias toward upper hemisphere
-    sPos[i * 3] = r * Math.sin(ph) * Math.cos(th);
-    sPos[i * 3 + 1] = r * Math.cos(ph) - 4;
-    sPos[i * 3 + 2] = -Math.abs(r * Math.sin(ph) * Math.sin(th)) * 0.9 - 8;
-    sSize[i] = rand() < 0.06 ? 2.6 + rand() * 2 : 0.7 + rand() * 1.3;
-    sPhase[i] = rand() * 100;
-  }
-  const starGeo = new THREE.BufferGeometry();
-  starGeo.setAttribute("position", new THREE.BufferAttribute(sPos, 3));
-  starGeo.setAttribute("aSize", new THREE.BufferAttribute(sSize, 1));
-  starGeo.setAttribute("aPhase", new THREE.BufferAttribute(sPhase, 1));
-  const starMat = new THREE.ShaderMaterial({
-    transparent: true,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending,
-    uniforms: { uTime: { value: 0 }, uPR: { value: renderer.getPixelRatio() }, uDim: { value: 1 } },
-    vertexShader: /* glsl */ `
-      attribute float aSize; attribute float aPhase;
-      uniform float uTime; uniform float uPR; uniform float uDim;
-      varying float vA; varying float vBig;
-      void main() {
-        vec4 mv = modelViewMatrix * vec4(position, 1.0);
-        gl_Position = projectionMatrix * mv;
-        gl_PointSize = aSize * uPR * (60.0 / -mv.z) * 1.6;
-        vA = (0.45 + 0.55 * sin(uTime * (0.6 + fract(aPhase) * 1.4) + aPhase)) * uDim;
-        vBig = step(2.5, aSize);
-      }`,
-    fragmentShader: /* glsl */ `
-      varying float vA; varying float vBig;
-      void main() {
-        vec2 c = gl_PointCoord - 0.5;
-        float d = length(c);
-        float core = smoothstep(0.5, 0.0, d);
-        float cross = vBig * (smoothstep(0.06, 0.0, abs(c.x)) + smoothstep(0.06, 0.0, abs(c.y))) * smoothstep(0.5, 0.1, d) * 0.6;
-        float a = (pow(core, 2.2) + cross) * vA;
-        gl_FragColor = vec4(mix(vec3(1.0, 0.9, 0.7), vec3(1.0), core), a);
-      }`,
-  });
-  const stars = new THREE.Points(starGeo, starMat);
-  scene.add(stars);
   await yieldTask();
 
   /* =====================================================================
@@ -717,52 +692,54 @@ async function start() {
     }
   }
 
-  /* faint dust behind every section (hidden in the hero); it does not follow the scroll */
-  const dustCount = 260;
-  const dPos = new Float32Array(dustCount * 3);
-  const dSize = new Float32Array(dustCount);
-  for (let i = 0; i < dustCount; i++) {
-    dPos[i * 3] = rand() * 2 - 1;
-    dPos[i * 3 + 1] = rand() * 2 - 1;
-    dPos[i * 3 + 2] = 4 + rand() * 16; // depth
-    dSize[i] = 0.6 + rand() * (rand() < 0.1 ? 3 : 1.4);
+  /* faint code symbols behind the whole page: they stay still, and light up near the mouse */
+  const SYMBOLS = ["{ }", "</>", ";", "=>", "( )", "[ ]", "&&", "//"];
+  const symCols = 14, symRows = 10;
+  const cells = Array.from({ length: symCols * symRows }, (_, i) => i);
+  for (let i = cells.length - 1; i > 0; i--) { // shuffled: layout() draws only the first ones
+    const j = Math.floor(rand() * (i + 1));
+    [cells[i], cells[j]] = [cells[j], cells[i]];
   }
-  const dustGeo = new THREE.BufferGeometry();
-  dustGeo.setAttribute("position", new THREE.BufferAttribute(dPos, 3));
-  dustGeo.setAttribute("aSize", new THREE.BufferAttribute(dSize, 1));
-  const dustMat = new THREE.ShaderMaterial({
+  const symPos = new Float32Array(cells.length * 3); // x, y on screen (-1 to 1), symbol number
+  cells.forEach((cell, i) => {
+    symPos[i * 3] = (((cell % symCols) + 0.25 + rand() * 0.5) / symCols) * 2 - 1;
+    symPos[i * 3 + 1] = ((Math.floor(cell / symCols) + 0.25 + rand() * 0.5) / symRows) * 2 - 1;
+    symPos[i * 3 + 2] = i % SYMBOLS.length;
+  });
+  const symGeo = new THREE.BufferGeometry();
+  symGeo.setAttribute("position", new THREE.BufferAttribute(symPos, 3));
+  const symMat = new THREE.ShaderMaterial({
     transparent: true,
     depthWrite: false,
-    blending: THREE.AdditiveBlending,
     uniforms: {
-      uTan: { value: tanHalf }, uAspect: { value: 1 },
-      uFade: { value: 0 }, uTime: { value: 0 }, uPR: { value: renderer.getPixelRatio() },
+      uMap: { value: symbolTexture(SYMBOLS) }, uPR: { value: renderer.getPixelRatio() },
+      uAspect: { value: 1 }, uMouse: { value: new THREE.Vector2() }, uLit: { value: 0 },
     },
     vertexShader: /* glsl */ `
-      attribute float aSize;
-      uniform float uTan, uAspect, uTime, uPR;
-      varying float vA;
+      uniform float uPR, uAspect, uLit;
+      uniform vec2 uMouse;
+      varying float vA, vCell;
       void main() {
-        float d = position.z;
-        float hh = uTan * d * 1.1;
-        float y = mod(position.y * hh + uTime * 0.04 + hh, 2.0 * hh) - hh;
-        float x = position.x * hh * uAspect + sin(uTime * 0.2 + aSize * 9.0) * 0.15;
-        vec4 mv = modelViewMatrix * vec4(x, y, -d, 1.0);
-        gl_Position = projectionMatrix * mv;
-        gl_PointSize = aSize * uPR * (36.0 / d);
-        vA = (0.35 + 0.4 * sin(uTime * 0.8 + aSize * 20.0)) * smoothstep(21.0, 9.0, d);
+        gl_Position = vec4(position.xy, 0.9999, 1.0); // behind the hero set
+        gl_PointSize = 44.0 * uPR;
+        vCell = position.z;
+        float near = smoothstep(0.5, 0.05, length((position.xy - uMouse) * vec2(uAspect, 1.0))) * uLit;
+        // stronger only in the side margins of wide screens, away from the text
+        vA = 0.1 + 0.22 * smoothstep(0.6, 0.95, abs(position.x)) * step(1.2, uAspect) + near * 0.45;
       }`,
     fragmentShader: /* glsl */ `
-      uniform float uFade;
-      varying float vA;
+      uniform sampler2D uMap;
+      varying float vA, vCell;
       void main() {
-        float c = smoothstep(0.5, 0.0, length(gl_PointCoord - 0.5));
-        gl_FragColor = vec4(vec3(1.0, 0.86, 0.6), pow(c, 1.8) * vA * uFade);
+        float a = texture2D(uMap, vec2((vCell + gl_PointCoord.x) / 8.0, 1.0 - gl_PointCoord.y)).a;
+        vec3 c = mod(vCell, 3.0) < 0.5 ? vec3(0.95, 0.70, 0.24) : vec3(0.49, 0.88, 0.71);
+        gl_FragColor = vec4(c, a * vA);
       }`,
   });
-  const dust = new THREE.Points(dustGeo, dustMat);
-  dust.frustumCulled = false;
-  rig.add(dust);
+  const symbols = new THREE.Points(symGeo, symMat);
+  symbols.frustumCulled = false;
+  symbols.renderOrder = 11; // over the veil, so they do not fade with the hero
+  scene.add(symbols);
 
   await yieldTask();
 
@@ -792,7 +769,8 @@ async function start() {
     view.w = w;
     view.h = h;
     view.px = (2 * tanHalf * ST_DEPTH) / h;
-    dustMat.uniforms.uAspect.value = camera.aspect;
+    symMat.uniforms.uAspect.value = camera.aspect;
+    symGeo.setDrawRange(0, Math.min(cells.length, Math.round((w * h) / 17000)));
   }
   layout();
   window.addEventListener("resize", layout);
@@ -804,6 +782,7 @@ async function start() {
     window.addEventListener("pointermove", (e) => {
       pointer.tx = (e.clientX / window.innerWidth) * 2 - 1;
       pointer.ty = (e.clientY / window.innerHeight) * 2 - 1;
+      symMat.uniforms.uLit.value = e.pointerType === "mouse" ? 1 : 0;
     }, { passive: true });
   }
 
@@ -924,10 +903,6 @@ async function start() {
       r.rotation.z += u.spin.z * dt;
     }
 
-    stars.rotation.y = time * 0.006;
-    starMat.uniforms.uTime.value = time;
-    // the stars leave with the set, then come back softly behind the sections
-    starMat.uniforms.uDim.value = dim * smooth(0.95, 1.5, s) + (s < 0.95 ? dim : 0);
     renderer.toneMappingExposure = 1.1 * dim;
     const gone = smooth(0.02, 0.95, s);
     veil.material.uniforms.uA.value = gone;
@@ -943,8 +918,7 @@ async function start() {
 
     // lower sections
     updateStations(dt, time);
-    dustMat.uniforms.uTime.value = time;
-    dustMat.uniforms.uFade.value = smooth(0.35, 1.1, window.scrollY / view.h) * dim;
+    symMat.uniforms.uMouse.value.set(pointer.x, -pointer.y);
 
     rig.position.copy(camera.position);
     rig.quaternion.copy(camera.quaternion);
@@ -982,8 +956,7 @@ async function start() {
     if (Math.abs(next - pixelRatio) > 0.01) {
       pixelRatio = next;
       renderer.setPixelRatio(pixelRatio);
-      starMat.uniforms.uPR.value = pixelRatio;
-      dustMat.uniforms.uPR.value = pixelRatio;
+      symMat.uniforms.uPR.value = pixelRatio;
       layout();
     }
   }

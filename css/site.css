@@ -125,7 +125,7 @@ body::before {
   opacity: 0.05;
   /* a tiny pre-made noise tile (an SVG turbulence filter was computed on load
      over a layer four times the screen) */
-  background: url("../assets/img/grain.png?v=5.15.0") repeat;
+  background: url("../assets/img/grain.png?v=5.16.0") repeat;
   background-size: 128px 128px;
 }
 
@@ -1271,20 +1271,14 @@ html[dir="rtl"] .section__head .section__title::after { transform-origin: right;
 
 /* ---------- Project pages (project1-4.html) ---------- */
 
-/* no 3D here: a static star field over the space gradient, painted once */
-.case-stars {
+/* no 3D here: the same code symbols as a still image, painted once */
+.code-bg {
   position: fixed;
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  opacity: 0.55;
-  background-image:
-    radial-gradient(1px 1px at 20px 30px, #fff, transparent),
-    radial-gradient(1px 1px at 140px 90px, rgba(249, 227, 165, 0.9), transparent),
-    radial-gradient(1.5px 1.5px at 260px 160px, #fff, transparent),
-    radial-gradient(1px 1px at 330px 40px, rgba(255, 255, 255, 0.7), transparent),
-    radial-gradient(1px 1px at 90px 220px, rgba(249, 227, 165, 0.8), transparent);
-  background-size: 380px 260px;
+  opacity: 0.13;
+  background: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22520%22 height=%22390%22 font-family=%22monospace%22 font-size=%2216%22 fill=%22%237ee0b5%22%3E%3Ctext x=%2240%22 y=%2260%22 fill='%23f2b33d'%3E%7B %7D%3C/text%3E%3Ctext x=%22210%22 y=%2238%22%3E=%26gt;%3C/text%3E%3Ctext x=%22390%22 y=%2284%22%3E;%3C/text%3E%3Ctext x=%22120%22 y=%22170%22%3E%26lt;/%26gt;%3C/text%3E%3Ctext x=%22300%22 y=%22190%22 fill='%23f2b33d'%3E( )%3C/text%3E%3Ctext x=%22470%22 y=%22230%22%3E//%3C/text%3E%3Ctext x=%2260%22 y=%22300%22%3E%26amp;%26amp;%3C/text%3E%3Ctext x=%22230%22 y=%22330%22%3E%5B %5D%3C/text%3E%3Ctext x=%22410%22 y=%22350%22%3E%7B %7D%3C/text%3E%3C/svg%3E") 0 0 / 520px 390px;
 }
 .case-page main, .case-page .footer { position: relative; z-index: 1; }
 
