@@ -52,7 +52,7 @@
   /* ========== TERMINAL ==========
      Ctrl/Cmd+K, the ` key or a [data-terminal] button opens a developer
      terminal. Its files load on first use only, so the page pays nothing. */
-  const TERM_V = "5.11.1";
+  const TERM_V = "5.12.0";
   let termLoad = null;
   const loadTerminal = () => termLoad || (termLoad = new Promise((resolve, reject) => {
     const css = document.createElement("link");
@@ -190,6 +190,68 @@
     new ResizeObserver(measureStops).observe(document.body);
   }
 
+  /* ========== SKILLS <-> PROJECTS ==========
+     data-tech on each project card is the single source: it holds only what
+     the project page itself names. */
+  const techOf = (card) => card.dataset.tech.split(",");
+  document.querySelectorAll("#skills .chips span").forEach((chip) => {
+    const tech = chip.textContent;
+    const used = cards.filter((c) => techOf(c).includes(tech));
+    if (!used.length) return;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.textContent = tech;
+    btn.setAttribute("aria-expanded", "false");
+    chip.replaceWith(btn);
+    btn.addEventListener("click", () => {
+      const wasOpen = btn.getAttribute("aria-expanded") === "true";
+      const skill = btn.closest(".skill");
+      skill.querySelector(".found")?.remove();
+      skill.querySelectorAll("[aria-expanded]").forEach((b) => b.setAttribute("aria-expanded", "false"));
+      if (wasOpen) return;
+      btn.setAttribute("aria-expanded", "true");
+      const found = document.createElement("div");
+      found.className = "found";
+      found.innerHTML = '<p class="cmd" dir="ltr" aria-hidden="true"><b>$</b> grep <q></q></p>';
+      found.querySelector("q").textContent = tech;
+      used.forEach((c) => {
+        const from = c.querySelector(".project__title a");
+        const a = document.createElement("a");
+        a.href = from.getAttribute("href");
+        a.dataset.i18n = from.dataset.i18n; // follows a language change
+        a.textContent = from.textContent;
+        found.append(a);
+      });
+      btn.closest(".chips").after(found);
+    });
+  });
+
+  const filter = document.querySelector(".filter");
+  if (filter) {
+    const all = filter.querySelector("button");
+    const count = filter.querySelector(".filter__count");
+    const choose = (btn, tech) => {
+      filter.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+      cards.forEach((c) => { c.hidden = !!tech && !techOf(c).includes(tech); });
+      count.textContent = `${cards.filter((c) => !c.hidden).length} / ${cards.length}`;
+    };
+    // the technologies written on the cards, most used first
+    const shownTech = cards.flatMap((c) => [...c.querySelectorAll(".chips span")].map((s) => s.textContent));
+    const uses = (t) => cards.filter((c) => techOf(c).includes(t)).length;
+    let last = all;
+    [...new Set(shownTech)].sort((a, b) => uses(b) - uses(a)).forEach((tech) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = tech;
+      btn.setAttribute("aria-pressed", "false");
+      btn.addEventListener("click", () => choose(btn, tech));
+      last.after(btn);
+      last = btn;
+    });
+    all.addEventListener("click", () => choose(all));
+    window.addEventListener("projects:reset", () => choose(all));
+  }
+
   /* ========== REVEAL ========== */
   const revealEls = document.querySelectorAll("[data-reveal]");
   if (reducedMotion || !("IntersectionObserver" in window)) {
@@ -291,6 +353,15 @@
   };
 
   if (form) {
+    // the request as it will really be sent, written while the visitor types
+    const answer = document.querySelector(".req__res");
+    const showRequest = () => document.querySelectorAll("[data-req]").forEach((el) => {
+      el.textContent = form.elements[el.dataset.req].value;
+    });
+    const showAnswer = (text, cls = "") => { answer.textContent = text; answer.className = "req__res " + cls; };
+    form.addEventListener("input", () => { showRequest(); showAnswer(""); });
+    showRequest();
+
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
       const val = (n) => form.querySelector(`[name="${n}"]`).value.trim();
@@ -311,6 +382,8 @@
       btn.classList.add("loading");
       status.textContent = "";
       status.className = "form-status";
+      showAnswer("...");
+      const sentAt = performance.now();
 
       try {
         const res = await fetch(form.action, {
@@ -318,6 +391,7 @@
           body: new FormData(form),
           headers: { Accept: "application/json" },
         });
+        showAnswer(`${res.status}${res.ok ? " OK" : ""}  ${Math.round(performance.now() - sentAt)} ms`, res.ok ? "is-ok" : "is-ko");
         if (res.ok) {
           status.textContent = tr("contact.form_success", "Message envoyé avec succès !");
           status.className = "form-status success";
@@ -328,6 +402,7 @@
           status.className = "form-status error";
         }
       } catch {
+        showAnswer("ERR_NETWORK", "is-ko");
         const host = window.location.hostname;
         const local = window.location.protocol === "file:" || host === "localhost" || host === "127.0.0.1";
         status.textContent = local

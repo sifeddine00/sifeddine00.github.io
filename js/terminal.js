@@ -254,7 +254,7 @@
       ...$$("#about p[data-i18n^='about.p']").slice(0, 2).map((p) => txt(p)),
     ],
     skills: () => {
-      const rows = $$("#skills .skill").map((s) => [txt($(".skill__title", s)), $$(".chips span", s).map(txt).join(" · ")]);
+      const rows = $$("#skills .skill").map((s) => [txt($(".skill__title", s)), $$(".chips > *", s).map(txt).join(" · ")]);
       const w = Math.max(...rows.map((r) => r[0].length)) + 2;
       return [[[txt($("#skills .section__title")), "t-title"]], ...rows.map(([k, v]) => kv(k, v, w))];
     },

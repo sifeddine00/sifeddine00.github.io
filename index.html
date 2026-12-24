@@ -32,9 +32,9 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 
   <!-- Styles (the chat widget's CSS is not needed for the first paint) -->
-  <link rel="stylesheet" href="css/site.css?v=5.11.1">
-  <link rel="stylesheet" href="css/chat.css?v=5.11.1" media="print" onload="this.media='all'">
-  <noscript><link rel="stylesheet" href="css/chat.css?v=5.11.1"></noscript>
+  <link rel="stylesheet" href="css/site.css?v=5.12.0">
+  <link rel="stylesheet" href="css/chat.css?v=5.12.0" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="css/chat.css?v=5.12.0"></noscript>
 
   <!-- JSON-LD -->
   <script type="application/ld+json">
@@ -195,12 +195,16 @@
             <p data-i18n="about.p3">Curieux, rigoureux et autonome, je recherche un poste de développeur full stack pour mettre ces compétences au service de projets innovants.</p>
           </div>
 
-          <ul class="facts" data-reveal style="--d:.24s">
-            <li><span data-i18n="about.info_location">Localisation</span><strong>Casablanca, Maroc</strong></li>
-            <li><span data-i18n="about.info_email">Email</span><a href="mailto:sifeddinelaidi@gmail.com">sifeddinelaidi@gmail.com</a></li>
-            <li><span data-i18n="about.info_phone">Téléphone</span><a href="tel:+212606663339" dir="ltr">+212 6 06 66 33 39</a></li>
-            <li><span data-i18n="v4.about.langs_label">Langues</span><strong data-i18n="v4.about.langs">Arabe, Français, Anglais</strong></li>
-          </ul>
+          <div class="pane" dir="ltr" data-reveal style="--d:.24s">
+            <span class="pane__name" aria-hidden="true">profil.json</span>
+            <ul class="json">
+              <li><b data-i18n="about.info_location">Localisation</b><i aria-hidden="true">: </i><strong>Casablanca, Maroc</strong></li>
+              <li><b data-i18n="about.info_email">Email</b><i aria-hidden="true">: </i><a href="mailto:sifeddinelaidi@gmail.com">sifeddinelaidi@gmail.com</a></li>
+              <li><b data-i18n="about.info_phone">Téléphone</b><i aria-hidden="true">: </i><a href="tel:+212606663339">+212 6 06 66 33 39</a></li>
+              <li><b data-i18n="v4.about.langs_label">Langues</b><i aria-hidden="true">: </i><span class="json__list"><strong data-i18n="skills.arabic">Arabe</strong><strong data-i18n="skills.french">Français</strong><strong data-i18n="skills.english">Anglais</strong></span></li>
+              <li><b data-i18n="v4.about.k_available">Disponible</b><i aria-hidden="true">: </i><em>true</em></li>
+            </ul>
+          </div>
 
           <div class="about__actions" data-reveal style="--d:.32s">
             <a href="assets/cv.pdf" class="btn btn--primary" download>
@@ -220,6 +224,7 @@
         <div class="section__head">
           <h2 class="section__title" data-reveal style="--d:.08s" data-i18n="v4.skills.title">Ma stack technique</h2>
           <p class="section__sub" data-reveal style="--d:.16s" data-i18n="v4.skills.sub">Les outils que j'utilise pour livrer, du premier écran jusqu'à la mise en production.</p>
+          <p class="hint" data-reveal style="--d:.2s" data-i18n="v4.skills.hint">Cliquez sur une technologie soulignée pour voir les projets où je l'ai utilisée.</p>
         </div>
 
         <div class="skills">
@@ -281,8 +286,16 @@
           <p class="section__sub" data-reveal style="--d:.16s" data-i18n="v4.projects.sub">Des projets réels, du stage au hackathon, qui reflètent ma façon de travailler.</p>
         </div>
 
+        <div class="filter" dir="ltr" role="group" aria-labelledby="filterLabel" data-reveal>
+          <span class="sr-only" id="filterLabel" data-i18n="v4.projects.filter">Filtrer les projets par technologie</span>
+          <span aria-hidden="true"><b data-i18n="v4.hero.var">projets</b>.filter(</span>
+          <button type="button" aria-pressed="true" data-i18n="v4.projects.all">Tous</button>
+          <span aria-hidden="true">)</span>
+          <span class="filter__count" role="status">4 / 4</span>
+        </div>
+
         <div class="projects">
-          <article class="card project" data-reveal>
+          <article class="card project" data-tech="React,Spring Boot,Keycloak,PostgreSQL,Docker,REST API,CSS" data-reveal>
             <a href="project1.html" class="project__media" tabindex="-1" aria-hidden="true">
               <img src="assets/img/fin_etudes.webp" alt="" loading="lazy">
             </a>
@@ -300,7 +313,7 @@
             </div>
           </article>
 
-          <article class="card project" data-reveal style="--d:.1s">
+          <article class="card project" data-tech="Python,Django,OCR,Multi-agents" data-reveal style="--d:.1s">
             <a href="project3.html" class="project__media" tabindex="-1" aria-hidden="true">
               <img src="assets/img/hackaton.webp" alt="" loading="lazy">
             </a>
@@ -318,7 +331,7 @@
             </div>
           </article>
 
-          <article class="card project" data-reveal>
+          <article class="card project" data-tech="React,Laravel,PHP,MySQL,REST API" data-reveal>
             <a href="project2.html" class="project__media" tabindex="-1" aria-hidden="true">
               <img src="assets/img/eordo.webp" alt="" loading="lazy">
             </a>
@@ -336,7 +349,7 @@
             </div>
           </article>
 
-          <article class="card project" data-reveal style="--d:.1s">
+          <article class="card project" data-tech="React,Spring Boot,Keycloak,MySQL,REST API" data-reveal style="--d:.1s">
             <a href="project4.html" class="project__media" tabindex="-1" aria-hidden="true">
               <img src="assets/img/prj_academique_card.webp" alt="" loading="lazy">
             </a>
@@ -362,12 +375,14 @@
       <div class="container">
         <div class="section__head">
           <h2 class="section__title" data-reveal style="--d:.08s" data-i18n="v4.journey.title">Expériences &amp; formation</h2>
+          <p class="cmd" aria-hidden="true" dir="ltr" data-reveal style="--d:.16s"><b>$</b> git log --graph</p>
         </div>
 
         <div class="journey">
           <span class="scene-anchor scene-anchor--journey" data-scene="journey" aria-hidden="true"></span>
-          <div class="journey__row" data-reveal>
-            <span class="journey__date" data-i18n="timeline.t2_date">15/05/2026 – 15/08/2026</span>
+          <div class="journey__row journey__row--branch" data-reveal>
+            <span class="journey__node" aria-hidden="true"><i></i></span>
+            <div><span class="journey__date" data-i18n="timeline.t2_date">15/05/2026 – 15/08/2026</span><span class="journey__head" aria-hidden="true">HEAD</span></div>
             <div>
               <h3 class="journey__title" data-i18n="timeline.t2_title">Stage de fin d'études</h3>
               <p class="journey__place" data-i18n="timeline.t2_place">Faculté des Sciences Ben M'Sik</p>
@@ -375,7 +390,8 @@
             </div>
             <span class="tag" data-i18n="timeline.badge_internship">Stage</span>
           </div>
-          <div class="journey__row" data-reveal>
+          <div class="journey__row journey__row--branch" data-reveal>
+            <span class="journey__node" aria-hidden="true"><i></i></span>
             <span class="journey__date" data-i18n="timeline.t3_date">Début 2026</span>
             <div>
               <h3 class="journey__title" data-i18n="timeline.t3_title">Hackathon IA Générative et Agentique</h3>
@@ -385,6 +401,7 @@
             <span class="tag tag--accent" data-i18n="timeline.badge_distinction">Distinction</span>
           </div>
           <div class="journey__row" data-reveal>
+            <span class="journey__node" aria-hidden="true"><i></i></span>
             <span class="journey__date" data-i18n="timeline.t1_date">2025 – 2026</span>
             <div>
               <h3 class="journey__title" data-i18n="timeline.t1_title">Licence professionnelle en Développement informatique</h3>
@@ -393,7 +410,8 @@
             </div>
             <span class="tag" data-i18n="timeline.badge_education">Diplôme</span>
           </div>
-          <div class="journey__row" data-reveal>
+          <div class="journey__row journey__row--branch" data-reveal>
+            <span class="journey__node" aria-hidden="true"><i></i></span>
             <span class="journey__date" data-i18n="timeline.t5_date">01/03/2024 – 01/04/2024</span>
             <div>
               <h3 class="journey__title" data-i18n="timeline.t5_title">Stage — Plateforme d'ordonnances médicales</h3>
@@ -403,6 +421,7 @@
             <span class="tag" data-i18n="timeline.badge_internship">Stage</span>
           </div>
           <div class="journey__row" data-reveal>
+            <span class="journey__node" aria-hidden="true"><i></i></span>
             <span class="journey__date" data-i18n="timeline.t4_date">2023 – 2025</span>
             <div>
               <h3 class="journey__title" data-i18n="timeline.t4_title">Technicien spécialisé — Développement digital</h3>
@@ -412,6 +431,7 @@
             <span class="tag" data-i18n="timeline.badge_education">Diplôme</span>
           </div>
           <div class="journey__row" data-reveal>
+            <span class="journey__node" aria-hidden="true"><i></i></span>
             <span class="journey__date" data-i18n="timeline.t6_date">2022 – 2023</span>
             <div>
               <h3 class="journey__title" data-i18n="timeline.t6_title">Baccalauréat international</h3>
@@ -473,6 +493,14 @@
               <span class="btn-text" data-i18n="contact.form_submit">Envoyer le message</span>
               <span class="btn-loading" data-i18n="contact.form_sending">Envoi en cours...</span>
             </button>
+            <div class="pane req" id="formRequest" dir="ltr" aria-hidden="true">
+              <span class="pane__name"><b>POST</b> formspree.io/f/mdekobge</span>
+              <p><b>name</b>=<span data-req="name"></span></p>
+              <p><b>email</b>=<span data-req="email"></span></p>
+              <p><b>subject</b>=<span data-req="subject"></span></p>
+              <p><b>message</b>=<span data-req="message"></span></p>
+              <p class="req__res"></p>
+            </div>
           </form>
         </div>
       </div>
@@ -491,8 +519,8 @@
     </div>
   </footer>
 
-  <script src="js/i18n.js?v=5.11.1" defer></script>
-  <script src="js/site.js?v=5.11.1" defer></script>
+  <script src="js/i18n.js?v=5.12.0" defer></script>
+  <script src="js/site.js?v=5.12.0" defer></script>
   <script>
     (() => {
       let loaded;
@@ -500,7 +528,7 @@
         if (loaded) return; loaded = true;
         ["pointerdown","touchstart","keydown","wheel"].forEach(e => window.removeEventListener(e, load, true));
         const s = document.createElement("script");
-        s.src = "js/chat.js?v=5.11.1";
+        s.src = "js/chat.js?v=5.12.0";
         s.defer = true;
         document.head.appendChild(s);
       };
@@ -509,6 +537,6 @@
       if (document.readyState === "complete") idle(load); else window.addEventListener("load", () => idle(load), { once: true });
     })();
   </script>
-  <script src="js/scene.js?v=5.11.1" defer></script>
+  <script src="js/scene.js?v=5.12.0" defer></script>
 </body>
 </html>

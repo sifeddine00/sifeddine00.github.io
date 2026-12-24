@@ -235,6 +235,7 @@
   let showSeq = 0;
   async function show(target, { duration = 3400, bottomGap = 0, keep = false } = {}) {
     const seq = ++showSeq;
+    window.dispatchEvent(new Event("projects:reset")); // a filtered-out project cannot be shown
     const el = resolveTarget(target);
     if (!el) {
       // not on this page (a project page): go to it on the home page
