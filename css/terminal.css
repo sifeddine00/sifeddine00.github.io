@@ -102,6 +102,8 @@
 }
 
 .term__row { white-space: pre-wrap; word-break: break-word; min-height: 1.55em; unicode-bidi: plaintext; text-align: start; }
+.t-graph { unicode-bidi: normal; } /* the graph stays on the left in Arabic too */
+.t-graph span { unicode-bidi: isolate; }
 
 .term__line { display: flex; align-items: center; gap: 0.6rem; }
 .term__prompt { flex: none; color: #dae1dc; }

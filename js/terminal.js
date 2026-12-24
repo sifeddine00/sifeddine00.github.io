@@ -27,6 +27,9 @@
         contact: "me contacter",
         "open <n>": "ouvrir l'étude de cas n",
         "goto <section>": "aller à une section",
+        "cat profil.json": "mes informations en JSON",
+        "git log": "mon parcours en historique Git",
+        "grep <tech>": "projets qui utilisent une technologie",
         cv: "télécharger mon CV",
         "lang <fr|en|ar>": "changer de langue",
         "ask <question>": "poser une question à l'IA, ici",
@@ -44,6 +47,7 @@
       stopped: "^C interrompu",
       going: (s) => `↳ saut vers #${s}…`,
       openHint: "Tapez 'open <n>' pour ouvrir un projet, ou 'goto projects'.",
+      noMatch: (q) => `Aucun projet avec "${q}".`,
       badProject: "Numéro de projet invalide.",
       badSection: (l) => `Sections : ${l}`,
       opening: (t) => `↳ ouverture de « ${t} »…`,
@@ -76,6 +80,9 @@
         contact: "get in touch",
         "open <n>": "open case study n",
         "goto <section>": "jump to a section",
+        "cat profil.json": "my details as JSON",
+        "git log": "my path as a Git history",
+        "grep <tech>": "projects that use a technology",
         cv: "download my resume",
         "lang <fr|en|ar>": "switch language",
         "ask <question>": "ask the AI, right here",
@@ -93,6 +100,7 @@
       stopped: "^C stopped",
       going: (s) => `↳ jumping to #${s}…`,
       openHint: "Type 'open <n>' to open a project, or 'goto projects'.",
+      noMatch: (q) => `No project with "${q}".`,
       badProject: "Invalid project number.",
       badSection: (l) => `Sections: ${l}`,
       opening: (t) => `↳ opening "${t}"…`,
@@ -125,6 +133,9 @@
         contact: "تواصل معي",
         "open <n>": "فتح دراسة الحالة رقم n",
         "goto <section>": "الانتقال إلى قسم",
+        "cat profil.json": "معلوماتي بصيغة JSON",
+        "git log": "مساري كسجل Git",
+        "grep <tech>": "المشاريع التي تستخدم تقنية",
         cv: "تحميل سيرتي الذاتية",
         "lang <fr|en|ar>": "تغيير اللغة",
         "ask <question>": "اسأل الذكاء الاصطناعي هنا",
@@ -142,6 +153,7 @@
       stopped: "^C تم الإيقاف",
       going: (s) => `↳ الانتقال إلى #${s}…`,
       openHint: "اكتب 'open <n>' لفتح مشروع، أو 'goto projects'.",
+      noMatch: (q) => `لا يوجد مشروع يستخدم "${q}".`,
       badProject: "رقم مشروع غير صالح.",
       badSection: (l) => `الأقسام: ${l}`,
       opening: (t) => `↳ فتح «${t}»…`,
@@ -321,6 +333,41 @@
       const id = (s || "").replace(/^#/, "").toLowerCase();
       if (!SECTIONS.includes(id)) { print(S().badSection(SECTIONS.join(", ")), "t-err"); return; }
       return goto(id, 300);
+    },
+    // these three read the home page: from a project page, go there
+    cat(file) {
+      if (file !== "profil.json") { print("usage: cat profil.json", "t-dim"); return; }
+      const rows = $$("#about .json li");
+      if (!rows.length) return goto("about");
+      const value = (li) => {
+        if ($("em", li)) return true;
+        const list = $$(".json__list strong", li);
+        return list.length ? list.map(txt) : txt($("strong, a", li));
+      };
+      const data = Object.fromEntries(rows.map((li) => [txt($("b", li)).toLowerCase(), value(li)]));
+      print(JSON.stringify(data, null, 2));
+    },
+    git(sub) {
+      if (sub !== "log") { print("usage: git log", "t-dim"); return; }
+      const rows = $$(".journey__row");
+      if (!rows.length) return goto("journey");
+      rows.forEach((r, i) => {
+        const branch = r.classList.contains("journey__row--branch");
+        print([[branch ? "| * " : "*   ", "t-cmd"], [i ? "" : "(HEAD) ", "t-ok"], [txt($(".journey__title", r)), ""], " ", [txt($(".journey__date", r)), "t-dim"]], "t-graph");
+      });
+    },
+    grep(...words) {
+      const q = words.join(" ").replace(/["']/g, "").trim();
+      if (!q) { print("usage: grep React", "t-dim"); return; }
+      if (!$("#projects")) return goto("projects");
+      let found = false;
+      projects().forEach((p, i) => {
+        const tech = $$("#projects .project")[i].dataset.tech.split(",").filter((t) => t.toLowerCase().includes(q.toLowerCase()));
+        if (!tech.length) return;
+        found = true;
+        print([[`[${i + 1}] `, "t-cmd"], `${p.title}: `, [tech.join(", "), "t-ok"]]);
+      });
+      print(found ? S().openHint : S().noMatch(q), "t-dim");
     },
     cv() {
       print(S().cv, "t-dim");

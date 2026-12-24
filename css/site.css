@@ -125,7 +125,7 @@ body::before {
   opacity: 0.05;
   /* a tiny pre-made noise tile (an SVG turbulence filter was computed on load
      over a layer four times the screen) */
-  background: url("../assets/img/grain.png?v=5.12.0") repeat;
+  background: url("../assets/img/grain.png?v=5.13.0") repeat;
   background-size: 128px 128px;
 }
 
@@ -1725,6 +1725,71 @@ html[lang="ar"] .filter button { font-family: var(--font-main); }
   background: var(--success);
   color: var(--on-accent);
   font: 700 0.78rem/1.6 var(--font-mono);
+}
+
+/* project pages: a request travelling through the application */
+.flow {
+  margin-top: 1.4rem;
+  padding: 1.4rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: rgba(6, 28, 23, 0.82);
+}
+.flow__map { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); margin: 1.2rem 0; padding-top: 3rem; }
+.flow__map::before { content: ""; position: absolute; top: 2.3rem; left: 12.5%; right: 12.5%; height: 2px; background: var(--border); }
+.flow__node {
+  position: relative;
+  padding-top: 0.6rem;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  transition: color 0.3s;
+}
+.flow__node::before {
+  content: "";
+  position: absolute;
+  top: -0.7rem;
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  margin: -7px;
+  border-radius: 50%;
+  border: 2px solid var(--text-muted);
+  background: var(--bg);
+  transition: background 0.3s, border-color 0.3s;
+}
+.flow__node.is-on { color: var(--text); }
+.flow__node.is-on::before { background: var(--accent); border-color: var(--accent); }
+.flow__msg {
+  --at: 1;
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: calc((var(--at) + 0.5) * 25%);
+  transform: translateX(-50%);
+  padding: 0.1rem 0.6rem;
+  border-radius: 6px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font: 700 0.78rem/1.7 var(--font-mono);
+  white-space: nowrap;
+  transition: left 0.8s var(--ease);
+}
+.flow__msg:empty { visibility: hidden; }
+.flow__steps { counter-reset: step; list-style: none; padding: 0; }
+.flow__steps li { counter-increment: step; border-top: 1px solid var(--line); }
+.flow__steps button { display: grid; grid-template-columns: 1.6rem 1fr; gap: 0.15rem 0.4rem; width: 100%; padding: 0.8rem 0.6rem; text-align: start; transition: background 0.3s; }
+.flow__steps button::before { content: counter(step) / ""; grid-row: span 2; font-family: var(--font-mono); color: var(--text-muted); }
+.flow__steps b { justify-self: start; font-family: var(--font-mono); font-size: 0.82rem; font-weight: 500; color: #7ee0b5; }
+.flow__steps span { color: var(--text-muted); font-size: 0.96rem; line-height: 1.6; transition: color 0.3s; }
+.flow__steps button:hover span, .flow__steps [aria-current] span { color: var(--text); }
+.flow__steps [aria-current] { background: rgba(242, 184, 57, 0.1); }
+.flow__steps [aria-current]::before { color: var(--accent-soft); }
+@media (max-width: 600px) {
+  .flow { padding: 1rem 0.6rem; }
+  .flow__node { font-size: 0.7rem; }
+  .flow__msg { font-size: 0.7rem; padding-inline: 0.4rem; }
 }
 
 /* contact: the request, written live */

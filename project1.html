@@ -19,9 +19,9 @@
 
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/inter-latin.woff2" crossorigin>
 
-  <link rel="stylesheet" href="css/site.css?v=5.12.0">
-  <link rel="stylesheet" href="css/chat.css?v=5.12.0" media="print" onload="this.media='all'">
-  <noscript><link rel="stylesheet" href="css/chat.css?v=5.12.0"></noscript>
+  <link rel="stylesheet" href="css/site.css?v=5.13.0">
+  <link rel="stylesheet" href="css/chat.css?v=5.13.0" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="css/chat.css?v=5.13.0"></noscript>
 </head>
 <body class="case-page">
   <div class="case-stars" aria-hidden="true"></div>
@@ -82,6 +82,24 @@
         <article class="case__main">
           <h2 class="case__h" data-reveal data-i18n="case.about">À propos du projet</h2>
           <p class="case__lead" data-reveal data-i18n="case.p1.about">Ce projet, réalisé dans le cadre de mon stage de fin d'études, a pour objectif de concevoir et développer une plateforme web complète de gestion des surveillances d'examens universitaires. Le système automatise la planification des salles, l'affectation des surveillants et le suivi en temps réel des sessions d'examens.</p>
+
+          <h2 class="case__h" data-reveal data-i18n="case.p1.flow_h">Suivez une connexion</h2>
+          <p data-reveal data-i18n="case.p1.flow_sub">Cliquez sur le bouton pour voir ce qui se passe entre le clic et l'affichage des examens.</p>
+          <div class="flow" data-reveal>
+            <button type="button" class="btn btn--primary btn--sm flow__go"><span data-i18n="case.p1.flow_go">Se connecter</span></button>
+            <div class="flow__map" dir="ltr" aria-hidden="true">
+              <span class="flow__msg"></span>
+              <span class="flow__node">Keycloak</span><span class="flow__node">React</span><span class="flow__node">Spring Boot</span><span class="flow__node">PostgreSQL</span>
+            </div>
+            <ol class="flow__steps" role="list">
+              <li><button type="button" data-to="0" data-msg="login"><b dir="ltr">React → Keycloak</b><span data-i18n="case.p1.flow_1">React envoie l'utilisateur vers la page de connexion Keycloak.</span></button></li>
+              <li><button type="button" data-to="1" data-msg="JWT"><b dir="ltr">Keycloak → React</b><span data-i18n="case.p1.flow_2">Keycloak vérifie l'identité et renvoie un jeton signé, qui contient le rôle.</span></button></li>
+              <li><button type="button" data-to="2" data-msg="GET + JWT"><b dir="ltr">React → Spring Boot</b><span data-i18n="case.p1.flow_3">React demande les examens à l'API et joint ce jeton.</span></button></li>
+              <li><button type="button" data-to="2" data-msg="JWT ✓"><b dir="ltr">Spring Boot</b><span data-i18n="case.p1.flow_4">Spring Security vérifie le jeton et le rôle. Sans le bon rôle, la demande est refusée.</span></button></li>
+              <li><button type="button" data-to="3" data-msg="SQL"><b dir="ltr">Spring Boot → PostgreSQL</b><span data-i18n="case.p1.flow_5">JPA/Hibernate transforme la demande en requête SQL pour PostgreSQL.</span></button></li>
+              <li><button type="button" data-to="1" data-msg="JSON"><b dir="ltr">PostgreSQL → React</b><span data-i18n="case.p1.flow_6">Les données reviennent en JSON et React affiche les examens.</span></button></li>
+            </ol>
+          </div>
 
           <h2 class="case__h" data-reveal data-i18n="case.features">Fonctionnalités principales</h2>
           <ul class="case__list">
@@ -144,9 +162,9 @@
     </div>
   </footer>
 
-  <script src="js/cases-i18n.js?v=5.12.0" defer></script>
-  <script src="js/i18n.js?v=5.12.0" defer></script>
-  <script src="js/site.js?v=5.12.0" defer></script>
+  <script src="js/cases-i18n.js?v=5.13.0" defer></script>
+  <script src="js/i18n.js?v=5.13.0" defer></script>
+  <script src="js/site.js?v=5.13.0" defer></script>
   <script>
     (() => {
       let loaded;
@@ -154,7 +172,7 @@
         if (loaded) return; loaded = true;
         ["pointerdown","touchstart","keydown","wheel"].forEach(e => window.removeEventListener(e, load, true));
         const s = document.createElement("script");
-        s.src = "js/chat.js?v=5.12.0";
+        s.src = "js/chat.js?v=5.13.0";
         s.defer = true;
         document.head.appendChild(s);
       };

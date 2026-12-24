@@ -52,7 +52,7 @@
   /* ========== TERMINAL ==========
      Ctrl/Cmd+K, the ` key or a [data-terminal] button opens a developer
      terminal. Its files load on first use only, so the page pays nothing. */
-  const TERM_V = "5.12.0";
+  const TERM_V = "5.13.0";
   let termLoad = null;
   const loadTerminal = () => termLoad || (termLoad = new Promise((resolve, reject) => {
     const css = document.createElement("link");
@@ -251,6 +251,30 @@
     all.addEventListener("click", () => choose(all));
     window.addEventListener("projects:reset", () => choose(all));
   }
+
+  /* ========== REQUEST DIAGRAM (project pages) ========== */
+  document.querySelectorAll(".flow").forEach((flow) => {
+    const steps = [...flow.querySelectorAll(".flow__steps button")];
+    const nodes = flow.querySelectorAll(".flow__node");
+    const msg = flow.querySelector(".flow__msg");
+    let timer;
+    const go = (i) => {
+      const { to, msg: text } = steps[i].dataset;
+      steps.forEach((s, n) => (n === i ? s.setAttribute("aria-current", "step") : s.removeAttribute("aria-current")));
+      nodes.forEach((n, k) => n.classList.toggle("is-on", k === Number(to)));
+      msg.textContent = text;
+      msg.style.setProperty("--at", to);
+    };
+    const play = (i) => {
+      go(i);
+      if (i + 1 < steps.length) timer = setTimeout(play, 2600, i + 1);
+    };
+    flow.querySelector(".flow__go").addEventListener("click", () => { clearTimeout(timer); play(0); });
+    steps.forEach((s, i) => s.addEventListener("click", () => { clearTimeout(timer); go(i); }));
+  });
+
+  /* ========== HELLO TO WHOEVER OPENS THE CONSOLE ========== */
+  if (window.i18n) console.log("%cSif-Eddine Laidi%c\n" + window.i18n.t("v4.console"), "font: 700 20px monospace; color: #f2b33d", "");
 
   /* ========== REVEAL ========== */
   const revealEls = document.querySelectorAll("[data-reveal]");
