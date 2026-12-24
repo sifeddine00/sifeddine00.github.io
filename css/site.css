@@ -125,7 +125,7 @@ body::before {
   opacity: 0.05;
   /* a tiny pre-made noise tile (an SVG turbulence filter was computed on load
      over a layer four times the screen) */
-  background: url("../assets/img/grain.png?v=5.11.0") repeat;
+  background: url("../assets/img/grain.png?v=5.11.1") repeat;
   background-size: 128px 128px;
 }
 
@@ -330,8 +330,8 @@ html[lang="ar"] .nav__link { letter-spacing: 0; font-size: 0.9rem; }
 
 .term-hint {
   position: absolute;
-  inset-inline-start: 2rem;
-  bottom: 1.4rem;
+  inset-inline-start: max(1.5rem, (100% - var(--max-width)) / 2); /* the content edge, clear of the Git line */
+  bottom: 0.7rem;
   display: flex;
   align-items: center;
   gap: 0.35rem;
@@ -352,7 +352,8 @@ html[lang="ar"] .nav__link { letter-spacing: 0; font-size: 0.9rem; }
   color: var(--text);
   background: rgba(255, 255, 255, 0.03);
 }
-.term-hint span { margin-inline-start: 0.3rem; }
+.term-hint span { margin-left: 0.3rem; }
+html[dir="rtl"] .term-hint { flex-direction: row-reverse; } /* keys keep their keyboard order */
 @media (hover: none), (max-width: 900px) { .term-hint { display: none; } }
 
 .nav__burger {
