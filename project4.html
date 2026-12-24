@@ -19,9 +19,9 @@
 
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/inter-latin.woff2" crossorigin>
 
-  <link rel="stylesheet" href="css/site.css?v=5.14.0">
-  <link rel="stylesheet" href="css/chat.css?v=5.14.0" media="print" onload="this.media='all'">
-  <noscript><link rel="stylesheet" href="css/chat.css?v=5.14.0"></noscript>
+  <link rel="stylesheet" href="css/site.css?v=5.15.0">
+  <link rel="stylesheet" href="css/chat.css?v=5.15.0" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="css/chat.css?v=5.15.0"></noscript>
 </head>
 <body class="case-page">
   <div class="case-stars" aria-hidden="true"></div>
@@ -83,6 +83,24 @@
           <h2 class="case__h" data-reveal data-i18n="case.about">À propos du projet</h2>
           <p class="case__lead" data-reveal data-i18n="case.p4.about">Ce projet académique de longue durée répond au besoin croissant de plateformes d'apprentissage en ligne : un écosystème éducatif complet qui réunit la gestion des cours, des exercices et le suivi de la progression des apprenants.</p>
 
+          <h2 class="case__h" data-reveal data-i18n="case.p4.flow_h">Suivez une réponse</h2>
+          <p data-reveal data-i18n="case.p4.flow_sub">Cliquez sur le bouton pour suivre la réponse d'un étudiant jusqu'à ses statistiques.</p>
+          <div class="flow" style="--n: 3" data-reveal>
+            <button type="button" class="btn btn--primary btn--sm flow__go"><span data-i18n="case.p4.flow_go">Envoyer la réponse</span></button>
+            <div class="flow__map" dir="ltr" aria-hidden="true">
+              <span class="flow__msg" style="--at: 0"></span>
+              <span class="flow__node">React</span><span class="flow__node">Spring Boot</span><span class="flow__node">MySQL</span>
+            </div>
+            <ol class="flow__steps" role="list">
+              <li><button type="button" data-to="0" data-msg="quiz"><b dir="ltr">React</b><span data-i18n="case.p4.flow_1">L'étudiant répond à un exercice.</span></button></li>
+              <li><button type="button" data-to="1" data-msg="POST + JWT"><b dir="ltr">React → Spring Boot</b><span data-i18n="case.p4.flow_2">React envoie la réponse à l'API et joint le jeton de l'étudiant.</span></button></li>
+              <li><button type="button" data-to="1" data-msg="role ✓"><b dir="ltr">Spring Boot</b><span data-i18n="case.p4.flow_3">Spring Security vérifie le jeton et le rôle « étudiant » donné par Keycloak.</span></button></li>
+              <li><button type="button" data-to="2" data-msg="SQL"><b dir="ltr">Spring Boot → MySQL</b><span data-i18n="case.p4.flow_4">Spring Boot note la réponse, puis enregistre la réponse et le résultat dans MySQL.</span></button></li>
+              <li><button type="button" data-to="1" data-msg="stats"><b dir="ltr">MySQL → Spring Boot</b><span data-i18n="case.p4.flow_5">Spring Boot relit les résultats et calcule la progression.</span></button></li>
+              <li><button type="button" data-to="0" data-msg="JSON"><b dir="ltr">Spring Boot → React</b><span data-i18n="case.p4.flow_6">React reçoit les statistiques et met à jour le graphique avec Chart.js.</span></button></li>
+            </ol>
+          </div>
+
           <h2 class="case__h" data-reveal data-i18n="case.features">Fonctionnalités principales</h2>
           <ul class="case__list">
             <li data-reveal style="--d:0.05s"><span class="case__check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span><span data-i18n="case.p4.f1">Catalogue de cours avec navigation par catégories</span></li>
@@ -143,9 +161,9 @@
     </div>
   </footer>
 
-  <script src="js/cases-i18n.js?v=5.14.0" defer></script>
-  <script src="js/i18n.js?v=5.14.0" defer></script>
-  <script src="js/site.js?v=5.14.0" defer></script>
+  <script src="js/cases-i18n.js?v=5.15.0" defer></script>
+  <script src="js/i18n.js?v=5.15.0" defer></script>
+  <script src="js/site.js?v=5.15.0" defer></script>
   <script>
     (() => {
       let loaded;
@@ -153,7 +171,7 @@
         if (loaded) return; loaded = true;
         ["pointerdown","touchstart","keydown","wheel"].forEach(e => window.removeEventListener(e, load, true));
         const s = document.createElement("script");
-        s.src = "js/chat.js?v=5.14.0";
+        s.src = "js/chat.js?v=5.15.0";
         s.defer = true;
         document.head.appendChild(s);
       };

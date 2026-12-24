@@ -52,7 +52,7 @@
   /* ========== TERMINAL ==========
      Ctrl/Cmd+K, the ` key or a [data-terminal] button opens a developer
      terminal. Its files load on first use only, so the page pays nothing. */
-  const TERM_V = "5.14.0";
+  const TERM_V = "5.15.0";
   let termLoad = null;
   const loadTerminal = () => termLoad || (termLoad = new Promise((resolve, reject) => {
     const css = document.createElement("link");

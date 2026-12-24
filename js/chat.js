@@ -92,7 +92,7 @@
   // Assistant extras: voice, guided tour, page spotlight (js/assistant.js).
   // Loaded on first use only, so the page pays nothing up front.
   // ---------------------------------------------------------------------
-  const ASSISTANT_V = "5.14.0";
+  const ASSISTANT_V = "5.15.0";
   let assistantLoad = null;
   function loadAssistant() {
     if (window.portfolioAssistant) return Promise.resolve(window.portfolioAssistant);

@@ -19,9 +19,9 @@
 
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/inter-latin.woff2" crossorigin>
 
-  <link rel="stylesheet" href="css/site.css?v=5.14.0">
-  <link rel="stylesheet" href="css/chat.css?v=5.14.0" media="print" onload="this.media='all'">
-  <noscript><link rel="stylesheet" href="css/chat.css?v=5.14.0"></noscript>
+  <link rel="stylesheet" href="css/site.css?v=5.15.0">
+  <link rel="stylesheet" href="css/chat.css?v=5.15.0" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="css/chat.css?v=5.15.0"></noscript>
 </head>
 <body class="case-page">
   <div class="case-stars" aria-hidden="true"></div>
@@ -83,6 +83,24 @@
           <h2 class="case__h" data-reveal data-i18n="case.about">À propos du projet</h2>
           <p class="case__lead" data-reveal data-i18n="case.p2.about">Ce projet de stage s'inscrit dans la digitalisation des processus médicaux. L'objectif était de développer une plateforme web permettant aux médecins de créer, gérer et suivre les ordonnances de leurs patients de manière numérique et sécurisée.</p>
 
+          <h2 class="case__h" data-reveal data-i18n="case.p2.flow_h">Suivez une ordonnance</h2>
+          <p data-reveal data-i18n="case.p2.flow_sub">Cliquez sur le bouton pour suivre une ordonnance, du formulaire jusqu'au PDF.</p>
+          <div class="flow" style="--n: 3" data-reveal>
+            <button type="button" class="btn btn--primary btn--sm flow__go"><span data-i18n="case.p2.flow_go">Créer l'ordonnance</span></button>
+            <div class="flow__map" dir="ltr" aria-hidden="true">
+              <span class="flow__msg" style="--at: 0"></span>
+              <span class="flow__node">React</span><span class="flow__node">Laravel</span><span class="flow__node">MySQL</span>
+            </div>
+            <ol class="flow__steps" role="list">
+              <li><button type="button" data-to="0" data-msg="form"><b dir="ltr">React</b><span data-i18n="case.p2.flow_1">Le médecin choisit le patient et les médicaments dans le formulaire.</span></button></li>
+              <li><button type="button" data-to="1" data-msg="POST"><b dir="ltr">React → Laravel</b><span data-i18n="case.p2.flow_2">React envoie l'ordonnance à l'API REST de Laravel.</span></button></li>
+              <li><button type="button" data-to="1" data-msg="auth ✓"><b dir="ltr">Laravel</b><span data-i18n="case.p2.flow_3">Le middleware d'authentification vérifie que le médecin est bien connecté.</span></button></li>
+              <li><button type="button" data-to="2" data-msg="SQL"><b dir="ltr">Laravel → MySQL</b><span data-i18n="case.p2.flow_4">Eloquent enregistre l'ordonnance dans MySQL, et elle rejoint l'historique du patient.</span></button></li>
+              <li><button type="button" data-to="1" data-msg="PDF"><b dir="ltr">Laravel</b><span data-i18n="case.p2.flow_5">Laravel remplit le modèle d'ordonnance et génère le PDF.</span></button></li>
+              <li><button type="button" data-to="0" data-msg="PDF"><b dir="ltr">Laravel → React</b><span data-i18n="case.p2.flow_6">Le médecin reçoit le PDF, prêt à être utilisé.</span></button></li>
+            </ol>
+          </div>
+
           <h2 class="case__h" data-reveal data-i18n="case.features">Fonctionnalités principales</h2>
           <ul class="case__list">
             <li data-reveal style="--d:0.05s"><span class="case__check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span><span data-i18n="case.p2.f1">Création et gestion d'ordonnances avec une interface intuitive</span></li>
@@ -143,9 +161,9 @@
     </div>
   </footer>
 
-  <script src="js/cases-i18n.js?v=5.14.0" defer></script>
-  <script src="js/i18n.js?v=5.14.0" defer></script>
-  <script src="js/site.js?v=5.14.0" defer></script>
+  <script src="js/cases-i18n.js?v=5.15.0" defer></script>
+  <script src="js/i18n.js?v=5.15.0" defer></script>
+  <script src="js/site.js?v=5.15.0" defer></script>
   <script>
     (() => {
       let loaded;
@@ -153,7 +171,7 @@
         if (loaded) return; loaded = true;
         ["pointerdown","touchstart","keydown","wheel"].forEach(e => window.removeEventListener(e, load, true));
         const s = document.createElement("script");
-        s.src = "js/chat.js?v=5.14.0";
+        s.src = "js/chat.js?v=5.15.0";
         s.defer = true;
         document.head.appendChild(s);
       };
