@@ -354,8 +354,8 @@
     let soundOn = true;
     try { soundOn = localStorage.getItem(SOUND_KEY) !== "0"; } catch { /* ignore */ }
     let blocked = false;
-    // recorded voices exist for French and English; Arabic shows captions only
-    const VOICED = ["fr", "en"];
+    // the Arabic clips are in Darija, made with tools/voix-darija.mjs
+    const VOICED = ["fr", "en", "ar"];
     const hasVoice = () => VOICED.includes(lang());
     const audio = () => window.__tourAudio || (window.__tourAudio = new Audio());
     const clipSrc = (i) => `assets/audio/tour/${STEPS[i].text[lang()] ? lang() : "fr"}/${String(i + 1).padStart(2, "0")}.mp3`;
@@ -369,7 +369,7 @@
        separately (fetch + OfflineAudioContext) and read at audio.currentTime.
        - "env": that real curve, in time with the voice;
        - "sim": a syllable-like flutter until the curve is ready (or if it fails);
-       - typing: with no voice (Arabic, sound off), each typed letter opens it. */
+       - typing: with no voice (sound off or blocked), each typed letter opens it. */
     const envCache = new Map();
     function envelope(src) {
       if (envCache.has(src)) return envCache.get(src);
@@ -561,6 +561,7 @@
             <button type="button" class="ai-tour__btn" data-act="stop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
           </span>
         </div>
+        <a class="ai-tour__credit" href="https://elevenlabs.io" target="_blank" rel="noopener" hidden>الصوت: elevenlabs.io</a>
         <button type="button" class="ai-tour__cta" hidden></button>`;
       card.addEventListener("click", (e) => {
         const b = e.target.closest("[data-act]");
@@ -594,6 +595,8 @@
       set("pause", paused ? "chat.tour_play" : "chat.tour_pause");
       set("stop", "chat.tour_stop");
       card.querySelector(".ai-tour__cta").textContent = t("chat.tour_cta");
+      // only the Darija voice is made with ElevenLabs; its free plan asks for this credit
+      card.querySelector(".ai-tour__credit").hidden = lang() !== "ar";
       syncSound();
     }
 

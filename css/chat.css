@@ -1994,6 +1994,8 @@ html[lang="ar"] .ai-tour, html[lang="ar"] .ai-tour__cta { font-family: "IBM Plex
 @media (prefers-reduced-motion: reduce) { .ai-tour__btn--sound.is-blocked { animation: none; } }
 /* narrow phones: five buttons, chapter dots and the counter on one line */
 .ai-tour__count { white-space: nowrap; }
+.ai-tour__credit { display: block; width: fit-content; margin-top: 6px; font-size: 11px; color: #94a398; }
+.ai-tour__credit[hidden] { display: none; }
 @media (max-width: 420px) {
   .ai-tour { padding-inline: 0.8rem; }
   .ai-tour__btns { gap: 0.25rem; }

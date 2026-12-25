@@ -92,7 +92,7 @@
   // Assistant extras: voice, guided tour, page spotlight (js/assistant.js).
   // Loaded on first use only, so the page pays nothing up front.
   // ---------------------------------------------------------------------
-  const ASSISTANT_V = "5.16.0";
+  const ASSISTANT_V = "5.17.0";
   let assistantLoad = null;
   function loadAssistant() {
     if (window.portfolioAssistant) return Promise.resolve(window.portfolioAssistant);
@@ -179,7 +179,7 @@
     close.addEventListener("click", closeInvite);
     const title = el("p", "ai-invite__title", t("invite.title"));
     title.id = "ai-invite-title";
-    const text = el("p", "ai-invite__text", t(lang() === "ar" ? "invite.text_ar" : "invite.text"));
+    const text = el("p", "ai-invite__text", t("invite.text"));
     const row = el("div", "ai-invite__row");
     const go = el("button", "ai-invite__go");
     go.type = "button";
