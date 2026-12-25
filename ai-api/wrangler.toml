@@ -16,6 +16,7 @@ workers_dev = true
 # --- Secrets (a definir via `wrangler.cmd secret put`, jamais dans ce fichier) ---
 # GROQ_API_KEY          cle Groq Cloud (gratuite sur console.groq.com/keys) [RECOMMANDE]
 # HF_TOKEN              (alternatif) token Hugging Face
+# ADMIN_KEY             mot de passe de /admin, 16 caracteres minimum [OBLIGATOIRE pour /admin]
 # ALLOWED_ORIGINS       origines autorisees, separees par des virgules
 # CHAT_MODEL            optionnel, par defaut llama-3.3-70b-versatile (Groq) ou Qwen3-4B-Instruct-2507 (HF)
 # CHAT_MAX_TOKENS       optionnel, par defaut 700

@@ -279,7 +279,10 @@ wrangler.cmd kv:namespace create CHAT
 # 2. définir la clé secrète Groq (obtenue gratuitement sur console.groq.com/keys)
 wrangler.cmd secret put GROQ_API_KEY
 
-# 3. déployer sur Cloudflare Workers
+# 3. définir le mot de passe de l'espace /admin (16 caractères minimum)
+wrangler.cmd secret put ADMIN_KEY
+
+# 4. déployer sur Cloudflare Workers
 wrangler.cmd deploy
 ```
 

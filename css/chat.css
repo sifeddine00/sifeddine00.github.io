@@ -1634,7 +1634,7 @@ html[lang="ar"] .chat-lead__field > span { font-family: inherit; letter-spacing:
   background: rgba(242, 184, 57, 0.12);
 }
 
-:root:not([data-theme="light"]) .chat-disclaimer { color: #b2beb5; font-size: 0.72rem; }
+:root:not([data-theme="light"]) .chat-disclaimer { color: #b2beb5; font-size: 0.75rem; }
 :root:not([data-theme="light"]) .chat-typing span { background: var(--c-accent-soft); }
 
 /* identite + saisie */
@@ -1795,7 +1795,7 @@ html[dir="rtl"] .chat-action[download]::after { content: "↓"; }
 
   /* the optional name field takes a full row: hidden on phones */
   .chat-user-bar { display: none; }
-  :root .chat-disclaimer { font-size: 0.62rem; padding-block: 0.25rem; }
+  :root .chat-disclaimer { font-size: 0.75rem; padding-block: 0.25rem; }
   :root:not([data-theme="light"]) .chat-form { padding: 0.55rem 0.75rem calc(0.55rem + env(safe-area-inset-bottom)); }
   .chat-input { font-size: 16px; } /* no zoom on focus in iOS */
 
