@@ -68,11 +68,46 @@ await test("CSV : 11 colonnes, contact present, pas de formule", async () => {
   assert.ok(rows.some((r) => r.includes(`"'=HYPERLINK`)));
   assert.ok(JSON.parse(await text("/admin/export?format=json")).length > 60);
 });
-await test("recontacte puis annule", async () => {
-  await go("/admin/done", { body: { id: "lead1" } });
+const contact = (body, origin = "http://127.0.0.1:8000") => fetch(`${base}/api/contact`, {
+  method: "POST", headers: { "Content-Type": "application/json", ...(origin && { Origin: origin }) }, body: JSON.stringify(body),
+});
+const card = (page, mark) => page.split("<article").find((a) => a.includes(mark)) || "";
+const sara = { name: "Sara", email: "sara@exemple.test", subject: "Poste React", message: "Bonjour, un <b>poste</b>", lang: "en", sessionId: "sess_sara123" };
+await test("statut et note", async () => {
+  await go("/admin/follow", { body: { id: "lead1", status: "entretien", note: "rappeler \"lundi\" <b>" } });
   assert.ok(!(await text("/admin?view=contact")).includes("rh@exemple.test"));
-  await go("/admin/done", { body: { id: "lead1" } });
+  const lead = card(await text("/admin?view=people"), "rh@exemple.test");
+  assert.ok(lead.includes('value="entretien" selected') && lead.includes("rappeler &#34;lundi&#34; &#60;b&#62;"));
+  assert.ok((await text("/admin?q=rappeler")).includes("rh@exemple.test"));
+  assert.equal((await go("/admin/follow", { body: { id: "lead1", status: "toString" } })).status, 400);
+  await go("/admin/follow", { body: { id: "lead1", status: "nouveau", note: "" } });
   assert.ok((await text("/admin?view=contact")).includes("rh@exemple.test"));
+});
+await test("message du formulaire : range, sans compter comme question", async () => {
+  const counts = (page) => page.match(/<strong>\d+<\/strong>/g).slice(1, 3).join();
+  const before = await text("/admin");
+  assert.equal((await contact(sara)).status, 200);
+  const after = await text("/admin");
+  assert.equal(counts(after), counts(before));
+  const c = card(after, "sara@exemple.test");
+  assert.ok(c.includes("Message du formulaire") && c.includes("Poste React") && c.includes("&#60;b&#62;poste"));
+  assert.ok(c.includes("mailto:sara@exemple.test?subject=Your%20message") && c.includes("Hello%20Sara"));
+});
+await test("il ecrit de nouveau : retour en tete, note gardee", async () => {
+  await go("/admin/follow", { body: { id: "sess_sara123", status: "termine", note: "vu" } });
+  assert.equal((await contact({ ...sara, message: "Une relance" })).status, 200);
+  const c = card(await text("/admin?view=contact"), "sara@exemple.test");
+  assert.ok(c.includes("Une relance") && c.includes('value="vu"') && c.includes("2 messages"));
+});
+await test("WhatsApp pour un telephone, pas d'injection dans les liens", async () => {
+  assert.ok(card(await text("/admin?view=people"), "+212 600").includes("https://wa.me/212600000000?text="));
+  await contact({ ...sara, sessionId: 'x"', email: "a?bcc=z@evil.test" });
+  assert.ok((await text("/admin?view=people")).includes("mailto:a%3Fbcc%3Dz@evil.test?subject="));
+});
+await test("formulaire : entrees refusees", async () => {
+  assert.equal((await contact(sara, "https://evil.test")).status, 403);
+  assert.equal((await contact(sara, null)).status, 403);
+  for (const bad of [null, [], { ...sara, email: "x" }, { ...sara, name: " " }, { ...sara, message: 5 }]) assert.equal((await contact(bad)).status, 400);
 });
 await test("suppression d'une seule conversation", async () => {
   const count = async () => JSON.parse(await text("/admin/export?format=json")).length;
@@ -89,4 +124,9 @@ await test("5 essais au maximum, meme simultanes", async () => {
 });
 await test("deconnexion", async () => {
   assert.match((await go("/admin/logout", { body: { x: 1 } })).headers.get("set-cookie"), /Max-Age=0/);
+});
+await test("50 messages de formulaire par jour au maximum", async () => {
+  let last = 200;
+  for (let i = 0; i < 60 && last === 200; i++) last = (await contact({ ...sara, sessionId: "sess_flood1" })).status;
+  assert.equal(last, 429);
 });

@@ -38,7 +38,7 @@ détient. C'est la raison d'être du Worker, le site restant du HTML statique.
 | `css/chat.css` | widget de chat (FAB, panneau, RTL, sombre, mobile) |
 | `js/chat.js` | widget, streaming SSE, historique, repli contact |
 | `js/i18n.js` | 24 clés `chat.*` ajoutées en fr / en / ar |
-| `ai-api/worker.js` | API Cloudflare : `/api/chat`, `/api/health` |
+| `ai-api/worker.js` | API Cloudflare : `/api/chat`, `/api/contact`, `/api/health` |
 | `ai-api/profile.js` | import et décodage du profil |
 | `ai-api/data/profile.json` | **source de vérité** du contenu du chatbot |
 | `ai-api/wrangler.toml` | configuration du Worker |

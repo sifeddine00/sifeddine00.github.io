@@ -52,7 +52,7 @@
   /* ========== TERMINAL ==========
      Ctrl/Cmd+K, the ` key or a [data-terminal] button opens a developer
      terminal. Its files load on first use only, so the page pays nothing. */
-  const TERM_V = "5.18.0";
+  const TERM_V = "5.19.0";
   let termLoad = null;
   const loadTerminal = () => termLoad || (termLoad = new Promise((resolve, reject) => {
     const css = document.createElement("link");
@@ -419,6 +419,15 @@
         if (res.ok) {
           status.textContent = tr("contact.form_success", "Message envoyé avec succès !");
           status.className = "form-status success";
+          // copy for the private dashboard; the email has already gone, so a failure here is silent
+          let sessionId;
+          try { sessionId = sessionStorage.getItem("sif_chat_session"); } catch {}
+          fetch(document.querySelector('meta[name="ai-api"]').content + "/api/contact", {
+            method: "POST",
+            keepalive: true,
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ name, email, subject, message, sessionId, lang: document.documentElement.lang }),
+          }).catch(() => {});
           form.reset();
         } else {
           status.textContent = tr("contact.form_status_" + res.status,

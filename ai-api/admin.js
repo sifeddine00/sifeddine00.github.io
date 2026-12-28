@@ -13,6 +13,10 @@ const TRIES_MINUTES = 15;
 const PER_PAGE = 20;
 const DAYS = 14;
 const COOKIE = "sif_admin";
+const FORM = "contact-form"; // valeur de model_used pour un message de formulaire
+const FORMS_PER_DAY = 50;
+const STATUS = { nouveau: "Nouveau", contacte: "Contacté", entretien: "Entretien", termine: "Terminé" };
+const NEW_SQL = "session_id NOT IN (SELECT session_id FROM admin_follow WHERE status <> 'nouveau')";
 const SITE = "https://sifeddine-laidi.cv";
 
 // shortcut: phrases that usually mean "I don't know"; ask the model to flag it if this misses too many
@@ -70,15 +74,30 @@ async function login(request, env) {
 /* ---------- donnees ---------- */
 const ensureTables = (env) => env.DB.batch([
   env.DB.prepare("CREATE TABLE IF NOT EXISTS admin_tries (ip TEXT NOT NULL, at INTEGER NOT NULL)"),
-  env.DB.prepare("CREATE TABLE IF NOT EXISTS admin_done (session_id TEXT PRIMARY KEY, at INTEGER NOT NULL)"),
+  env.DB.prepare("CREATE TABLE IF NOT EXISTS admin_follow (session_id TEXT PRIMARY KEY, status TEXT NOT NULL DEFAULT 'nouveau', note TEXT NOT NULL DEFAULT '')"),
 ]);
+
+// Message d'un formulaire du site : range avec la conversation du meme visiteur.
+export async function saveContact(env, m) {
+  await ensureTables(env);
+  // shortcut: one daily cap for everyone, Formspree still gets the rest; count per visitor if spam ever fills it
+  const { n } = await env.DB.prepare("SELECT COUNT(*) AS n FROM chat_logs WHERE model_used = ? AND created_at > datetime('now', '-1 day')").bind(FORM).first();
+  if (n >= FORMS_PER_DAY) return false;
+  await env.DB.batch([
+    env.DB.prepare("INSERT INTO chat_logs (session_id, lang, country, user_name, user_contact, user_question, ai_response, model_used) VALUES (?, ?, ?, ?, ?, ?, '', ?)")
+      .bind(m.sessionId, m.lang, m.country, m.name, m.email, m.text, FORM),
+    // il ecrit de nouveau : il repasse en tete de liste, la note reste
+    env.DB.prepare("UPDATE admin_follow SET status = 'nouveau' WHERE session_id = ?").bind(m.sessionId),
+  ]);
+  return true;
+}
 
 function filters(url) {
   const pick = (name, allowed) => (allowed.includes(url.searchParams.get(name)) ? url.searchParams.get(name) : "");
   return {
     q: (url.searchParams.get("q") || "").trim().slice(0, 100),
     lang: pick("lang", ["fr", "en", "ar"]),
-    view: pick("view", ["contact", "unsure"]),
+    view: pick("view", ["contact", "people", "unsure"]),
     page: Math.max(1, Math.min(9999, parseInt(url.searchParams.get("page"), 10) || 1)),
   };
 }
@@ -87,29 +106,34 @@ async function loadData(env, f) {
   const where = [], args = [];
   if (f.q) {
     const like = `%${f.q.replace(/[\\%_]/g, "\\$&")}%`;
-    where.push(`(${["user_question", "ai_response", "user_name", "user_contact"].map((c) => `${c} LIKE ? ESCAPE '\\'`).join(" OR ")})`);
-    args.push(like, like, like, like);
+    where.push(`(${["user_question", "ai_response", "user_name", "user_contact"].map((c) => `${c} LIKE ? ESCAPE '\\'`).join(" OR ")}
+      OR session_id IN (SELECT session_id FROM admin_follow WHERE note LIKE ? ESCAPE '\\'))`);
+    args.push(like, like, like, like, like);
   }
   if (f.lang) { where.push("lang = ?"); args.push(f.lang); }
-  if (f.view === "contact") where.push("user_contact IS NOT NULL AND session_id NOT IN (SELECT session_id FROM admin_done)");
+  if (f.view === "contact") where.push(`user_contact IS NOT NULL AND ${NEW_SQL}`);
+  if (f.view === "people") where.push("user_contact IS NOT NULL");
   if (f.view === "unsure") { where.push(UNSURE_SQL); args.push(...UNSURE); }
   const match = where.length ? `WHERE session_id IN (SELECT session_id FROM chat_logs WHERE ${where.join(" AND ")})` : "";
 
   const q = (sql, ...a) => env.DB.prepare(sql).bind(...a);
   // shortcut: Morocco is UTC+1; the day is one hour off during Ramadan
   const day = "date(created_at, '+1 hour')";
+  const asked = `model_used IS NOT '${FORM}'`; // un message de formulaire n'est pas une question
   const [count, threads, totals, unsure, todo, langs, countries, days] = await env.DB.batch([
     q(`SELECT COUNT(DISTINCT session_id) AS n FROM chat_logs ${match}`, ...args),
     q(`SELECT session_id, MAX(id) AS last, MAX(user_name) AS name, MAX(user_contact) AS contact, MAX(country) AS country,
-         session_id IN (SELECT session_id FROM admin_done) AS done
+         ${NEW_SQL} AS fresh,
+         (SELECT status FROM admin_follow a WHERE a.session_id = chat_logs.session_id) AS status,
+         (SELECT note FROM admin_follow a WHERE a.session_id = chat_logs.session_id) AS note
        FROM chat_logs ${match} GROUP BY session_id
-       ORDER BY (contact IS NOT NULL AND NOT done) DESC, last DESC LIMIT ? OFFSET ?`, ...args, PER_PAGE, (f.page - 1) * PER_PAGE),
-    q(`SELECT COUNT(*) AS questions, COUNT(DISTINCT session_id) AS visitors, COALESCE(SUM(${day} = date('now', '+1 hour')), 0) AS today FROM chat_logs`),
+       ORDER BY (contact IS NOT NULL AND fresh) DESC, last DESC LIMIT ? OFFSET ?`, ...args, PER_PAGE, (f.page - 1) * PER_PAGE),
+    q(`SELECT COALESCE(SUM(${asked}), 0) AS questions, COUNT(DISTINCT session_id) AS visitors, COALESCE(SUM(${asked} AND ${day} = date('now', '+1 hour')), 0) AS today FROM chat_logs`),
     q(`SELECT COUNT(*) AS n FROM chat_logs WHERE ${UNSURE_SQL}`, ...UNSURE),
-    q("SELECT COUNT(DISTINCT session_id) AS n FROM chat_logs WHERE user_contact IS NOT NULL AND session_id NOT IN (SELECT session_id FROM admin_done)"),
-    q("SELECT lang, COUNT(*) AS n FROM chat_logs GROUP BY lang ORDER BY n DESC"),
+    q(`SELECT COUNT(DISTINCT session_id) AS n FROM chat_logs WHERE user_contact IS NOT NULL AND ${NEW_SQL}`),
+    q(`SELECT lang, COUNT(*) AS n FROM chat_logs WHERE ${asked} GROUP BY lang ORDER BY n DESC`),
     q("SELECT country, COUNT(DISTINCT session_id) AS n FROM chat_logs GROUP BY country ORDER BY n DESC LIMIT 5"),
-    q(`SELECT ${day} AS d, COUNT(*) AS n FROM chat_logs WHERE ${day} > date('now', '+1 hour', '-${DAYS} days') GROUP BY d`),
+    q(`SELECT ${day} AS d, COUNT(*) AS n FROM chat_logs WHERE ${asked} AND ${day} > date('now', '+1 hour', '-${DAYS} days') GROUP BY d`),
   ]);
 
   const ids = threads.results.map((t) => t.session_id);
@@ -202,6 +226,7 @@ input,select{min-height:44px;padding:0 14px;border:1px solid var(--line);border-
 .qa{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
 .qa p{white-space:pre-wrap;overflow-wrap:anywhere;max-width:72ch}.qa .q{font-weight:500}.qa .a{margin-top:6px;color:var(--soft)}
 .thread form{display:inline}.thread form:first-child .btn--quiet{margin-left:-8px}.thread .row{margin-top:16px}
+.thread .follow{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.follow label{display:grid;gap:4px;color:var(--soft);font-size:14px}.follow label:nth-of-type(2){flex:1 1 260px}.follow .btn{align-self:end}
 .empty{padding:40px 0;color:var(--soft)}
 .login{max-width:380px;margin:12vh auto 0}.login form{display:grid;gap:12px;margin-top:24px}.login label{font-weight:500}
 .error{margin-top:16px;padding:10px 14px;border:1px solid #f08a7a;border-radius:10px;color:#ffc9c0}
@@ -252,15 +277,41 @@ function chart(rows) {
     <details><summary>Voir en tableau</summary><table><tr><th>Jour</th><th>Questions</th></tr>${days.map((d) => `<tr><td>${d.label}</td><td>${d.n}</td></tr>`).join("")}</table></details>`;
 }
 
+const REPLY = {
+  fr: ["Votre message sur mon portfolio", (n) => `Bonjour${n},\n\nMerci pour votre message sur mon portfolio.\n\n\n\nCordialement,\nSif-Eddine Laidi`],
+  en: ["Your message on my portfolio", (n) => `Hello${n},\n\nThank you for your message on my portfolio.\n\n\n\nBest regards,\nSif-Eddine Laidi`],
+  ar: ["رسالتك عبر موقعي", (n) => `مرحباً${n}،\n\nشكراً على رسالتك عبر موقعي.\n\n\n\nمع أطيب التحيات،\nSif-Eddine Laidi`],
+};
+
+function replyButton(contact, name, lang) {
+  const [subject, write] = REPLY[lang] || REPLY.fr;
+  const body = encodeURIComponent(write(name ? ` ${name}` : ""));
+  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact)) {
+    const to = encodeURIComponent(contact).replace("%40", "@");
+    return `<a class="btn" href="mailto:${esc(to)}?subject=${encodeURIComponent(subject)}&amp;body=${body.replace(/%0A/g, "%0D%0A")}">Répondre par email</a>`;
+  }
+  // 06..., 07... : numeros marocains sans indicatif
+  const phone = contact.replace(/[\s().+-]/g, "").replace(/^00/, "").replace(/^0(?=[67]\d{8}$)/, "212");
+  return /^[1-9]\d{7,14}$/.test(phone)
+    ? `<a class="btn" href="https://wa.me/${phone}?text=${body}" target="_blank" rel="noopener noreferrer">Répondre sur WhatsApp</a>` : "";
+}
+
 function thread(t, back) {
-  const todo = t.contact && !t.done;
-  const action = (path, label, ask) => `<form method="post" action="/admin/${path}"${ask ? ` data-ask="${ask}"` : ""}><input type="hidden" name="id" value="${esc(t.session_id)}"><input type="hidden" name="back" value="${esc(back)}"><button class="btn${ask ? " btn--quiet" : ""}">${label}</button></form>`;
+  const todo = t.contact && t.fresh;
+  const last = t.messages.at(-1);
+  const contacts = [...new Set(t.messages.map((m) => m.user_contact).filter(Boolean))];
+  const ids = `<input type="hidden" name="id" value="${esc(t.session_id)}"><input type="hidden" name="back" value="${esc(back)}">`;
   return `<article class="thread${todo ? " thread--todo" : ""}">
-    <div class="thread__top"><h2>${esc(t.name || "Visiteur anonyme")}${todo ? ' <span class="flag">à recontacter</span>' : t.contact ? ' <span class="thread__meta">recontacté</span>' : ""}</h2>
-      <p class="thread__meta">${esc(country(t.country))}, ${when(t.messages[0].created_at)}, ${plural(t.messages.length, "question")}</p></div>
-    ${t.contact ? `<p class="contact">${esc(t.contact)}</p>` : ""}
-    ${t.messages.map((m) => `<div class="qa"><p class="q" dir="auto">${esc(m.user_question)}</p><p class="a" dir="auto">${esc(m.ai_response)}</p>${m.unsure ? '<p class="flag">L\'assistant ne savait peut-être pas répondre</p>' : ""}</div>`).join("")}
-    <div class="row">${t.contact ? action("done", todo ? "Marquer comme recontacté" : "Remettre à recontacter") : ""}${action("delete", "Supprimer", "Supprimer cette conversation ? Elle ne pourra pas être récupérée.")}</div>
+    <div class="thread__top"><h2>${esc(t.name || "Visiteur anonyme")}${todo ? ' <span class="flag">à recontacter</span>' : t.contact ? ` <span class="thread__meta">${STATUS[t.status].toLowerCase()}</span>` : ""}</h2>
+      <p class="thread__meta">${esc(country(t.country))}, ${when(last.created_at)}, ${plural(t.messages.length, "message")}</p></div>
+    ${contacts.map((c) => `<p class="contact">${esc(c)}</p>`).join("")}
+    ${t.messages.map((m) => `<div class="qa">${m.model_used === FORM ? '<p class="flag">Message du formulaire</p>' : ""}<p class="q" dir="auto">${esc(m.user_question)}</p>${m.ai_response ? `<p class="a" dir="auto">${esc(m.ai_response)}</p>` : ""}${m.unsure ? '<p class="flag">L\'assistant ne savait peut-être pas répondre</p>' : ""}</div>`).join("")}
+    ${t.contact ? `<form class="follow" method="post" action="/admin/follow">${ids}
+      <label>Statut<select name="status">${Object.entries(STATUS).map(([k, v]) => `<option value="${k}"${t.status === k ? " selected" : ""}>${v}</option>`).join("")}</select></label>
+      <label>Note privée<input name="note" maxlength="500" dir="auto" autocomplete="off" value="${esc(t.note)}"></label>
+      <button class="btn">Enregistrer</button></form>` : ""}
+    <div class="row">${contacts.map((c) => replyButton(c, t.name, last.lang)).join("")}
+      <form method="post" action="/admin/delete" data-ask="Supprimer cette conversation ? Elle ne pourra pas être récupérée.">${ids}<button class="btn btn--quiet">Supprimer</button></form></div>
   </article>`;
 }
 
@@ -272,8 +323,8 @@ function dashboard(d, f) {
   const tab = (view, label) => `<a href="${esc(link({ view }))}"${f.view === view ? ' aria-current="page"' : ""}>${label}</a>`;
   const pages = Math.ceil(d.found / PER_PAGE);
   const total = Math.max(1, d.questions);
-  return html("Conversations de l'assistant", `<header>
-    <div><p class="cmd"><b>$</b> tail -f conversations.log</p><h1>Conversations de l'assistant</h1></div>
+  return html("Contacts et conversations", `<header>
+    <div><p class="cmd"><b>$</b> tail -f conversations.log</p><h1>Contacts et conversations</h1></div>
     <div class="row"><a class="btn" href="/admin/export?format=csv">Exporter en CSV</a><a class="btn" href="/admin/export?format=json">JSON</a>
       <form method="post" action="/admin/logout"><button class="btn btn--quiet">Se déconnecter</button></form></div>
   </header><main>
@@ -292,8 +343,8 @@ function dashboard(d, f) {
       <input type="search" name="q" value="${esc(f.q)}" placeholder="Chercher un mot, un nom, un contact" aria-label="Chercher dans toutes les conversations">
       <select name="lang" aria-label="Langue"><option value="">Toutes les langues</option>${Object.entries(LANG).map(([k, v]) => `<option value="${k}"${f.lang === k ? " selected" : ""}>${v}</option>`).join("")}</select>
       ${f.view ? `<input type="hidden" name="view" value="${f.view}">` : ""}<button class="btn btn--main">Chercher</button></form>
-    <nav class="row tabs" aria-label="Filtres">${tab("", "Toutes")}${tab("contact", "À recontacter")}${tab("unsure", "Peut-être sans réponse")}</nav>
-    ${d.threads.map((t) => thread(t, link({ page: f.page > 1 ? f.page : "" }))).join("") || `<p class="empty">${d.questions ? "Aucune conversation ne correspond. Essayez un autre mot ou un autre filtre." : "Aucune conversation pour le moment. La première question d'un visiteur apparaîtra ici."}</p>`}
+    <nav class="row tabs" aria-label="Filtres">${tab("", "Toutes")}${tab("contact", "À recontacter")}${tab("people", "Tous les contacts")}${tab("unsure", "Peut-être sans réponse")}</nav>
+    ${d.threads.map((t) => thread(t, link({ page: f.page > 1 ? f.page : "" }))).join("") || `<p class="empty">${d.visitors ? "Aucune conversation ne correspond. Essayez un autre mot ou un autre filtre." : "Aucune conversation pour le moment. La première question d'un visiteur apparaîtra ici."}</p>`}
     ${pages > 1 ? `<nav class="row" style="margin-top:24px" aria-label="Pages">${f.page > 1 ? `<a class="btn" href="${esc(link({ page: f.page - 1 }))}">Plus récentes</a>` : ""}<span class="thread__meta">Page ${f.page} sur ${pages}</span>${f.page < pages ? `<a class="btn" href="${esc(link({ page: f.page + 1 }))}">Plus anciennes</a>` : ""}</nav>` : ""}
   </section></main>`);
 }
@@ -318,11 +369,13 @@ export async function handleAdmin(request, env) {
     const form = await request.formData();
     const id = String(form.get("id") || "");
     const back = String(form.get("back") || "");
-    if (path === "/admin/done") {
-      const undone = await env.DB.prepare("DELETE FROM admin_done WHERE session_id = ?").bind(id).run();
-      if (!undone.meta.changes) await env.DB.prepare("INSERT INTO admin_done (session_id, at) VALUES (?, ?)").bind(id, Date.now()).run();
+    if (path === "/admin/follow") {
+      const status = String(form.get("status") || "");
+      if (!Object.hasOwn(STATUS, status)) return new Response("Bad request", { status: 400 });
+      await env.DB.prepare("INSERT INTO admin_follow (session_id, status, note) VALUES (?, ?, ?) ON CONFLICT (session_id) DO UPDATE SET status = excluded.status, note = excluded.note")
+        .bind(id, status, String(form.get("note") || "").trim().slice(0, 500)).run();
     } else if (path === "/admin/delete") {
-      await env.DB.batch(["chat_logs", "admin_done"].map((table) => env.DB.prepare(`DELETE FROM ${table} WHERE session_id = ?`).bind(id)));
+      await env.DB.batch(["chat_logs", "admin_follow"].map((table) => env.DB.prepare(`DELETE FROM ${table} WHERE session_id = ?`).bind(id)));
     } else return new Response("Not found", { status: 404 });
     return redirect(/^\/admin(\?|$)/.test(back) ? back : "/admin");
   }

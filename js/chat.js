@@ -92,7 +92,7 @@
   // Assistant extras: voice, guided tour, page spotlight (js/assistant.js).
   // Loaded on first use only, so the page pays nothing up front.
   // ---------------------------------------------------------------------
-  const ASSISTANT_V = "5.18.0";
+  const ASSISTANT_V = "5.19.0";
   let assistantLoad = null;
   function loadAssistant() {
     if (window.portfolioAssistant) return Promise.resolve(window.portfolioAssistant);
@@ -1501,6 +1501,13 @@
           headers: { Accept: "application/json" },
         });
         if (!res.ok) throw new Error("http_" + res.status);
+        // copy for the private dashboard; the email has already gone, so a failure here is silent
+        fetch(API_URL + "/api/contact", {
+          method: "POST",
+          keepalive: true,
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name, email, message, sessionId: getSessionId(), lang: lang() }),
+        }).catch(() => {});
         form.remove();
         const ok = t("chat.lead_ok", { name });
         addMessage("bot", ok);

@@ -15,7 +15,7 @@
 // ---------------------------------------------------------------------------
 
 import profile from "./profile.js";
-import { handleAdmin } from "./admin.js";
+import { handleAdmin, saveContact } from "./admin.js";
 
 const GROQ_ENDPOINT = "https://api.groq.com/openai/v1/chat/completions";
 const HF_ENDPOINT = "https://router.huggingface.co/v1/chat/completions";
@@ -1080,6 +1080,33 @@ async function saveChatLog(env, data) {
   }
 }
 
+// ---------------------------------------------------------------------------
+// Formulaires de contact (copie pour /admin, l'email passe par Formspree)
+// ---------------------------------------------------------------------------
+
+async function handleContact(request, env) {
+  if (!isAllowedOrigin(request, env)) return json(request, env, { error: "origin_not_allowed" }, 403);
+  let p;
+  try {
+    p = await request.json();
+  } catch {
+    return json(request, env, { error: "invalid_json" }, 400);
+  }
+  const text = (key, max) => (typeof p?.[key] === "string" ? p[key].trim().slice(0, max) : "");
+  const name = text("name", 120), email = text("email", 200), message = text("message", 5000);
+  if (!name || !message || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return json(request, env, { error: "invalid_request" }, 400);
+  }
+  const saved = await saveContact(env, {
+    sessionId: /^sess_\w{6,60}$/.test(p.sessionId) ? p.sessionId : `form_${crypto.randomUUID()}`,
+    lang: SUPPORTED_LANGS.includes(p.lang) ? p.lang : "fr",
+    country: request.headers.get("cf-ipcountry") || "XX",
+    name, email,
+    text: [text("subject", 200), message].filter(Boolean).join("\n\n"),
+  });
+  return saved ? json(request, env, { ok: true }, 200) : json(request, env, { error: "rate_limited" }, 429);
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -1095,6 +1122,9 @@ export default {
     try {
       if (url.pathname === "/admin" || url.pathname.startsWith("/admin/")) {
         return await handleAdmin(request, env);
+      }
+      if (url.pathname === "/api/contact" && request.method === "POST") {
+        return await handleContact(request, env);
       }
       if (url.pathname === "/api/health") {
         return await handleHealth(request, env);
