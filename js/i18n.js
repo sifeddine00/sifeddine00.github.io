@@ -660,7 +660,7 @@
       "skills.french": "الفرنسية",
       "skills.english": "الإنجليزية",
       "skills.native": "اللغة الأم",
-      "skills.fluent": "طيّب",
+      "skills.fluent": "بطلاقة",
       "skills.conversational": "محادثة",
       "skills.interests": "الاهتمامات",
       "skills.sport": "السباحة",
