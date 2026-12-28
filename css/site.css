@@ -125,7 +125,7 @@ body::before {
   opacity: 0.05;
   /* a tiny pre-made noise tile (an SVG turbulence filter was computed on load
      over a layer four times the screen) */
-  background: url("../assets/img/grain.png?v=5.20.0") repeat;
+  background: url("../assets/img/grain.png?v=5.21.0") repeat;
   background-size: 128px 128px;
 }
 
@@ -382,7 +382,7 @@ html[dir="rtl"] .term-hint { flex-direction: row-reverse; } /* keys keep their k
 
 /* ---------- Shared section ---------- */
 
-.section { padding: clamp(6rem, 12vw, 10rem) 0; position: relative; }
+.section { padding: clamp(3.5rem, 6vw, 5.5rem) 0; position: relative; scroll-margin-top: 2.5rem; }
 
 /* Sections below the first screen are only laid out and painted when they
    come near the viewport. The sizes are measured estimates ("auto" keeps
