@@ -38,6 +38,7 @@
 
 /* the robot appears after the page has loaded (js/chat.js adds .is-ready) */
 .chat-fab:not(.is-ready) .chat-robot,
+.chat-fab:not(.is-ready) .chat-fab__badge,
 .chat-fab:not(.is-ready)::after { display: none; }
 /* no "to" frame and no forwards fill: it ends on the robot's own transform
    (scaled on phones, moved when the panel is open) */
