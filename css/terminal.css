@@ -168,6 +168,28 @@
 }
 .term__matrix.is-on { opacity: 1; }
 
+/* game "Robot Run" (js/game.js) */
+.is-playing .term__out, .is-playing .term__line { display: none; }
+.is-playing .term__body { cursor: default; }
+.term__body.is-running { cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; }
+.game { font-family: var(--font-main); }
+.game__view { display: block; width: 100%; outline: none; border-radius: 10px; }
+.game__panel { display: flex; flex-direction: column; gap: 0.8rem; margin-top: 0.8rem; text-align: start; }
+.game__title { font-size: 1.2rem; font-weight: 600; line-height: 1.35; color: #fff; }
+.game__text { font-size: 0.95rem; line-height: 1.55; max-width: 60ch; }
+.game__score { color: #94a398; font-size: 0.95rem; }
+.game__score b { margin-inline-end: 0.4rem; font-size: 1.5rem; color: #f8dc90; }
+.game__date { color: #7ee0b5; }
+.game__row { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.game__btn {
+  min-height: 44px; padding: 0 1.1rem; border-radius: 999px; font-size: 0.95rem;
+  border: 1px solid rgba(255, 255, 255, 0.2); color: #dae1dc;
+}
+.game__btn:hover { border-color: #f8dc90; color: #fff; }
+.game__btn:focus-visible { outline: 2px solid #f8dc90; outline-offset: 2px; }
+.game__btn--main { background: #f2b33d; border-color: #f2b33d; color: #10231c; font-weight: 600; }
+.game__btn--main:hover { background: #ffd98a; color: #10231c; }
+
 /* phones: a bottom sheet */
 @media (max-width: 600px) {
   .term { padding: 0; align-items: end; }

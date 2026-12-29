@@ -51,8 +51,8 @@
 
   /* ========== TERMINAL ==========
      Ctrl/Cmd+K, the ` key or a [data-terminal] button opens a developer
-     terminal. Its files load on first use only, so the page pays nothing. */
-  const TERM_V = "5.21.1";
+     terminal; data-terminal="play" also runs that command. Its files load on first use only, so the page pays nothing. */
+  const TERM_V = "5.22.0";
   let termLoad = null;
   const loadTerminal = () => termLoad || (termLoad = new Promise((resolve, reject) => {
     const css = document.createElement("link");
@@ -65,11 +65,11 @@
     js.onerror = () => { termLoad = null; reject(); };
     document.head.appendChild(js);
   }));
-  const openTerminal = (opener) => {
+  const openTerminal = (opener, command) => {
     setMenu(false);
-    loadTerminal().then((t) => t.toggle(opener)).catch(() => {});
+    loadTerminal().then((t) => t.toggle(opener, command)).catch(() => {});
   };
-  document.querySelectorAll("[data-terminal]").forEach((b) => b.addEventListener("click", () => openTerminal(b)));
+  document.querySelectorAll("[data-terminal]").forEach((b) => b.addEventListener("click", () => openTerminal(b, b.dataset.terminal)));
   window.addEventListener("keydown", (e) => {
     const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable;
     if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === "k") {

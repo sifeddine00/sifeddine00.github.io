@@ -125,7 +125,7 @@ body::before {
   opacity: 0.05;
   /* a tiny pre-made noise tile (an SVG turbulence filter was computed on load
      over a layer four times the screen) */
-  background: url("../assets/img/grain.png?v=5.21.1") repeat;
+  background: url("../assets/img/grain.png?v=5.22.0") repeat;
   background-size: 128px 128px;
 }
 
@@ -931,6 +931,12 @@ html[lang="ar"] .languages__label { letter-spacing: 0; font-size: 0.9rem; }
 .language span { margin-inline-start: 0.5rem; font-family: var(--font-mono); font-size: 0.85rem; color: #7ee0b5; }
 .language span::before { content: "// " / ""; }
 html[lang="ar"] .language span { font-family: var(--font-main); }
+
+/* invitation to the game (js/game.js, opened in the terminal window) */
+.playcard { margin-top: 1.25rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; padding: 1.2rem 2rem; }
+.playcard p { flex: 1 1 18rem; }
+.playcard strong { font-weight: 600; margin-inline-end: 0.5rem; }
+.playcard p span { color: var(--text-muted); }
 
 /* ---------- Projects ---------- */
 

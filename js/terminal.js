@@ -5,6 +5,8 @@
 (() => {
   "use strict";
 
+  const SELF = document.currentScript.src;
+
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const lang = () => (window.i18n ? window.i18n.getLang() : "fr");
   const $ = (s, r = document) => r.querySelector(s);
@@ -35,6 +37,7 @@
         "ask <question>": "poser une question à l'IA, ici",
         tour: "visite guidée, commentée par l'IA",
         chat: "ouvrir le chat IA",
+        play: "jeu : le robot saute par-dessus les bugs",
         hire: "pourquoi me recruter",
         matrix: "…",
         clear: "effacer l'écran",
@@ -63,6 +66,7 @@
       sudo: ["[sudo] mot de passe pour recruteur : ********", "Vérification des compétences…", "ACCÈS ACCORDÉ ✓ — Lançons votre projet."],
       matrix: "Réveille-toi…",
       reduced: "(animations réduites sur cet appareil)",
+      offline: "Le jeu ne s'est pas chargé. Vérifiez la connexion et réessayez.",
       location: "Localisation",
       close: "Fermer le terminal",
       input: "Commande du terminal",
@@ -88,6 +92,7 @@
         "ask <question>": "ask the AI, right here",
         tour: "guided tour, narrated by the AI",
         chat: "open the AI chat",
+        play: "game: the robot jumps over bugs",
         hire: "why hire me",
         matrix: "…",
         clear: "clear the screen",
@@ -116,6 +121,7 @@
       sudo: ["[sudo] password for recruiter: ********", "Checking skills…", "ACCESS GRANTED ✓ — Let's build your project."],
       matrix: "Wake up…",
       reduced: "(reduced motion on this device)",
+      offline: "The game did not load. Check your connection and try again.",
       location: "Location",
       close: "Close the terminal",
       input: "Terminal command",
@@ -141,6 +147,7 @@
         "ask <question>": "اسأل الذكاء الاصطناعي هنا",
         tour: "جولة موجهة يرويها المساعد",
         chat: "فتح الدردشة الذكية",
+        play: "لعبة: الروبوت يقفز فوق الأخطاء",
         hire: "لماذا توظفني",
         matrix: "…",
         clear: "مسح الشاشة",
@@ -169,6 +176,7 @@
       sudo: ["[sudo] كلمة المرور للمُوظِّف: ********", "التحقق من المهارات…", "تم منح الوصول ✓ — لنبدأ مشروعك."],
       matrix: "استيقظ…",
       reduced: "(الحركة مخفّضة على هذا الجهاز)",
+      offline: "لم يتم تحميل اللعبة. تحقق من الاتصال وحاول مجدداً.",
       location: "الموقع",
       close: "إغلاق الطرفية",
       input: "أمر الطرفية",
@@ -297,6 +305,22 @@
     if (link) link.click();
     else if (target) target.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth" });
     else window.location.href = `index.html#${id}`; // from a project page
+  };
+
+  /* ---------- game (js/game.js, loaded on first use) ---------- */
+  let gameLoad = null;
+  let stopGame = null;
+  const loadGame = () => gameLoad || (gameLoad = new Promise((resolve, reject) => {
+    const js = document.createElement("script");
+    js.src = `js/game.js${new URL(SELF).search}`; // same ?v= as this file
+    js.onload = () => resolve(window.portfolioGame);
+    js.onerror = () => { gameLoad = null; reject(); };
+    document.head.appendChild(js);
+  }));
+  const endGame = () => {
+    if (stopGame) stopGame();
+    stopGame = null;
+    term.classList.remove("is-playing");
   };
 
   /* ---------- commands ---------- */
@@ -441,6 +465,14 @@
       if (res && res.error) { print(res.error, "t-err"); return; }
       if (raw) print(S().askMore, "t-dim");
     },
+    async play() {
+      let game;
+      try { game = await loadGame(); } catch { print(S().offline, "t-err"); return; }
+      if (!term.classList.contains("is-open")) return; // closed while loading
+      endGame();
+      term.classList.add("is-playing");
+      stopGame = game.start(body, lang(), (where) => { endGame(); goto(where, 0); });
+    },
     async hire() {
       await printSlow(S().hire.map((l) => ({ parts: l, cls: "t-ok" })), 220);
       await wait(400);
@@ -552,7 +584,7 @@
     input.disabled = true;
     try { await fn(...args); } finally {
       input.disabled = false;
-      if (!term.hidden) input.focus();
+      if (!term.hidden && !stopGame) input.focus();
     }
   }
 
@@ -593,6 +625,15 @@
   // keep focus inside the dialog: the input and the close button
   win.addEventListener("keydown", (e) => {
     if (e.key === "Escape") { e.preventDefault(); close(); return; }
+    if (stopGame) {
+      if (e.key !== "Tab") return;
+      const stops = $$("button:not(:disabled)", win);
+      const edge = e.shiftKey ? stops[0] : stops[stops.length - 1];
+      if (document.activeElement !== edge && document.activeElement.matches("button")) return;
+      e.preventDefault();
+      (e.shiftKey ? stops[stops.length - 1] : stops[0]).focus();
+      return;
+    }
     if (e.key !== "Tab") return;
     if (e.target === input && !e.shiftKey && input.value.trim()) return; // completion
     e.preventDefault();
@@ -623,18 +664,22 @@
     ], 60);
   }
 
-  function open(from) {
+  // command: typed for the visitor, e.g. "play" from the page button
+  function open(from, command) {
     if (term.classList.contains("is-open")) return;
     opener = from && from !== document.body ? from : null;
     term.hidden = false;
     document.documentElement.classList.add("term-open");
     requestAnimationFrame(() => term.classList.add("is-open"));
     input.focus();
-    if (!booted) boot();
+    const ready = booted ? null : boot();
+    // after the frame above, once the window counts as open
+    if (command) requestAnimationFrame(() => Promise.resolve(ready).then(() => term.classList.contains("is-open") && run(command)));
   }
 
   function close(restore = true) {
     if (term.hidden) return;
+    endGame();
     term.classList.remove("is-open");
     document.documentElement.classList.remove("term-open");
     setTimeout(() => { if (!term.classList.contains("is-open")) term.hidden = true; }, reducedMotion ? 0 : 220);
@@ -644,6 +689,6 @@
   window.portfolioTerminal = {
     open,
     close,
-    toggle(from) { if (term.hidden || !term.classList.contains("is-open")) open(from); else close(); },
+    toggle(from, command) { if (term.hidden || !term.classList.contains("is-open")) open(from, command); else close(); },
   };
 })();
