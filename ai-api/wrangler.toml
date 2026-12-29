@@ -62,3 +62,7 @@ database_id = "ae1f737b-6adf-49cb-ab51-7e8e7d98cd38"
 # Aucune table de rules ici : profile.json est importe nativement par esbuild dans
 # profile.js, qui produit le meme objet en dev et en production. Une regle de
 # type "Data" ici rendait le module dependant de l'environnement (cf. erreur 1042).
+
+# --- Menage de la demo FiveLinks (demo.js) : chaque heure, efface les documents de plus de 23 h ---
+[triggers]
+crons = ["17 * * * *"]

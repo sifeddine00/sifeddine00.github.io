@@ -19,9 +19,9 @@
 
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/inter-latin.woff2" crossorigin>
 
-  <link rel="stylesheet" href="css/site.css?v=5.22.0">
-  <link rel="stylesheet" href="css/chat.css?v=5.22.0" media="print" onload="this.media='all'">
-  <noscript><link rel="stylesheet" href="css/chat.css?v=5.22.0"></noscript>
+  <link rel="stylesheet" href="css/site.css?v=5.23.0">
+  <link rel="stylesheet" href="css/chat.css?v=5.23.0" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="css/chat.css?v=5.23.0"></noscript>
 </head>
 <body class="case-page">
   <div class="code-bg" aria-hidden="true"></div>
@@ -71,6 +71,7 @@
           <div><dt data-i18n="case.where">Lieu</dt><dd data-i18n="case.p3.place">Capgemini Maroc — Équipe FiveLinks</dd></div>
         </dl>
         <div class="chips case__chips" data-in style="--d:.2s"><span>Python</span><span>Django</span><span>OCR</span><span>Multi-agents</span><span>Prompt Engineering</span></div>
+        <p class="case__demo" data-in style="--d:.25s"><a href="demo/docassure/" class="btn btn--primary"><span data-i18n="case.p3.demo">Essayer la démo</span></a> <span data-i18n="case.p3.demo_note">Connexion en un clic, deux documents d'exemple. Version démo, en anglais.</span></p>
         <figure class="case__media">
           <img src="assets/img/hackaton.webp" alt="" width="1200" height="675" fetchpriority="high">
         </figure>
@@ -81,22 +82,22 @@
       <div class="container case__grid">
         <article class="case__main">
           <h2 class="case__h" data-reveal data-i18n="case.about">À propos du projet</h2>
-          <p class="case__lead" data-reveal data-i18n="case.p3.about">Ce projet a été développé lors du hackathon organisé par Capgemini Maroc. L'objectif : concevoir une solution innovante d'automatisation du traitement documentaire avec un système multi-agents capable de raisonner et de prendre des décisions de manière autonome.</p>
+          <p class="case__lead" data-reveal data-i18n="case.p3.about">Ce projet a été développé lors du hackathon organisé par Capgemini Maroc. L'objectif : automatiser le traitement des documents d'assurance. Cinq agents lisent, classent et vérifient chaque document, signalent les risques de fraude, puis donnent un avis. La décision finale reste humaine.</p>
 
           <h2 class="case__h" data-reveal data-i18n="case.architecture">Architecture du système</h2>
-          <p data-reveal data-i18n="case.p3.flow_sub">Un exemple fictif : une facture scannée passe d'un agent à l'autre, et chacun ajoute une information.</p>
+          <p data-reveal data-i18n="case.p3.flow_sub">Un exemple fictif : un contrat d'assurance scanné passe d'un agent à l'autre, et chacun ajoute une information.</p>
           <div class="flow" style="--n: 5" data-reveal>
-            <button type="button" class="btn btn--primary btn--sm flow__go"><span data-i18n="case.p3.flow_go">Envoyer la facture</span></button>
+            <button type="button" class="btn btn--primary btn--sm flow__go"><span data-i18n="case.p3.flow_go">Envoyer le contrat</span></button>
             <div class="flow__map" dir="ltr" aria-hidden="true">
               <span class="flow__msg" style="--at: 0"></span>
               <span class="flow__node is-on" data-i18n="case.p3.n1">Intake</span><span class="flow__node" data-i18n="case.p3.n2">Classification</span><span class="flow__node" data-i18n="case.p3.n3">Extraction</span><span class="flow__node" data-i18n="case.p3.n4">Validation</span><span class="flow__node" data-i18n="case.p3.n5">Décision</span>
             </div>
             <ol class="flow__steps" role="list">
               <li><button type="button" data-to="0" data-msg="scan.pdf"><b dir="ltr">file: "scan.pdf"</b><span data-i18n="case.p3.f1">Agent Intake : réception et prétraitement des documents</span></button></li>
-              <li><button type="button" data-to="1" data-msg="invoice"><b dir="ltr">type: "invoice"</b><span data-i18n="case.p3.f2">Agent Classification : identification automatique du type de document</span></button></li>
-              <li><button type="button" data-to="2" data-msg="1200 MAD"><b dir="ltr">total: 1200, currency: "MAD"</b><span data-i18n="case.p3.f3">Agent Extraction : extraction des informations clés par OCR et NLP</span></button></li>
+              <li><button type="button" data-to="1" data-msg="policy"><b dir="ltr">type: "insurance_policy"</b><span data-i18n="case.p3.f2">Agent Classification : identification automatique du type de document</span></button></li>
+              <li><button type="button" data-to="2" data-msg="4850 MAD"><b dir="ltr">premium: 4850, currency: "MAD"</b><span data-i18n="case.p3.f3">Agent Extraction : extraction des informations clés par OCR et NLP</span></button></li>
               <li><button type="button" data-to="3" data-msg="valid"><b dir="ltr">valid: true</b><span data-i18n="case.p3.f4">Agent Validation : vérification et validation des données extraites</span></button></li>
-              <li><button type="button" data-to="4" data-msg="approved"><b dir="ltr">decision: "approved"</b><span data-i18n="case.p3.f5">Agent Décision : décision finale prise de façon autonome</span></button></li>
+              <li><button type="button" data-to="4" data-msg="approved"><b dir="ltr">advice: "approved"</b><span data-i18n="case.p3.f5">Agent Décision : donne un avis, puis une personne décide</span></button></li>
             </ol>
           </div>
 
@@ -150,9 +151,9 @@
     </div>
   </footer>
 
-  <script src="js/cases-i18n.js?v=5.22.0" defer></script>
-  <script src="js/i18n.js?v=5.22.0" defer></script>
-  <script src="js/site.js?v=5.22.0" defer></script>
+  <script src="js/cases-i18n.js?v=5.23.0" defer></script>
+  <script src="js/i18n.js?v=5.23.0" defer></script>
+  <script src="js/site.js?v=5.23.0" defer></script>
   <script>
     (() => {
       let loaded;
@@ -160,7 +161,7 @@
         if (loaded) return; loaded = true;
         ["pointerdown","touchstart","keydown","wheel"].forEach(e => window.removeEventListener(e, load, true));
         const s = document.createElement("script");
-        s.src = "js/chat.js?v=5.22.0";
+        s.src = "js/chat.js?v=5.23.0";
         s.defer = true;
         document.head.appendChild(s);
       };

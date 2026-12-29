@@ -16,6 +16,7 @@
 
 import profile from "./profile.js";
 import { handleAdmin, saveContact } from "./admin.js";
+import { cleanDemo, handleDemo } from "./demo.js";
 
 const GROQ_ENDPOINT = "https://api.groq.com/openai/v1/chat/completions";
 const HF_ENDPOINT = "https://router.huggingface.co/v1/chat/completions";
@@ -434,7 +435,7 @@ function sanitizeMessages(raw) {
 function corsHeaders(origin) {
   const h = {
     "Access-Control-Allow-Methods": "POST, GET, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type",
+    "Access-Control-Allow-Headers": "Content-Type, Authorization",
     "Access-Control-Max-Age": "86400",
     Vary: "Origin",
   };
@@ -1108,6 +1109,8 @@ async function handleContact(request, env) {
 }
 
 export default {
+  scheduled: (event, env) => cleanDemo(env),
+
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
 
@@ -1125,6 +1128,10 @@ export default {
       }
       if (url.pathname === "/api/contact" && request.method === "POST") {
         return await handleContact(request, env);
+      }
+      if (url.pathname.startsWith("/demo/")) {
+        if (isAllowedOrigin(request, env) === false) return new Response(null, { status: 403 });
+        return json(request, env, ...(await handleDemo(request, env)));
       }
       if (url.pathname === "/api/health") {
         return await handleHealth(request, env);

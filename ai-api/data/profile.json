@@ -279,7 +279,7 @@
       "badge": "Hackathon - Finaliste Top 5/85",
       "period": "Debut 2026",
       "place": "Capgemini Maroc, equipe FiveLinks",
-      "description": "Automatisation du traitement documentaire avec raisonnement et prise de decision autonome (Intake, Classification, Extraction, Validation). Integration OCR et prompt engineering (framework CoStar).",
+      "description": "Cinq agents lisent et verifient des documents d'assurance, signalent les risques de fraude et donnent un avis (Intake, Classification, Extraction, Validation, Decision). Une personne prend la decision finale. Demo en ligne sur la page du projet. Integration OCR et prompt engineering (framework CoStar).",
       "tech": [
         "Python",
         "Django",

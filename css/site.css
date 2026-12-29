@@ -125,7 +125,7 @@ body::before {
   opacity: 0.05;
   /* a tiny pre-made noise tile (an SVG turbulence filter was computed on load
      over a layer four times the screen) */
-  background: url("../assets/img/grain.png?v=5.22.0") repeat;
+  background: url("../assets/img/grain.png?v=5.23.0") repeat;
   background-size: 128px 128px;
 }
 
@@ -1328,6 +1328,7 @@ html[lang="ar"] .case__meta dt { font-family: inherit; letter-spacing: 0; font-s
 .case__meta dd { margin-top: 0.3rem; color: var(--text); }
 
 .case__chips { margin-top: 1.5rem; }
+.case__demo { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; margin-top: 1.75rem; }
 
 .case__media {
   margin-top: clamp(2rem, 5vh, 3rem);
