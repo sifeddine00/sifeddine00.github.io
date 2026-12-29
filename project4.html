@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="description" content="Étude de cas : plateforme éducative avec cours, exercices et suivi de progression, en React, Spring Boot et Keycloak.">
+  <meta name="description" content="Étude de cas : plateforme éducative avec exercices interactifs, notation et historique des résultats, en React et Laravel. Démo en ligne.">
   <meta name="author" content="Sif-Eddine Laidi">
   <meta name="theme-color" content="#08251f">
   <meta name="ai-api" content="https://portfolio-chat.sifeddinelaidi.workers.dev">
@@ -11,7 +11,7 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%2308251f'/><text x='50' y='68' font-family='Arial' font-weight='800' font-style='italic' font-size='52' text-anchor='middle' fill='%23f2b33d'>SL</text></svg>">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Plateforme d'apprentissage et d'évaluation — Sif-Eddine Laidi">
-  <meta property="og:description" content="Étude de cas : plateforme éducative avec cours, exercices et suivi de progression, en React, Spring Boot et Keycloak.">
+  <meta property="og:description" content="Étude de cas : plateforme éducative avec exercices interactifs, notation et historique des résultats, en React et Laravel. Démo en ligne.">
   <meta property="og:image" content="https://sifeddine-laidi.cv/assets/img/og/prj_academique.jpg">
   <meta property="og:url" content="https://sifeddine-laidi.cv/project4.html">
   <meta name="twitter:card" content="summary_large_image">
@@ -19,9 +19,9 @@
 
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/inter-latin.woff2" crossorigin>
 
-  <link rel="stylesheet" href="css/site.css?v=5.23.0">
-  <link rel="stylesheet" href="css/chat.css?v=5.23.0" media="print" onload="this.media='all'">
-  <noscript><link rel="stylesheet" href="css/chat.css?v=5.23.0"></noscript>
+  <link rel="stylesheet" href="css/site.css?v=5.24.0">
+  <link rel="stylesheet" href="css/chat.css?v=5.24.0" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="css/chat.css?v=5.24.0"></noscript>
 </head>
 <body class="case-page">
   <div class="code-bg" aria-hidden="true"></div>
@@ -70,7 +70,8 @@
           <div><dt data-i18n="case.period">Période</dt><dd dir="auto" data-i18n="case.p4.date">09/2024 – 09/2025</dd></div>
           <div><dt data-i18n="case.where">Lieu</dt><dd data-i18n="case.p4.place">Faculté des Sciences Ben M'Sik</dd></div>
         </dl>
-        <div class="chips case__chips" data-in style="--d:.2s"><span>React</span><span>Spring Boot</span><span>Keycloak</span><span>MySQL</span></div>
+        <div class="chips case__chips" data-in style="--d:.2s"><span>React</span><span>Laravel</span><span>MySQL</span><span>Bootstrap</span></div>
+        <p class="case__demo" data-in style="--d:.25s"><a href="demo/nouvlair/" class="btn btn--primary"><span data-i18n="case.p4.demo">Essayer la démo</span></a> <span data-i18n="case.p4.demo_note">Trois comptes en un clic : étudiant, professeur, administrateur.</span></p>
         <figure class="case__media">
           <img src="assets/img/prj_academique.webp" alt="" width="1200" height="675" fetchpriority="high">
         </figure>
@@ -81,34 +82,34 @@
       <div class="container case__grid">
         <article class="case__main">
           <h2 class="case__h" data-reveal data-i18n="case.about">À propos du projet</h2>
-          <p class="case__lead" data-reveal data-i18n="case.p4.about">Ce projet académique de longue durée répond au besoin croissant de plateformes d'apprentissage en ligne : un écosystème éducatif complet qui réunit la gestion des cours, des exercices et le suivi de la progression des apprenants.</p>
+          <p class="case__lead" data-reveal data-i18n="case.p4.about">NOUVLAIR est un projet académique mené en équipe : une plateforme où l'administrateur organise les filières, les matières et les compétences, où le professeur crée les questions et les exercices, et où l'étudiant s'entraîne et suit ses résultats.</p>
 
           <h2 class="case__h" data-reveal data-i18n="case.p4.flow_h">Suivez une réponse</h2>
-          <p data-reveal data-i18n="case.p4.flow_sub">Cliquez sur le bouton pour suivre la réponse d'un étudiant jusqu'à ses statistiques.</p>
+          <p data-reveal data-i18n="case.p4.flow_sub">Cliquez sur le bouton pour suivre la réponse d'un étudiant jusqu'à son historique.</p>
           <div class="flow" style="--n: 3" data-reveal>
             <button type="button" class="btn btn--primary btn--sm flow__go"><span data-i18n="case.p4.flow_go">Envoyer la réponse</span></button>
             <div class="flow__map" dir="ltr" aria-hidden="true">
               <span class="flow__msg" style="--at: 0"></span>
-              <span class="flow__node">React</span><span class="flow__node">Spring Boot</span><span class="flow__node">MySQL</span>
+              <span class="flow__node">React</span><span class="flow__node">Laravel</span><span class="flow__node">MySQL</span>
             </div>
             <ol class="flow__steps" role="list">
-              <li><button type="button" data-to="0" data-msg="quiz"><b dir="ltr">React</b><span data-i18n="case.p4.flow_1">L'étudiant répond à un exercice.</span></button></li>
-              <li><button type="button" data-to="1" data-msg="POST + JWT"><b dir="ltr">React → Spring Boot</b><span data-i18n="case.p4.flow_2">React envoie la réponse à l'API et joint le jeton de l'étudiant.</span></button></li>
-              <li><button type="button" data-to="1" data-msg="role ✓"><b dir="ltr">Spring Boot</b><span data-i18n="case.p4.flow_3">Spring Security vérifie le jeton et le rôle « étudiant » donné par Keycloak.</span></button></li>
-              <li><button type="button" data-to="2" data-msg="SQL"><b dir="ltr">Spring Boot → MySQL</b><span data-i18n="case.p4.flow_4">Spring Boot note la réponse, puis enregistre la réponse et le résultat dans MySQL.</span></button></li>
-              <li><button type="button" data-to="1" data-msg="stats"><b dir="ltr">MySQL → Spring Boot</b><span data-i18n="case.p4.flow_5">Spring Boot relit les résultats et calcule la progression.</span></button></li>
-              <li><button type="button" data-to="0" data-msg="JSON"><b dir="ltr">Spring Boot → React</b><span data-i18n="case.p4.flow_6">React reçoit les statistiques et met à jour le graphique avec Chart.js.</span></button></li>
+              <li><button type="button" data-to="0" data-msg="quiz"><b dir="ltr">React</b><span data-i18n="case.p4.flow_1">L'étudiant répond à un exercice et voit l'explication.</span></button></li>
+              <li><button type="button" data-to="1" data-msg="POST + token"><b dir="ltr">React → Laravel</b><span data-i18n="case.p4.flow_2">React envoie la réponse à l'API et joint le jeton de l'étudiant.</span></button></li>
+              <li><button type="button" data-to="1" data-msg="token ✓"><b dir="ltr">Laravel</b><span data-i18n="case.p4.flow_3">Laravel vérifie le jeton avec Sanctum, puis valide chaque champ reçu.</span></button></li>
+              <li><button type="button" data-to="2" data-msg="SQL"><b dir="ltr">Laravel → MySQL</b><span data-i18n="case.p4.flow_4">Laravel enregistre la tentative, sa note et chaque réponse dans MySQL.</span></button></li>
+              <li><button type="button" data-to="1" data-msg="stats"><b dir="ltr">MySQL → Laravel</b><span data-i18n="case.p4.flow_5">Laravel relit les tentatives et calcule le meilleur score et la moyenne.</span></button></li>
+              <li><button type="button" data-to="0" data-msg="JSON"><b dir="ltr">Laravel → React</b><span data-i18n="case.p4.flow_6">React affiche l'historique : réussi à partir de 70 %.</span></button></li>
             </ol>
           </div>
 
           <h2 class="case__h" data-reveal data-i18n="case.features">Fonctionnalités principales</h2>
           <ul class="case__list">
-            <li data-reveal style="--d:0.05s"><span class="case__check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span><span data-i18n="case.p4.f1">Catalogue de cours avec navigation par catégories</span></li>
-            <li data-reveal style="--d:0.10s"><span class="case__check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span><span data-i18n="case.p4.f2">Quiz et exercices interactifs</span></li>
-            <li data-reveal style="--d:0.15s"><span class="case__check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span><span data-i18n="case.p4.f3">Tableau de bord étudiant avec statistiques de progression</span></li>
-            <li data-reveal style="--d:0.20s"><span class="case__check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span><span data-i18n="case.p4.f4">Notation et retours personnalisés</span></li>
-            <li data-reveal style="--d:0.25s"><span class="case__check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span><span data-i18n="case.p4.f5">Rôles étudiant, enseignant et admin avec Keycloak</span></li>
-            <li data-reveal style="--d:0.30s"><span class="case__check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span><span data-i18n="case.p4.f6">Recommandations selon les performances</span></li>
+            <li data-reveal style="--d:0.05s"><span class="case__check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span><span data-i18n="case.p4.f1">Filières, matières et compétences, avec recherche</span></li>
+            <li data-reveal style="--d:0.10s"><span class="case__check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span><span data-i18n="case.p4.f2">QCM chronométrés et exercices de mise en ordre</span></li>
+            <li data-reveal style="--d:0.15s"><span class="case__check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span><span data-i18n="case.p4.f3">Historique des tentatives, meilleur score et moyenne</span></li>
+            <li data-reveal style="--d:0.20s"><span class="case__check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span><span data-i18n="case.p4.f4">Correction et explication après chaque réponse</span></li>
+            <li data-reveal style="--d:0.25s"><span class="case__check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span><span data-i18n="case.p4.f5">Trois espaces : étudiant, professeur, administrateur</span></li>
+            <li data-reveal style="--d:0.30s"><span class="case__check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span><span data-i18n="case.p4.f6">Banque de questions réutilisables dans plusieurs exercices</span></li>
           </ul>
 
           <h2 class="case__h" data-reveal data-i18n="case.stakes">Enjeux pédagogiques</h2>
@@ -119,10 +120,10 @@
           <div class="card case__stack" data-reveal>
             <h2 class="case__side-title" data-i18n="case.stack">Stack technique</h2>
             <dl>
-            <div class="case__row"><dt data-i18n="case.k.front">Front-end</dt><dd data-i18n="case.p4.s1_v">React.js, composants réutilisables, Chart.js, design responsive</dd></div>
-            <div class="case__row"><dt data-i18n="case.k.back">Back-end</dt><dd data-i18n="case.p4.s2_v">Spring Boot, Spring Security, API REST, cache</dd></div>
-            <div class="case__row"><dt data-i18n="case.k.db">Base de données</dt><dd data-i18n="case.p4.s3_v">MySQL : cours, exercices, réponses et résultats</dd></div>
-            <div class="case__row"><dt data-i18n="case.k.auth">Authentification</dt><dd data-i18n="case.p4.s4_v">Keycloak : séparation des rôles</dd></div>
+            <div class="case__row"><dt data-i18n="case.k.front">Front-end</dt><dd data-i18n="case.p4.s1_v">React.js, React Router, Bootstrap, glisser-déposer</dd></div>
+            <div class="case__row"><dt data-i18n="case.k.back">Back-end</dt><dd data-i18n="case.p4.s2_v">Laravel 12 (PHP), API REST, Eloquent, validation des données</dd></div>
+            <div class="case__row"><dt data-i18n="case.k.db">Base de données</dt><dd data-i18n="case.p4.s3_v">MySQL : exercices, questions, réponses et tentatives</dd></div>
+            <div class="case__row"><dt data-i18n="case.k.auth">Authentification</dt><dd data-i18n="case.p4.s4_v">Jetons Laravel Sanctum pour les résultats</dd></div>
             </dl>
           </div>
           <div class="card case__cta" data-reveal style="--d:.08s">
@@ -161,9 +162,9 @@
     </div>
   </footer>
 
-  <script src="js/cases-i18n.js?v=5.23.0" defer></script>
-  <script src="js/i18n.js?v=5.23.0" defer></script>
-  <script src="js/site.js?v=5.23.0" defer></script>
+  <script src="js/cases-i18n.js?v=5.24.0" defer></script>
+  <script src="js/i18n.js?v=5.24.0" defer></script>
+  <script src="js/site.js?v=5.24.0" defer></script>
   <script>
     (() => {
       let loaded;
@@ -171,7 +172,7 @@
         if (loaded) return; loaded = true;
         ["pointerdown","touchstart","keydown","wheel"].forEach(e => window.removeEventListener(e, load, true));
         const s = document.createElement("script");
-        s.src = "js/chat.js?v=5.23.0";
+        s.src = "js/chat.js?v=5.24.0";
         s.defer = true;
         document.head.appendChild(s);
       };

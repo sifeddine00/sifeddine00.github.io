@@ -1,6 +1,8 @@
 // Demo en ligne du projet FiveLinks : memes adresses que l'API Django d'origine, sous /demo.
+// La connexion et le menage servent aussi a la demo NOUVLAIR (demo-nouvlair.js).
 // Chaque visiteur a son espace (identifiant tire au hasard dans son navigateur), efface en moins de 24 h.
 import { clientName, detectFraud, evidence, ocrConfidence, runWorkflow } from "./demo-agents.js";
+import { handleNouvlair, TABLE } from "./demo-nouvlair.js";
 
 const HOURS = 23; // + le menage de chaque heure = moins de 24 h
 const MAX_TEXT = 8000;
@@ -9,7 +11,7 @@ const PER_SPACE = 15;
 const PER_DAY = 400;
 // Comptes de demonstration, affiches sur la page de connexion : ce ne sont pas des secrets.
 const PASSWORD = "demo-1234";
-const ROLES = { "client@demo.test": "client", "reviewer@demo.test": "reviewer" };
+const ROLES = { "client@demo.test": "client", "reviewer@demo.test": "reviewer", "etudiant@demo.test": "etudiant", "prof@demo.test": "prof", "admin@demo.test": "admin" };
 const POLICIES = { 1: "Standard Policy", 2: "Premium Policy", 3: "Enterprise Policy" };
 
 const enc = new TextEncoder();
@@ -23,6 +25,7 @@ const setup = (env) => (ready ||= (async () => {
   await env.DB.batch([
     env.DB.prepare("CREATE TABLE IF NOT EXISTS demo_docs (id INTEGER PRIMARY KEY AUTOINCREMENT, space TEXT NOT NULL, at INTEGER NOT NULL, status TEXT NOT NULL, doc TEXT NOT NULL)"),
     env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_demo_docs_space ON demo_docs(space)"),
+    env.DB.prepare(TABLE),
     env.DB.prepare("CREATE TABLE IF NOT EXISTS demo_key (id INTEGER PRIMARY KEY CHECK (id = 1), k TEXT NOT NULL)"),
     env.DB.prepare("INSERT OR IGNORE INTO demo_key (id, k) VALUES (1, ?)").bind(b64(crypto.getRandomValues(new Uint8Array(32)))),
   ]);
@@ -32,7 +35,7 @@ const setup = (env) => (ready ||= (async () => {
 
 export const cleanDemo = async (env) => {
   await setup(env);
-  await env.DB.prepare("DELETE FROM demo_docs WHERE at < ?").bind(since()).run();
+  await env.DB.batch(["demo_docs", "demo_nouvlair"].map((t) => env.DB.prepare(`DELETE FROM ${t} WHERE at < ?`).bind(since())));
 };
 
 async function login(env, { email, password, space }) {
@@ -128,10 +131,11 @@ async function decide(env, user, id, { decision, feedback }) {
 
 // Renvoie [corps, statut]
 export async function handleDemo(request, env) {
-  const [, route, id] = new URL(request.url).pathname.match(/^\/demo\/((?:auth|documents|reviewer-queue|reviewer-decision|workflow)(?:\/[a-z-]+)?)(?:\/(\d+))?\/$/) || [];
+  const url = new URL(request.url);
+  const [, route, id] = url.pathname.match(/^\/demo\/((?:auth|documents|reviewer-queue|reviewer-decision|workflow)(?:\/[a-z-]+)?)(?:\/(\d+))?\/$/) || [];
   const at = `${request.method} ${route}`;
   let body = {};
-  if (request.method === "POST") {
+  if (request.method !== "GET") {
     const raw = await request.text();
     if (raw.length > 60000) return [{ detail: "Too large" }, 413];
     try { body = JSON.parse(raw); } catch { /* traite comme vide */ }
@@ -141,6 +145,7 @@ export async function handleDemo(request, env) {
 
   const user = await session(request, env);
   if (!user) return [{ detail: "Please sign in again" }, 401];
+  if (url.pathname.startsWith("/demo/nouvlair/")) return handleNouvlair(env, user, since(), request.method, url.pathname.slice(15), url.searchParams, body);
   if (at === "GET documents/my-documents") return list(env, user);
   if (at === "GET reviewer-queue") return list(env, user, "AND status = 'requires_manual_review'");
   if (at === "POST documents/upload-with-ocr") return upload(env, user, body);

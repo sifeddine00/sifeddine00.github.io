@@ -306,23 +306,23 @@
       "badge": "Projet academique",
       "period": "09/2024 - 09/2025",
       "place": "Academique",
-      "description": "Plateforme educative numerique : gestion integree des cours, des exercices et des statistiques de progression des apprenants.",
+      "description": "NOUVLAIR, plateforme educative realisee en equipe : l'administrateur gere les filieres, les matieres et les competences, le professeur gere les groupes, les questions et les exercices, l'etudiant repond a des QCM chronometres et a des exercices de mise en ordre, puis suit son historique. Demo en ligne sur la page du projet.",
       "tech": [
         "React",
-        "Spring Boot",
-        "Keycloak",
+        "Laravel",
+        "Bootstrap",
         "MySQL"
       ],
       "highlights": [
-        "Gestion integree des cours et des quiz",
-        "Statistiques de progression des apprenants",
-        "Gestion des roles utilisateurs",
-        "Authentification via Keycloak"
+        "Banque de questions et exercices interactifs",
+        "Historique des tentatives, meilleur score et moyenne",
+        "Trois espaces : etudiant, professeur, administrateur",
+        "API REST Laravel, resultats proteges par jetons Sanctum"
       ],
       "metrics": [
-        "Cours+Quiz contenus",
-        "Stats progression",
-        "Roles utilisateurs"
+        "3 types d'exercices",
+        "Historique des resultats",
+        "3 roles"
       ],
       "case_study_url": "project4.html"
     }
