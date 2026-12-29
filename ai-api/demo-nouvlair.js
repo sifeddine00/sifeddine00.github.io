@@ -86,8 +86,8 @@ const ROUTES = { filieres: "filieres", modules: "modules", competences: "compete
 const WRITERS = { filieres: "admin", modules: "admin", competences: "admin", groupes: "prof", questions: "prof", reponses: "prof", exercices: "prof" };
 const CHILDREN = { filieres: [["modules", "filiere_id"], ["groupes", "filiere_id"]], modules: [["competences", "module_id"]], competences: [["exercices", "competence_id"], ["questions", "competence_id"]], questions: [["reponses", "question_id"]] };
 
-const byId = (list, id) => list.find((r) => r.id === Number(id));
-const refuse = (message, status = 422) => [{ message }, status];
+export const byId = (list, id) => list.find((r) => r.id === Number(id));
+export const refuse = (message, status = 422) => [{ message, error: message }, status];
 const NOT_FOUND = refuse("Élément introuvable", 404);
 
 function read(d, spec, value) {
@@ -257,24 +257,28 @@ function route(d, role, method, path, query, body) {
   return Object.hasOwn(ROUTES, name) && b === undefined ? catalogue(d, role, method, ROUTES[name], a, query, body) : NOT_FOUND;
 }
 
-// Renvoie [corps, statut]
-export async function handleNouvlair(env, user, since, method, path, query, body) {
-  if (!["etudiant", "prof", "admin"].includes(user.role)) return refuse("Accès refusé", 403);
+// Lit l'espace du visiteur, lance run(d), puis enregistre. Sert aussi a la demo des examens. Renvoie [corps, statut]
+export async function inSpace(env, table, seed, user, since, method, run) {
   for (let i = 0; i < 4; i++) {
-    const row = await env.DB.prepare("SELECT rev, data FROM demo_nouvlair WHERE space = ? AND at > ?").bind(user.space, since).first();
+    const row = await env.DB.prepare(`SELECT rev, data FROM ${table} WHERE space = ? AND at > ?`).bind(user.space, since).first();
     const d = row ? JSON.parse(row.data) : seed();
-    const result = route(d, user.role, method, path, query, body);
+    const result = run(d);
     if (method === "GET" || result[1] >= 400) return result;
 
     const data = JSON.stringify(d);
     if (data.length > MAX_SIZE || row?.rev >= MAX_WRITES) return refuse("Votre espace de démonstration est plein. Il sera effacé dans moins de 24 heures.", 429);
-    if (!row && (await env.DB.prepare("SELECT COUNT(*) AS n FROM demo_nouvlair").first()).n >= MAX_SPACES) return refuse("La démo est complète pour aujourd'hui. Revenez demain.", 429);
+    if (!row && (await env.DB.prepare(`SELECT COUNT(*) AS n FROM ${table}`).first()).n >= MAX_SPACES) return refuse("La démo est complète pour aujourd'hui. Revenez demain.", 429);
     // rev : si une autre requete du meme visiteur est passee avant, rien n'est ecrit et on recommence
     const { meta } = row
-      ? await env.DB.prepare("UPDATE demo_nouvlair SET data = ?, rev = rev + 1 WHERE space = ? AND rev = ?").bind(data, user.space, row.rev).run()
-      : await env.DB.prepare("INSERT INTO demo_nouvlair (space, at, rev, data) VALUES (?, ?, 1, ?) ON CONFLICT(space) DO UPDATE SET at = excluded.at, rev = 1, data = excluded.data WHERE at <= ?")
+      ? await env.DB.prepare(`UPDATE ${table} SET data = ?, rev = rev + 1 WHERE space = ? AND rev = ?`).bind(data, user.space, row.rev).run()
+      : await env.DB.prepare(`INSERT INTO ${table} (space, at, rev, data) VALUES (?, ?, 1, ?) ON CONFLICT(space) DO UPDATE SET at = excluded.at, rev = 1, data = excluded.data WHERE at <= ?`)
         .bind(user.space, Date.now(), data, since).run();
     if (meta.changes) return result;
   }
   return refuse("Trop de demandes en même temps. Réessayez.", 409);
+}
+
+export async function handleNouvlair(env, user, since, method, path, query, body) {
+  if (!["etudiant", "prof", "admin"].includes(user.role)) return refuse("Accès refusé", 403);
+  return inSpace(env, "demo_nouvlair", seed, user, since, method, (d) => route(d, user.role, method, path, query, body));
 }

@@ -225,23 +225,21 @@
       "badge": "Stage de fin d'etudes",
       "period": "15/05/2026 - 15/08/2026",
       "place": "Faculte des Sciences Ben M'Sik",
-      "description": "Planification automatisee, affectation des surveillants et suivi en temps reel des sessions d'examen. Authentification et gestion des roles avec Keycloak.",
+      "description": "Import du planning Excel avec controle ligne par ligne, echange de creneaux entre surveillants avec detection des conflits d'horaire, validation par le responsable. Connexion avec Keycloak. Une demo se teste sur la page du projet.",
       "tech": [
         "React",
         "Spring Boot",
         "Keycloak",
-        "PostgreSQL"
+        "MySQL"
       ],
       "highlights": [
-        "Planification automatisee des sessions d'examen",
-        "Affectation automatique des surveillants",
-        "Suivi en temps reel",
-        "Authentification et gestion des roles via Keycloak"
+        "Import Excel avec correction des erreurs",
+        "Echange de creneaux entre surveillants, valide par le responsable",
+        "Verrouillage automatique des sessions, notifications, journal des actions, exports Excel et PDF",
+        "Authentification et gestion des roles avec Keycloak"
       ],
       "metrics": [
-        "3 modules",
-        "+40 surveillants",
-        "Suivi temps reel"
+        "3 roles : administrateur, responsable, surveillant"
       ],
       "case_study_url": "project1.html"
     },

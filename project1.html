@@ -19,9 +19,9 @@
 
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/inter-latin.woff2" crossorigin>
 
-  <link rel="stylesheet" href="css/site.css?v=5.24.0">
-  <link rel="stylesheet" href="css/chat.css?v=5.24.0" media="print" onload="this.media='all'">
-  <noscript><link rel="stylesheet" href="css/chat.css?v=5.24.0"></noscript>
+  <link rel="stylesheet" href="css/site.css?v=5.25.0">
+  <link rel="stylesheet" href="css/chat.css?v=5.25.0" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="css/chat.css?v=5.25.0"></noscript>
 </head>
 <body class="case-page">
   <div class="code-bg" aria-hidden="true"></div>
@@ -70,7 +70,8 @@
           <div><dt data-i18n="case.period">Période</dt><dd dir="auto" data-i18n="case.p1.date">15/05/2026 – 15/08/2026</dd></div>
           <div><dt data-i18n="case.where">Lieu</dt><dd data-i18n="case.p1.place">Faculté des Sciences Ben M'Sik</dd></div>
         </dl>
-        <div class="chips case__chips" data-in style="--d:.2s"><span>React</span><span>Spring Boot</span><span>Keycloak</span><span>PostgreSQL</span><span>Docker</span></div>
+        <div class="chips case__chips" data-in style="--d:.2s"><span>React</span><span>Spring Boot</span><span>Keycloak</span><span>MySQL</span></div>
+        <p class="case__demo" data-in style="--d:.25s"><a href="demo/examens/" class="btn btn--primary"><span data-i18n="case.p1.demo">Essayer la démo</span></a> <span data-i18n="case.p1.demo_note">Quatre comptes en un clic : surveillant, collègue, responsable, administrateur.</span></p>
         <figure class="case__media">
           <img src="assets/img/fin_etudes.webp" alt="" width="1200" height="675" fetchpriority="high">
         </figure>
@@ -81,7 +82,7 @@
       <div class="container case__grid">
         <article class="case__main">
           <h2 class="case__h" data-reveal data-i18n="case.about">À propos du projet</h2>
-          <p class="case__lead" data-reveal data-i18n="case.p1.about">Ce projet, réalisé dans le cadre de mon stage de fin d'études, a pour objectif de concevoir et développer une plateforme web complète de gestion des surveillances d'examens universitaires. Le système automatise la planification des salles, l'affectation des surveillants et le suivi en temps réel des sessions d'examens.</p>
+          <p class="case__lead" data-reveal data-i18n="case.p1.about">Ce projet, réalisé pendant mon stage de fin d'études, est une plateforme web de gestion des surveillances d'examens universitaires. Le responsable importe le planning depuis Excel, les surveillants consultent leurs créneaux et les échangent entre eux, et chaque action est notifiée et enregistrée.</p>
 
           <h2 class="case__h" data-reveal data-i18n="case.p1.flow_h">Suivez une connexion</h2>
           <p data-reveal data-i18n="case.p1.flow_sub">Cliquez sur le bouton pour voir ce qui se passe entre le clic et l'affichage des examens.</p>
@@ -89,41 +90,41 @@
             <button type="button" class="btn btn--primary btn--sm flow__go"><span data-i18n="case.p1.flow_go">Se connecter</span></button>
             <div class="flow__map" dir="ltr" aria-hidden="true">
               <span class="flow__msg"></span>
-              <span class="flow__node">Keycloak</span><span class="flow__node">React</span><span class="flow__node">Spring Boot</span><span class="flow__node">PostgreSQL</span>
+              <span class="flow__node">Keycloak</span><span class="flow__node">React</span><span class="flow__node">Spring Boot</span><span class="flow__node">MySQL</span>
             </div>
             <ol class="flow__steps" role="list">
-              <li><button type="button" data-to="0" data-msg="login"><b dir="ltr">React → Keycloak</b><span data-i18n="case.p1.flow_1">React envoie l'utilisateur vers la page de connexion Keycloak.</span></button></li>
-              <li><button type="button" data-to="1" data-msg="JWT"><b dir="ltr">Keycloak → React</b><span data-i18n="case.p1.flow_2">Keycloak vérifie l'identité et renvoie un jeton signé, qui contient le rôle.</span></button></li>
-              <li><button type="button" data-to="2" data-msg="GET + JWT"><b dir="ltr">React → Spring Boot</b><span data-i18n="case.p1.flow_3">React demande les examens à l'API et joint ce jeton.</span></button></li>
-              <li><button type="button" data-to="2" data-msg="JWT ✓"><b dir="ltr">Spring Boot</b><span data-i18n="case.p1.flow_4">Spring Security vérifie le jeton et le rôle. Sans le bon rôle, la demande est refusée.</span></button></li>
-              <li><button type="button" data-to="3" data-msg="SQL"><b dir="ltr">Spring Boot → PostgreSQL</b><span data-i18n="case.p1.flow_5">JPA/Hibernate transforme la demande en requête SQL pour PostgreSQL.</span></button></li>
-              <li><button type="button" data-to="1" data-msg="JSON"><b dir="ltr">PostgreSQL → React</b><span data-i18n="case.p1.flow_6">Les données reviennent en JSON et React affiche les examens.</span></button></li>
+              <li><button type="button" data-to="0" data-msg="login"><b dir="ltr">React → Keycloak</b><span data-i18n="case.p1.flow_1">React ouvre la connexion de Spring Boot, qui envoie l'utilisateur vers la page Keycloak.</span></button></li>
+              <li><button type="button" data-to="2" data-msg="login ✓"><b dir="ltr">Keycloak → Spring Boot</b><span data-i18n="case.p1.flow_2">Keycloak vérifie l'identité et prévient Spring Boot, qui ouvre une session.</span></button></li>
+              <li><button type="button" data-to="2" data-msg="GET + cookie"><b dir="ltr">React → Spring Boot</b><span data-i18n="case.p1.flow_3">React demande les examens à l'API. Le navigateur joint le cookie de session.</span></button></li>
+              <li><button type="button" data-to="2" data-msg="role ✓"><b dir="ltr">Spring Boot</b><span data-i18n="case.p1.flow_4">Spring Security vérifie la session, puis l'API contrôle le rôle. Sans le bon rôle, la demande est refusée.</span></button></li>
+              <li><button type="button" data-to="3" data-msg="SQL"><b dir="ltr">Spring Boot → MySQL</b><span data-i18n="case.p1.flow_5">JPA/Hibernate transforme la demande en requête SQL pour MySQL.</span></button></li>
+              <li><button type="button" data-to="1" data-msg="JSON"><b dir="ltr">MySQL → React</b><span data-i18n="case.p1.flow_6">Les données reviennent en JSON et React affiche les examens.</span></button></li>
             </ol>
           </div>
 
           <h2 class="case__h" data-reveal data-i18n="case.features">Fonctionnalités principales</h2>
           <ul class="case__list">
-            <li data-reveal style="--d:0.05s"><span class="case__check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span><span data-i18n="case.p1.f1">Planification automatisée des examens avec détection de conflits</span></li>
-            <li data-reveal style="--d:0.10s"><span class="case__check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span><span data-i18n="case.p1.f2">Affectation intelligente des surveillants selon leur disponibilité</span></li>
-            <li data-reveal style="--d:0.15s"><span class="case__check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span><span data-i18n="case.p1.f3">Tableau de bord en temps réel pour le suivi des sessions</span></li>
-            <li data-reveal style="--d:0.20s"><span class="case__check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span><span data-i18n="case.p1.f4">Gestion des rôles et authentification sécurisée avec Keycloak</span></li>
-            <li data-reveal style="--d:0.25s"><span class="case__check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span><span data-i18n="case.p1.f5">Notifications et alertes pour les changements de dernière minute</span></li>
-            <li data-reveal style="--d:0.30s"><span class="case__check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span><span data-i18n="case.p1.f6">Génération de rapports et statistiques</span></li>
+            <li data-reveal style="--d:0.05s"><span class="case__check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span><span data-i18n="case.p1.f1">Import du planning Excel, avec contrôle et correction ligne par ligne</span></li>
+            <li data-reveal style="--d:0.10s"><span class="case__check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span><span data-i18n="case.p1.f2">Échange de créneaux entre collègues : demande, réponse, validation</span></li>
+            <li data-reveal style="--d:0.15s"><span class="case__check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span><span data-i18n="case.p1.f3">Détection des conflits d'horaire à l'import et à chaque échange</span></li>
+            <li data-reveal style="--d:0.20s"><span class="case__check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span><span data-i18n="case.p1.f4">Connexion avec Keycloak et trois espaces : administrateur, responsable, surveillant</span></li>
+            <li data-reveal style="--d:0.25s"><span class="case__check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span><span data-i18n="case.p1.f5">Notifications dans l'application et par e-mail, verrouillage automatique avant les examens</span></li>
+            <li data-reveal style="--d:0.30s"><span class="case__check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span><span data-i18n="case.p1.f6">Statistiques, exports Excel et PDF, journal de toutes les actions</span></li>
           </ul>
 
           <h2 class="case__h" data-reveal data-i18n="case.challenges">Défis techniques</h2>
-          <p data-reveal data-i18n="case.p1.chal">Le principal défi a été de concevoir un algorithme d'affectation optimisé capable de gérer des contraintes multiples (disponibilité des enseignants, capacité des salles, conflits d'horaires). L'intégration de Keycloak pour une gestion fine des rôles a aussi été un apprentissage important en sécurité applicative.</p>
+          <p data-reveal data-i18n="case.p1.chal">Le principal défi a été l'échange de créneaux. Une demande passe par le collègue, puis par le responsable, et à chaque étape il faut vérifier que personne ne surveille deux examens à la même heure. L'intégration de Keycloak a aussi été un apprentissage important en sécurité applicative.</p>
         </article>
 
         <aside class="case__side">
           <div class="card case__stack" data-reveal>
             <h2 class="case__side-title" data-i18n="case.stack">Stack technique</h2>
             <dl>
-            <div class="case__row"><dt data-i18n="case.k.front">Front-end</dt><dd data-i18n="case.p1.s1_v">React.js, React Router, Redux, CSS sur mesure et responsive</dd></div>
+            <div class="case__row"><dt data-i18n="case.k.front">Front-end</dt><dd data-i18n="case.p1.s1_v">React, React Router, Axios, Recharts, CSS Modules</dd></div>
             <div class="case__row"><dt data-i18n="case.k.back">Back-end</dt><dd data-i18n="case.p1.s2_v">Spring Boot (Java), Spring Security, JPA/Hibernate, API REST</dd></div>
-            <div class="case__row"><dt data-i18n="case.k.db">Base de données</dt><dd data-i18n="case.p1.s3_v">PostgreSQL</dd></div>
-            <div class="case__row"><dt data-i18n="case.k.auth">Authentification</dt><dd data-i18n="case.p1.s4_v">Keycloak : identités, rôles et permissions</dd></div>
-            <div class="case__row"><dt data-i18n="case.k.deploy">Déploiement</dt><dd data-i18n="case.p1.s5_v">Docker</dd></div>
+            <div class="case__row"><dt data-i18n="case.k.db">Base de données</dt><dd data-i18n="case.p1.s3_v">MySQL</dd></div>
+            <div class="case__row"><dt data-i18n="case.k.auth">Authentification</dt><dd data-i18n="case.p1.s4_v">Keycloak : identité et connexion</dd></div>
+            <div class="case__row"><dt data-i18n="case.k.ci">Intégration continue</dt><dd data-i18n="case.p1.s5_v">GitLab CI : analyse de sécurité du code</dd></div>
             </dl>
           </div>
           <div class="card case__cta" data-reveal style="--d:.08s">
@@ -162,9 +163,9 @@
     </div>
   </footer>
 
-  <script src="js/cases-i18n.js?v=5.24.0" defer></script>
-  <script src="js/i18n.js?v=5.24.0" defer></script>
-  <script src="js/site.js?v=5.24.0" defer></script>
+  <script src="js/cases-i18n.js?v=5.25.0" defer></script>
+  <script src="js/i18n.js?v=5.25.0" defer></script>
+  <script src="js/site.js?v=5.25.0" defer></script>
   <script>
     (() => {
       let loaded;
@@ -172,7 +173,7 @@
         if (loaded) return; loaded = true;
         ["pointerdown","touchstart","keydown","wheel"].forEach(e => window.removeEventListener(e, load, true));
         const s = document.createElement("script");
-        s.src = "js/chat.js?v=5.24.0";
+        s.src = "js/chat.js?v=5.25.0";
         s.defer = true;
         document.head.appendChild(s);
       };
