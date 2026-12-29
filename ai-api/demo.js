@@ -1,9 +1,10 @@
 // Demo en ligne du projet FiveLinks : memes adresses que l'API Django d'origine, sous /demo.
-// La connexion et le menage servent aussi aux demos NOUVLAIR (demo-nouvlair.js) et examens (demo-examens.js).
+// La connexion et le menage servent aussi aux demos NOUVLAIR (demo-nouvlair.js), examens (demo-examens.js) et ordonnances (demo-ordo.js).
 // Chaque visiteur a son espace (identifiant tire au hasard dans son navigateur), efface en moins de 24 h.
 import { clientName, detectFraud, evidence, ocrConfidence, runWorkflow } from "./demo-agents.js";
 import { handleExamens, TABLE as EXAMENS } from "./demo-examens.js";
 import { handleNouvlair, TABLE } from "./demo-nouvlair.js";
+import { handleOrdo, TABLE as ORDO } from "./demo-ordo.js";
 
 const HOURS = 23; // + le menage de chaque heure = moins de 24 h
 const MAX_TEXT = 8000;
@@ -12,7 +13,7 @@ const PER_SPACE = 15;
 const PER_DAY = 400;
 // Comptes de demonstration, affiches sur la page de connexion : ce ne sont pas des secrets.
 const PASSWORD = "demo-1234";
-const ROLES = { "client@demo.test": "client", "reviewer@demo.test": "reviewer", "etudiant@demo.test": "etudiant", "prof@demo.test": "prof", "admin@demo.test": "admin", "responsable@demo.test": "responsable", "surveillant@demo.test": "surveillant", "collegue@demo.test": "collegue" };
+const ROLES = { "client@demo.test": "client", "reviewer@demo.test": "reviewer", "etudiant@demo.test": "etudiant", "prof@demo.test": "prof", "admin@demo.test": "admin", "responsable@demo.test": "responsable", "surveillant@demo.test": "surveillant", "collegue@demo.test": "collegue", "medecin@demo.test": "medecin" };
 const POLICIES = { 1: "Standard Policy", 2: "Premium Policy", 3: "Enterprise Policy" };
 
 const enc = new TextEncoder();
@@ -28,6 +29,7 @@ const setup = (env) => (ready ||= (async () => {
     env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_demo_docs_space ON demo_docs(space)"),
     env.DB.prepare(TABLE),
     env.DB.prepare(EXAMENS),
+    env.DB.prepare(ORDO),
     env.DB.prepare("CREATE TABLE IF NOT EXISTS demo_key (id INTEGER PRIMARY KEY CHECK (id = 1), k TEXT NOT NULL)"),
     env.DB.prepare("INSERT OR IGNORE INTO demo_key (id, k) VALUES (1, ?)").bind(b64(crypto.getRandomValues(new Uint8Array(32)))),
   ]);
@@ -37,7 +39,7 @@ const setup = (env) => (ready ||= (async () => {
 
 export const cleanDemo = async (env) => {
   await setup(env);
-  await env.DB.batch(["demo_docs", "demo_nouvlair", "demo_examens"].map((t) => env.DB.prepare(`DELETE FROM ${t} WHERE at < ?`).bind(since())));
+  await env.DB.batch(["demo_docs", "demo_nouvlair", "demo_examens", "demo_ordo"].map((t) => env.DB.prepare(`DELETE FROM ${t} WHERE at < ?`).bind(since())));
 };
 
 async function login(env, { email, password, space }) {
@@ -149,6 +151,7 @@ export async function handleDemo(request, env) {
   if (!user) return [{ detail: "Please sign in again" }, 401];
   if (url.pathname.startsWith("/demo/nouvlair/")) return handleNouvlair(env, user, since(), request.method, url.pathname.slice(15), url.searchParams, body);
   if (url.pathname.startsWith("/demo/examens/api/")) return handleExamens(env, user, since(), request.method, url.pathname.slice(18), url.searchParams, body);
+  if (url.pathname.startsWith("/demo/ordo/api/")) return handleOrdo(env, user, since(), request.method, url.pathname.slice(15), body);
   if (at === "GET documents/my-documents") return list(env, user);
   if (at === "GET reviewer-queue") return list(env, user, "AND status = 'requires_manual_review'");
   if (at === "POST documents/upload-with-ocr") return upload(env, user, body);

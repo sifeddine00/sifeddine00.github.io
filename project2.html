@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="description" content="Étude de cas : plateforme d'ordonnances médicales avec React, Laravel et génération de PDF.">
+  <meta name="description" content="Étude de cas : plateforme d'ordonnances médicales avec React, Laravel et impression au format A5.">
   <meta name="author" content="Sif-Eddine Laidi">
   <meta name="theme-color" content="#08251f">
   <meta name="ai-api" content="https://portfolio-chat.sifeddinelaidi.workers.dev">
@@ -11,7 +11,7 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%2308251f'/><text x='50' y='68' font-family='Arial' font-weight='800' font-style='italic' font-size='52' text-anchor='middle' fill='%23f2b33d'>SL</text></svg>">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Plateforme d'ordonnances médicales — Sif-Eddine Laidi">
-  <meta property="og:description" content="Étude de cas : plateforme d'ordonnances médicales avec React, Laravel et génération de PDF.">
+  <meta property="og:description" content="Étude de cas : plateforme d'ordonnances médicales avec React, Laravel et impression au format A5.">
   <meta property="og:image" content="https://sifeddine-laidi.cv/assets/img/og/eordo.jpg">
   <meta property="og:url" content="https://sifeddine-laidi.cv/project2.html">
   <meta name="twitter:card" content="summary_large_image">
@@ -19,9 +19,9 @@
 
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/inter-latin.woff2" crossorigin>
 
-  <link rel="stylesheet" href="css/site.css?v=5.25.0">
-  <link rel="stylesheet" href="css/chat.css?v=5.25.0" media="print" onload="this.media='all'">
-  <noscript><link rel="stylesheet" href="css/chat.css?v=5.25.0"></noscript>
+  <link rel="stylesheet" href="css/site.css?v=5.26.0">
+  <link rel="stylesheet" href="css/chat.css?v=5.26.0" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="css/chat.css?v=5.26.0"></noscript>
 </head>
 <body class="case-page">
   <div class="code-bg" aria-hidden="true"></div>
@@ -70,7 +70,8 @@
           <div><dt data-i18n="case.period">Période</dt><dd dir="auto" data-i18n="case.p2.date">01/03/2024 – 01/04/2024</dd></div>
           <div><dt data-i18n="case.where">Lieu</dt><dd data-i18n="case.p2.place">Entreprise — Casablanca</dd></div>
         </dl>
-        <div class="chips case__chips" data-in style="--d:.2s"><span>React</span><span>Laravel</span><span>MySQL</span><span>PDF</span></div>
+        <div class="chips case__chips" data-in style="--d:.2s"><span>React</span><span>Laravel</span><span>MySQL</span></div>
+        <p class="case__demo" data-in style="--d:.25s"><a href="demo/ordonnances/" class="btn btn--primary"><span data-i18n="case.p2.demo">Essayer la démo</span></a> <span data-i18n="case.p2.demo_note">Connectez-vous comme médecin et composez une ordonnance. Patients inventés.</span></p>
         <figure class="case__media">
           <img src="assets/img/eordo.webp" alt="" width="1200" height="675" fetchpriority="high">
         </figure>
@@ -81,10 +82,10 @@
       <div class="container case__grid">
         <article class="case__main">
           <h2 class="case__h" data-reveal data-i18n="case.about">À propos du projet</h2>
-          <p class="case__lead" data-reveal data-i18n="case.p2.about">Ce projet de stage s'inscrit dans la digitalisation des processus médicaux. L'objectif était de développer une plateforme web permettant aux médecins de créer, gérer et suivre les ordonnances de leurs patients de manière numérique et sécurisée.</p>
+          <p class="case__lead" data-reveal data-i18n="case.p2.about">Pendant ce stage, j'ai travaillé sur une plateforme web pour les médecins. Le médecin se connecte, gère les dossiers de ses patients, compose l'ordonnance à l'écran, puis l'imprime avec un en-tête en français et en arabe.</p>
 
           <h2 class="case__h" data-reveal data-i18n="case.p2.flow_h">Suivez une ordonnance</h2>
-          <p data-reveal data-i18n="case.p2.flow_sub">Cliquez sur le bouton pour suivre une ordonnance, du formulaire jusqu'au PDF.</p>
+          <p data-reveal data-i18n="case.p2.flow_sub">Cliquez sur le bouton pour suivre une ordonnance, du formulaire jusqu'à l'impression.</p>
           <div class="flow" style="--n: 3" data-reveal>
             <button type="button" class="btn btn--primary btn--sm flow__go"><span data-i18n="case.p2.flow_go">Créer l'ordonnance</span></button>
             <div class="flow__map" dir="ltr" aria-hidden="true">
@@ -94,35 +95,35 @@
             <ol class="flow__steps" role="list">
               <li><button type="button" data-to="0" data-msg="form"><b dir="ltr">React</b><span data-i18n="case.p2.flow_1">Le médecin choisit le patient et les médicaments dans le formulaire.</span></button></li>
               <li><button type="button" data-to="1" data-msg="POST"><b dir="ltr">React → Laravel</b><span data-i18n="case.p2.flow_2">React envoie l'ordonnance à l'API REST de Laravel.</span></button></li>
-              <li><button type="button" data-to="1" data-msg="auth ✓"><b dir="ltr">Laravel</b><span data-i18n="case.p2.flow_3">Le middleware d'authentification vérifie que le médecin est bien connecté.</span></button></li>
+              <li><button type="button" data-to="1" data-msg="auth ✓"><b dir="ltr">Laravel</b><span data-i18n="case.p2.flow_3">Sanctum vérifie le jeton du médecin. Sans jeton valide, la demande est refusée.</span></button></li>
               <li><button type="button" data-to="2" data-msg="SQL"><b dir="ltr">Laravel → MySQL</b><span data-i18n="case.p2.flow_4">Eloquent enregistre l'ordonnance dans MySQL, et elle rejoint l'historique du patient.</span></button></li>
-              <li><button type="button" data-to="1" data-msg="PDF"><b dir="ltr">Laravel</b><span data-i18n="case.p2.flow_5">Laravel remplit le modèle d'ordonnance et génère le PDF.</span></button></li>
-              <li><button type="button" data-to="0" data-msg="PDF"><b dir="ltr">Laravel → React</b><span data-i18n="case.p2.flow_6">Le médecin reçoit le PDF, prêt à être utilisé.</span></button></li>
+              <li><button type="button" data-to="1" data-msg="SQL ✓"><b dir="ltr">Laravel</b><span data-i18n="case.p2.flow_5">Laravel relit l'ordonnance complète : patient, médicaments, quantités et posologies.</span></button></li>
+              <li><button type="button" data-to="0" data-msg="JSON"><b dir="ltr">Laravel → React</b><span data-i18n="case.p2.flow_6">React la met en page au format A5, prête à imprimer.</span></button></li>
             </ol>
           </div>
 
           <h2 class="case__h" data-reveal data-i18n="case.features">Fonctionnalités principales</h2>
           <ul class="case__list">
-            <li data-reveal style="--d:0.05s"><span class="case__check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span><span data-i18n="case.p2.f1">Création et gestion d'ordonnances avec une interface intuitive</span></li>
-            <li data-reveal style="--d:0.10s"><span class="case__check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span><span data-i18n="case.p2.f2">Génération automatique de PDF professionnels</span></li>
-            <li data-reveal style="--d:0.15s"><span class="case__check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span><span data-i18n="case.p2.f3">Base de médicaments avec recherche et filtres</span></li>
-            <li data-reveal style="--d:0.20s"><span class="case__check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span><span data-i18n="case.p2.f4">Gestion des patients et historique des ordonnances</span></li>
-            <li data-reveal style="--d:0.25s"><span class="case__check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span><span data-i18n="case.p2.f5">API REST pour l'intégration avec d'autres systèmes</span></li>
-            <li data-reveal style="--d:0.30s"><span class="case__check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span><span data-i18n="case.p2.f6">Interface responsive sur tous les appareils</span></li>
+            <li data-reveal style="--d:0.05s"><span class="case__check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span><span data-i18n="case.p2.f1">Ordonnance composée à l'écran, avec aperçu en direct</span></li>
+            <li data-reveal style="--d:0.10s"><span class="case__check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span><span data-i18n="case.p2.f2">Impression au format A5, à enregistrer en PDF si besoin</span></li>
+            <li data-reveal style="--d:0.15s"><span class="case__check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span><span data-i18n="case.p2.f3">Base de médicaments avec recherche par nom commercial ou DCI</span></li>
+            <li data-reveal style="--d:0.20s"><span class="case__check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span><span data-i18n="case.p2.f4">Dossiers des patients et historique de leurs ordonnances</span></li>
+            <li data-reveal style="--d:0.25s"><span class="case__check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span><span data-i18n="case.p2.f5">API REST protégée par des jetons Laravel Sanctum</span></li>
+            <li data-reveal style="--d:0.30s"><span class="case__check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span><span data-i18n="case.p2.f6">Quantités et posologies ajoutées sans quitter l'ordonnance</span></li>
           </ul>
 
           <h2 class="case__h" data-reveal data-i18n="case.challenges">Défis techniques</h2>
-          <p data-reveal data-i18n="case.p2.chal">Le principal défi a été de générer des PDF conformes aux normes médicales : un modèle flexible, adapté à différents types d'ordonnances, tout en restant lisible et professionnel. L'intégration entre React et l'API Laravel a demandé une attention particulière à la gestion des erreurs et des états de chargement.</p>
+          <p data-reveal data-i18n="case.p2.chal">Le principal défi a été la mise en page de l'ordonnance : un en-tête en français et en arabe, lisible à l'écran comme sur une feuille A5. La recherche de médicaments devait aussi rester rapide : la liste est gardée dans le navigateur et filtrée pendant la saisie.</p>
         </article>
 
         <aside class="case__side">
           <div class="card case__stack" data-reveal>
             <h2 class="case__side-title" data-i18n="case.stack">Stack technique</h2>
             <dl>
-            <div class="case__row"><dt data-i18n="case.k.front">Front-end</dt><dd data-i18n="case.p2.s1_v">React.js, composants et hooks personnalisés, design responsive</dd></div>
-            <div class="case__row"><dt data-i18n="case.k.back">Back-end</dt><dd data-i18n="case.p2.s2_v">PHP / Laravel, Eloquent ORM, API REST, middleware d'authentification</dd></div>
-            <div class="case__row"><dt data-i18n="case.k.db">Base de données</dt><dd data-i18n="case.p2.s3_v">MySQL, schéma relationnel optimisé</dd></div>
-            <div class="case__row"><dt data-i18n="case.k.pdf">PDF</dt><dd data-i18n="case.p2.s4_v">Génération de PDF conformes aux standards médicaux</dd></div>
+            <div class="case__row"><dt data-i18n="case.k.front">Front-end</dt><dd data-i18n="case.p2.s1_v">React, React Router, Axios, React Select</dd></div>
+            <div class="case__row"><dt data-i18n="case.k.back">Back-end</dt><dd data-i18n="case.p2.s2_v">PHP / Laravel, Eloquent ORM, API REST, Sanctum</dd></div>
+            <div class="case__row"><dt data-i18n="case.k.db">Base de données</dt><dd data-i18n="case.p2.s3_v">MySQL</dd></div>
+            <div class="case__row"><dt data-i18n="case.k.print">Impression</dt><dd data-i18n="case.p2.s4_v">Feuille de style A5, avec la fonction d'impression du navigateur</dd></div>
             </dl>
           </div>
           <div class="card case__cta" data-reveal style="--d:.08s">
@@ -161,9 +162,9 @@
     </div>
   </footer>
 
-  <script src="js/cases-i18n.js?v=5.25.0" defer></script>
-  <script src="js/i18n.js?v=5.25.0" defer></script>
-  <script src="js/site.js?v=5.25.0" defer></script>
+  <script src="js/cases-i18n.js?v=5.26.0" defer></script>
+  <script src="js/i18n.js?v=5.26.0" defer></script>
+  <script src="js/site.js?v=5.26.0" defer></script>
   <script>
     (() => {
       let loaded;
@@ -171,7 +172,7 @@
         if (loaded) return; loaded = true;
         ["pointerdown","touchstart","keydown","wheel"].forEach(e => window.removeEventListener(e, load, true));
         const s = document.createElement("script");
-        s.src = "js/chat.js?v=5.25.0";
+        s.src = "js/chat.js?v=5.26.0";
         s.defer = true;
         document.head.appendChild(s);
       };

@@ -206,7 +206,7 @@
       "date": "01/03/2024 - 01/04/2024",
       "title": "Stage - Plateforme d'ordonnances medicales",
       "place": "Casablanca",
-      "detail": "Developpement d'une plateforme de gestion des ordonnances medicales avec React et Laravel, incluant la generation automatique de PDF.",
+      "detail": "Developpement d'une plateforme de gestion des ordonnances medicales avec React et Laravel, avec les patients, les medicaments et l'impression des ordonnances.",
       "type": "Stage"
     },
     {
@@ -250,24 +250,19 @@
       "badge": "Stage",
       "period": "01/03/2024 - 01/04/2024",
       "place": "Casablanca",
-      "description": "Gestion des ordonnances medicales avec generation automatique de PDF. Conception de l'interface utilisateur et integration de l'API back-end.",
+      "description": "Dossiers des patients, base de medicaments et ordonnances composees a l'ecran, puis imprimees au format A5 (ou enregistrees en PDF par le navigateur). Interface React et API Laravel avec Sanctum. Demo en ligne sur la page du projet.",
       "tech": [
         "React",
         "Laravel",
-        "MySQL",
-        "PDF"
+        "MySQL"
       ],
       "highlights": [
-        "Generation automatique de PDF",
-        "Operations CRUD sur les patients",
+        "Impression A5 avec en-tete en francais et en arabe",
+        "Dossiers des patients et historique des ordonnances",
         "Integration de l'API back-end",
         "Conception de l'interface utilisateur"
       ],
-      "metrics": [
-        "PDF auto",
-        "CRUD patients",
-        "API integration"
-      ],
+      "metrics": [],
       "case_study_url": "project2.html"
     },
     {

@@ -63,6 +63,6 @@ database_id = "ae1f737b-6adf-49cb-ab51-7e8e7d98cd38"
 # profile.js, qui produit le meme objet en dev et en production. Une regle de
 # type "Data" ici rendait le module dependant de l'environnement (cf. erreur 1042).
 
-# --- Menage des demos FiveLinks, NOUVLAIR et examens (demo.js) : chaque heure, efface les espaces de plus de 23 h ---
+# --- Menage des demos FiveLinks, NOUVLAIR, examens et ordonnances (demo.js) : chaque heure, efface les espaces de plus de 23 h ---
 [triggers]
 crons = ["17 * * * *"]

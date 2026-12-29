@@ -32,9 +32,9 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 
   <!-- Styles (the chat widget's CSS is not needed for the first paint) -->
-  <link rel="stylesheet" href="css/site.css?v=5.25.0">
-  <link rel="stylesheet" href="css/chat.css?v=5.25.0" media="print" onload="this.media='all'">
-  <noscript><link rel="stylesheet" href="css/chat.css?v=5.25.0"></noscript>
+  <link rel="stylesheet" href="css/site.css?v=5.26.0">
+  <link rel="stylesheet" href="css/chat.css?v=5.26.0" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="css/chat.css?v=5.26.0"></noscript>
 
   <!-- JSON-LD -->
   <script type="application/ld+json">
@@ -337,7 +337,7 @@
                 <span class="project__date">2024</span>
               </div>
               <h3 class="project__title"><a href="project2.html" data-i18n="projects.p2_title">Plateforme d'ordonnances médicales</a></h3>
-              <p class="project__desc" data-i18n="projects.p2_desc">Gestion des ordonnances médicales avec génération automatique de PDF. Conception de l'interface utilisateur et intégration de l'API back-end.</p>
+              <p class="project__desc" data-i18n="projects.p2_desc">Dossiers des patients, base de médicaments et ordonnances composées à l'écran, puis imprimées au format A5. Interface React et API Laravel.</p>
               <div class="project__foot">
                 <div class="chips"><span>React</span><span>Laravel</span><span>MySQL</span></div>
                 <a href="project2.html" class="arrow-link"><span data-i18n="projects.case_study">Étude de cas</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg></a>
@@ -412,7 +412,7 @@
             <div>
               <h3 class="journey__title" data-i18n="timeline.t5_title">Stage — Plateforme d'ordonnances médicales</h3>
               <p class="journey__place" data-i18n="timeline.t5_place">Casablanca</p>
-              <p class="journey__desc" data-i18n="timeline.t5_desc">Développement d'une plateforme de gestion des ordonnances médicales avec React et Laravel, incluant la génération automatique de PDF.</p>
+              <p class="journey__desc" data-i18n="timeline.t5_desc">Développement d'une plateforme de gestion des ordonnances médicales avec React et Laravel : patients, médicaments et impression des ordonnances.</p>
             </div>
             <span class="tag" data-i18n="timeline.badge_internship">Stage</span>
           </div>
@@ -516,8 +516,8 @@
     </div>
   </footer>
 
-  <script src="js/i18n.js?v=5.25.0" defer></script>
-  <script src="js/site.js?v=5.25.0" defer></script>
+  <script src="js/i18n.js?v=5.26.0" defer></script>
+  <script src="js/site.js?v=5.26.0" defer></script>
   <script>
     (() => {
       let loaded;
@@ -525,7 +525,7 @@
         if (loaded) return; loaded = true;
         ["pointerdown","touchstart","keydown","wheel"].forEach(e => window.removeEventListener(e, load, true));
         const s = document.createElement("script");
-        s.src = "js/chat.js?v=5.25.0";
+        s.src = "js/chat.js?v=5.26.0";
         s.defer = true;
         document.head.appendChild(s);
       };
@@ -534,6 +534,6 @@
       if (document.readyState === "complete") idle(load); else window.addEventListener("load", () => idle(load), { once: true });
     })();
   </script>
-  <script src="js/scene.js?v=5.25.0" defer></script>
+  <script src="js/scene.js?v=5.26.0" defer></script>
 </body>
 </html>
